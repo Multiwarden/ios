@@ -1,0 +1,35 @@
+# Multiwarden: prepares a GitHub macOS runner to build the app: picks the Xcode version from
+# .xcode-version, installs Mint and the tools in the Mintfile (cached), and generates the Xcode
+# projects with XcodeGen (Scripts/bootstrap.sh).
+name: "Multiwarden setup"
+description: "Xcode, Mint tools and generated Xcode projects"
+
+runs:
+  using: composite
+  steps:
+    - name: Optimize macOS runner
+      uses: ./.github/actions/macos-runner-tuneup
+
+    - name: Select Xcode
+      shell: bash
+      run: |
+        version="$(tr -d '[:space:]' < .xcode-version)"
+        sudo xcode-select -s "/Applications/Xcode_${version}.app"
+        xcodebuild -version
+        defaults write com.apple.dt.XCBuild IgnoreFileSystemDeviceInodeChanges -bool YES
+
+    - name: Restore Mint packages
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: .mint
+        key: ${{ runner.os }}-mint-${{ hashFiles('Mintfile') }}
+        restore-keys: |
+          ${{ runner.os }}-mint-
+
+    - name: Install Mint and generate the Xcode projects
+      shell: bash
+      env:
+        HOMEBREW_NO_AUTO_UPDATE: "1"
+      run: |
+        brew install mint
+        ./Scripts/bootstrap.sh

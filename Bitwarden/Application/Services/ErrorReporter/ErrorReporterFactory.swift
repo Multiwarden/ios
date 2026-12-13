@@ -7,10 +7,8 @@ enum ErrorReporterFactory {
 
     /// Creates the default error reporter.
     static func makeDefaultErrorReporter() -> ErrorReporter {
-        #if DEBUG
+        // Multiwarden: never send crash reports to Bitwarden's Crashlytics project; errors are
+        // only logged on the device, in every build.
         OSLogErrorReporter()
-        #else
-        CrashlyticsErrorReporter.shared
-        #endif
     }
 }

@@ -1,0 +1,186 @@
+# Multiwarden: brings in each new Bitwarden iOS release, checked every night.
+#
+# Multiwarden follows Bitwarden's released Password Manager app (tags like v2026.12.0-bwpm), not
+# their `main` branch, so every Multiwarden version is built on code Bitwarden has shipped.
+# Multiwarden's history starts from a snapshot of upstream (see multiwarden/upstream-commit),
+# so multiwarden/scripts/upstream-merge.sh merges upstream's changes from the last synced commit
+# to the release tag with a 3-way merge (git merge-tree). The result is opened as a pull request:
+#   - clean apply   -> the Multiwarden CI workflow builds and tests it, then merges the PR and
+#                      publishes a release (see the "Merge sync" job in multiwarden-ci.yml).
+#   - conflicts     -> a PR titled "[conflicts]" containing conflict markers to resolve.
+#
+# Requires: Settings -> Actions -> General -> "Allow GitHub Actions to create and approve
+# pull requests".
+name: Multiwarden upstream sync
+
+on:
+  schedule:
+    - cron: "37 3 * * *"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Bitwarden iOS version to sync to, e.g. 2026.12.0 (default: the newest)"
+        type: string
+        default: ""
+
+permissions:
+  actions: write
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: multiwarden-upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Multiwarden
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Fetch upstream
+        run: |
+          git remote add upstream https://github.com/bitwarden/ios.git
+          # Release tags go to their own namespace so they are never pushed to Multiwarden.
+          git fetch --no-tags upstream main \
+            "+refs/tags/v*-bwpm:refs/upstream-tags/v*-bwpm"
+
+      - name: Find the release to sync to
+        id: range
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REQUESTED: ${{ inputs.version }}
+        run: |
+          current="$(node -p 'require("./multiwarden/version.json").bitwarden')"
+          if [ -n "$REQUESTED" ]; then
+            target="$REQUESTED"
+          else
+            # Newest Password Manager release.
+            target="$(git for-each-ref --format='%(refname:lstrip=2)' refs/upstream-tags \
+              | sed -n 's/^v\([0-9]*\.[0-9]*\.[0-9]*\)-bwpm$/\1/p' | sort -V | tail -n 1)"
+          fi
+          if ! git rev-parse -q --verify "refs/upstream-tags/v$target-bwpm" > /dev/null; then
+            echo "::error::Bitwarden has no release tag v$target-bwpm"
+            exit 1
+          fi
+          echo "Multiwarden is on Bitwarden $current; newest release is $target"
+          newest="$(printf '%s\n%s\n' "$current" "$target" | sort -V | tail -n 1)"
+          if [ -z "$REQUESTED" ] && { [ "$target" = "$current" ] || [ "$newest" = "$current" ]; }; then
+            echo "Already on the newest Bitwarden release"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          last="$(tr -d '[:space:]' < multiwarden/upstream-commit)"
+          new="$(git rev-parse "refs/upstream-tags/v$target-bwpm^{commit}")"
+          if [ "$last" = "$new" ]; then
+            echo "Already synced to $target"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          branch="sync/bitwarden-$target"
+          # Skip only when a sync PR is open. A branch without a PR (for example because opening
+          # the PR failed) is merged again and replaced.
+          open_prs="$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=${GITHUB_REPOSITORY_OWNER}:${branch}" --jq length)"
+          if [ "$open_prs" != "0" ]; then
+            echo "A sync PR for Bitwarden $target is already open"
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          {
+            echo "current=$current"
+            echo "target=$target"
+            echo "last=$last"
+            echo "new=$new"
+            echo "branch=$branch"
+            echo "changed=true"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Apply upstream changes
+        if: steps.range.outputs.changed == 'true'
+        id: apply
+        run: |
+          git config user.name "multiwarden-sync[bot]"
+          git config user.email "multiwarden-sync@users.noreply.github.com"
+          git switch -c "${{ steps.range.outputs.branch }}"
+
+          # A real 3-way merge (paths in multiwarden/upstream-removed-paths stay out). Unlike
+          # `git apply`, it never drops the whole update because one file does not apply: every
+          # upstream change lands, and files both sides changed get conflict markers.
+          set +e
+          bash multiwarden/scripts/upstream-merge.sh \
+            "${{ steps.range.outputs.last }}" "${{ steps.range.outputs.new }}"
+          status=$?
+          set -e
+          case "$status" in
+            0) echo "conflicts=false" >> "$GITHUB_OUTPUT" ;;
+            1) echo "conflicts=true" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::The upstream merge failed"; exit "$status" ;;
+          esac
+          cp /tmp/conflicts.txt /tmp/markers.txt
+          if git diff --cached --quiet; then
+            echo "::error::The merge brought in no upstream changes, which means something went wrong"
+            exit 1
+          fi
+
+          # A new Bitwarden version starts the Multiwarden release number at 1 again
+          # (version = <Bitwarden version>.<release>, see multiwarden/README.md).
+          printf '{\n  "bitwarden": "%s",\n  "release": 1\n}\n' "${{ steps.range.outputs.target }}" \
+            > multiwarden/version.json
+          sed -i -e "s/^MARKETING_VERSION = .*/MARKETING_VERSION = ${{ steps.range.outputs.target }}/" \
+            -e "s/^CURRENT_PROJECT_VERSION = .*/CURRENT_PROJECT_VERSION = 1/" \
+            multiwarden/Multiwarden.xcconfig
+          echo "${{ steps.range.outputs.new }}" > multiwarden/upstream-commit
+          git add multiwarden/version.json multiwarden/Multiwarden.xcconfig multiwarden/upstream-commit
+
+          # Bitwarden's new or changed colours, icons and illustrations get the Multiwarden theme.
+          # Files with conflict markers are left alone and listed in the PR.
+          python3 -m pip install --quiet pikepdf
+          if python3 multiwarden/scripts/apply-branding.py; then
+            git add -A
+          else
+            echo "::warning::apply-branding.py failed; run it on the branch after resolving the conflicts"
+          fi
+          git commit -m "Sync with Bitwarden iOS ${{ steps.range.outputs.target }}" \
+            -m "Applies bitwarden/ios ${{ steps.range.outputs.last }}..${{ steps.range.outputs.new }} (tag v${{ steps.range.outputs.target }}-bwpm)."
+          git push --force origin "${{ steps.range.outputs.branch }}"
+
+      - name: Open pull request
+        if: steps.range.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last="${{ steps.range.outputs.last }}"
+          new="${{ steps.range.outputs.new }}"
+          {
+            target="${{ steps.range.outputs.target }}"
+            echo "Updates Multiwarden from Bitwarden ${{ steps.range.outputs.current }} to [Bitwarden iOS ${target}](https://github.com/bitwarden/ios/releases/tag/v${target}-bwpm) ([all changes](https://github.com/bitwarden/ios/compare/${last}...${new}))."
+            echo
+            if [ "${{ steps.apply.outputs.conflicts }}" = "true" ]; then
+              echo "## Conflicts"
+              echo
+              echo "Some upstream changes touch code Multiwarden also changed. Files with conflict markers:"
+              echo
+              sed 's/^/- `/; s/$/`/' /tmp/markers.txt
+              echo
+              echo "Resolve them on this branch (see multiwarden/README.md for what each Multiwarden hook does), then merge."
+            else
+              echo "Applied cleanly. Multiwarden CI merges this PR and publishes a release once its checks pass."
+            fi
+          } > /tmp/body.md
+          title="Sync with Bitwarden iOS ${{ steps.range.outputs.target }}"
+          if [ "${{ steps.apply.outputs.conflicts }}" = "true" ]; then
+            title="[conflicts] $title"
+          fi
+          if ! gh api "repos/$GITHUB_REPOSITORY/pulls" -f base=main \
+              -f head="${{ steps.range.outputs.branch }}" -f title="$title" \
+              -F body=@/tmp/body.md > /dev/null; then
+            echo "::error::GitHub refused to let this workflow open the sync PR. Turn on Settings -> Actions -> General -> Workflow permissions -> 'Allow GitHub Actions to create and approve pull requests', then run this workflow again. The merged branch is ${{ steps.range.outputs.branch }}."
+            exit 1
+          fi
+          # PRs opened with the workflow token do not trigger pull_request workflows, so start
+          # the Multiwarden CI build on the sync branch explicitly.
+          gh workflow run multiwarden-ci.yml --ref "${{ steps.range.outputs.branch }}"

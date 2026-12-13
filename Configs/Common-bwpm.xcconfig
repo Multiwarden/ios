@@ -27,3 +27,6 @@ BMPW_BUNDLE_DISPLAY_NAME = Bitwarden
 // This should allow Xcode to build the application based on these settings without
 // code signing errors or having to modify the project itself.
 //
+
+// Multiwarden: own bundle IDs, app name and version (see multiwarden/README.md).
+#include "../multiwarden/Multiwarden.xcconfig"

@@ -1,11 +1,24 @@
-## 🎟️ Tracking
+## What this changes
 
-<!-- Paste the link to the Jira or GitHub issue or otherwise describe / point to where this change is coming from. -->
+<!-- What does this pull request do, and why? Link the issue it fixes, e.g. "Fixes #12". -->
 
-## 📔 Objective
+<!-- Multiwarden: for a feature from https://github.com/multiwarden/multiwarden/tree/main/spec/features,
+     keep this line (one per feature) so the release notes link to its spec page. -->
 
-<!-- Describe what the purpose of this PR is, for example what bug you're fixing or new feature you're adding. -->
+Feature: <!-- spec ID, for example save-account-picker; delete the line if none -->
 
-## 📸 Screenshots
+## How it was tested
 
-<!-- Required for any UI changes; delete if not applicable. Use fixed width images for better display. -->
+<!-- Devices or simulators and iOS versions, and the steps you followed. -->
+
+## Screenshots
+
+<!-- For visible changes. Delete this section if there are none. -->
+
+## Checklist
+
+- [ ] New logic is in Multiwarden-only files; upstream files only have marked `Multiwarden:` hooks
+- [ ] `multiwarden/hooks.json` is updated if hooks were added, moved or removed
+- [ ] SwiftLint and the unit tests pass
+- [ ] `multiwarden/scripts/apply-branding.py --check` passes
+- [ ] No vault data, keys or personal data are logged
