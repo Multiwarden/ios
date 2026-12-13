@@ -1,0 +1,30 @@
+{
+  "Bitwarden/Application/Services/ErrorReporter/ErrorReporterFactory.swift": {
+    "markers": 1,
+    "references": 1
+  },
+  "Bitwarden/Application/Support/Info.plist": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenAutoFillExtension/Application/Support/Info.plist": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenWatchApp/ExtensionDelegate.swift": {
+    "markers": 1,
+    "references": 1
+  },
+  "BitwardenWatchApp/Info.plist": {
+    "markers": 1,
+    "references": 3
+  },
+  "Configs/Common-bwpm.xcconfig": {
+    "markers": 1,
+    "references": 4
+  },
+  "NOTICE": {
+    "markers": 2,
+    "references": 12
+  }
+}

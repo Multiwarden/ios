@@ -1,0 +1,298 @@
+# Multiwarden: checks the Multiwarden changes, runs the unit tests and builds the iOS app.
+#
+# There is no Apple developer account yet, so the builds are:
+#   - multiwarden-<version>-simulator.zip  the app for the iOS Simulator (Release build), and
+#   - multiwarden-<version>-unsigned.ipa   an unsigned device build, for sideloading tools that
+#                                          sign it themselves (for example AltStore or SideStore).
+# Both are uploaded as workflow artifacts. A GitHub release with them is published when the
+# workflow is started from the Actions tab with "release" ticked (it then creates the tag
+# itself), or when a tag like v2026.12.0.1 is pushed.
+#
+# On an upstream sync branch (sync/bitwarden-*) that passes every check, the "Merge sync" job
+# merges the sync PR and starts a release, so new Bitwarden versions ship without manual steps.
+#
+# Release checklist: bump "release" in multiwarden/version.json (and CURRENT_PROJECT_VERSION in
+# multiwarden/Multiwarden.xcconfig) and commit, then run this workflow on main with "release"
+# ticked. The tag is v<bitwarden version>.<release>.
+name: Multiwarden CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a release (creates the version tag)"
+        type: boolean
+        default: false
+
+concurrency:
+  group: multiwarden-ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: write
+
+env:
+  XCODE_VERSION: "27.2"
+  SIMULATOR: "platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2"
+  MINT_PATH: .mint/lib
+  MINT_LINK_PATH: .mint/bin
+  # Xcode build speed-ups, as in Bitwarden's own CI.
+  COMPILER_INDEX_STORE_ENABLE: "NO"
+
+jobs:
+  checks:
+    name: Multiwarden checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Multiwarden hooks in Bitwarden's files
+        run: node multiwarden/scripts/check-hooks.mjs
+
+      - name: Check the Multiwarden branding and theme
+        run: |
+          python3 -m pip install --quiet pikepdf
+          python3 multiwarden/scripts/apply-branding.py --check
+
+      - name: Check the version
+        run: |
+          bitwarden="$(node -p 'require("./multiwarden/version.json").bitwarden')"
+          release="$(node -p 'require("./multiwarden/version.json").release')"
+          grep -qx "MARKETING_VERSION = $bitwarden" multiwarden/Multiwarden.xcconfig \
+            || { echo "::error::MARKETING_VERSION in multiwarden/Multiwarden.xcconfig is not $bitwarden (multiwarden/version.json)"; exit 1; }
+          grep -qx "CURRENT_PROJECT_VERSION = $release" multiwarden/Multiwarden.xcconfig \
+            || { echo "::error::CURRENT_PROJECT_VERSION in multiwarden/Multiwarden.xcconfig is not $release (multiwarden/version.json)"; exit 1; }
+
+  test:
+    name: Unit tests
+    runs-on: xcode-27
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Xcode and tools
+        uses: ./.github/actions/multiwarden-setup
+
+      - name: Build for testing
+        run: |
+          xcrun xcodebuild build-for-testing \
+            -workspace Bitwarden.xcworkspace \
+            -scheme Bitwarden \
+            -configuration Debug \
+            -destination "$SIMULATOR" \
+            -derivedDataPath build/DerivedData \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
+            -quiet \
+            CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+
+      - name: Test
+        run: |
+          xcrun xcodebuild test-without-building \
+            -workspace Bitwarden.xcworkspace \
+            -scheme Bitwarden \
+            -testPlan Bitwarden-Unit \
+            -destination "$SIMULATOR" \
+            -derivedDataPath build/DerivedData \
+            -resultBundlePath build/multiwarden-tests.xcresult \
+            -test-timeouts-enabled yes \
+            -maximum-test-execution-time-allowance 60 \
+            -collect-test-diagnostics never \
+            -quiet
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: test-results
+          path: build/multiwarden-tests.xcresult
+
+  build:
+    name: Build ${{ matrix.kind }}
+    runs-on: xcode-27
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [simulator, unsigned-ipa]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Set up Xcode and tools
+        uses: ./.github/actions/multiwarden-setup
+
+      - name: Version
+        run: |
+          version="$(node -p 'const v = require("./multiwarden/version.json"); `${v.bitwarden}.${v.release}`')"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+          echo "BITWARDEN_VERSION=$(node -p 'require("./multiwarden/version.json").bitwarden')" >> "$GITHUB_ENV"
+
+      - name: Build
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          if [ "$KIND" = simulator ]; then
+            # Signed to run locally (ad hoc), which the simulator accepts.
+            xcrun xcodebuild build \
+              -workspace Bitwarden.xcworkspace \
+              -scheme Bitwarden \
+              -configuration Release \
+              -destination "generic/platform=iOS Simulator" \
+              -derivedDataPath build/DerivedData \
+              -skipPackagePluginValidation \
+              -skipMacroValidation \
+              -quiet \
+              CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM=
+            echo "APP=$(ls -d build/DerivedData/Build/Products/Release-iphonesimulator/*.app | head -n 1)" >> "$GITHUB_ENV"
+          else
+            xcrun xcodebuild build \
+              -workspace Bitwarden.xcworkspace \
+              -scheme Bitwarden \
+              -configuration Release \
+              -destination "generic/platform=iOS" \
+              -derivedDataPath build/DerivedData \
+              -skipPackagePluginValidation \
+              -skipMacroValidation \
+              -quiet \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= DEVELOPMENT_TEAM=
+            echo "APP=$(ls -d build/DerivedData/Build/Products/Release-iphoneos/*.app | head -n 1)" >> "$GITHUB_ENV"
+          fi
+
+      - name: Check bundle ID, app name and version
+        run: |
+          plist="$APP/Info.plist"
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$1" "$plist"; }
+          echo "$APP: $(read_key CFBundleIdentifier) '$(read_key CFBundleDisplayName)' $(read_key CFBundleShortVersionString) ($(read_key CFBundleVersion))"
+          [ "$(read_key CFBundleIdentifier)" = com.multiwarden.ios ] \
+            || { echo "::error::The app does not have Multiwarden's bundle ID"; exit 1; }
+          [ "$(read_key CFBundleDisplayName)" = Multiwarden ] \
+            || { echo "::error::The app is not called Multiwarden"; exit 1; }
+          # The server sees CFBundleShortVersionString: it must be Bitwarden's version.
+          [ "$(read_key CFBundleShortVersionString)" = "$BITWARDEN_VERSION" ] \
+            || { echo "::error::The app's version is not Bitwarden's version $BITWARDEN_VERSION"; exit 1; }
+          for extension in "$APP"/PlugIns/*.appex; do
+            id="$(/usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" "$extension/Info.plist")"
+            echo "$extension: $id"
+            case "$id" in
+              com.multiwarden.ios.*) ;;
+              *) echo "::error::$extension has bundle ID $id"; exit 1 ;;
+            esac
+          done
+
+      - name: Package
+        env:
+          KIND: ${{ matrix.kind }}
+        run: |
+          mkdir -p dist
+          if [ "$KIND" = simulator ]; then
+            ditto -c -k --sequesterRsrc --keepParent "$APP" "dist/multiwarden-$VERSION-simulator.zip"
+          else
+            mkdir -p build/ipa/Payload
+            cp -R "$APP" build/ipa/Payload/
+            (cd build/ipa && zip -qr -y "../../dist/multiwarden-$VERSION-unsigned.ipa" Payload)
+          fi
+          ls -l dist
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: multiwarden-ios-${{ matrix.kind }}
+          path: dist/*
+
+  release:
+    name: Publish release
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.release)
+    needs: [checks, test, build]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: multiwarden-ios-*
+          merge-multiple: true
+          path: dist
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node -p 'const v = require("./multiwarden/version.json"); `${v.bitwarden}.${v.release}`')"
+          tag="v${version}"
+          if gh release view "$tag" --repo "${GITHUB_REPOSITORY}" > /dev/null 2>&1; then
+            echo "::error::Release $tag already exists. Bump \"release\" in multiwarden/version.json first."
+            exit 1
+          fi
+          gh release create "$tag" dist/* \
+            --repo "${GITHUB_REPOSITORY}" \
+            --target "${GITHUB_SHA}" \
+            --prerelease \
+            --title "Multiwarden for iOS ${version}" --generate-notes
+
+      - name: Link spec pages in the release notes
+        # Adds a "Multiwarden features" section for every "Feature: <id>" line in the pull requests
+        # since the previous release. See spec/process.md in multiwarden/multiwarden.
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tags="$(gh release list --repo "$GITHUB_REPOSITORY" --limit 2 --json tagName --jq '.[].tagName')"
+          tag="$(sed -n 1p <<< "$tags")"
+          prev="$(sed -n 2p <<< "$tags")"
+          if [ -z "$prev" ]; then
+            echo "First release, nothing to compare with."
+            exit 0
+          fi
+          curl -fsSL https://raw.githubusercontent.com/multiwarden/multiwarden/main/spec/scripts/feature-notes.sh -o "$RUNNER_TEMP/feature-notes.sh"
+          bash "$RUNNER_TEMP/feature-notes.sh" "$GITHUB_REPOSITORY" "$prev" "$GITHUB_SHA" > "$RUNNER_TEMP/features.md"
+          if [ -s "$RUNNER_TEMP/features.md" ]; then
+            gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json body --jq .body > "$RUNNER_TEMP/notes.md"
+            printf '\n%s\n' "$(cat "$RUNNER_TEMP/features.md")" >> "$RUNNER_TEMP/notes.md"
+            gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+  merge-sync:
+    name: Merge sync
+    # Only for the upstream sync branches, started by multiwarden-upstream-sync.yml.
+    if: github.event_name == 'workflow_dispatch' && startsWith(github.ref, 'refs/heads/sync/bitwarden-')
+    needs: [checks, test, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Merge the sync PR and start a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          pr="$(gh pr list --repo "$GITHUB_REPOSITORY" --head "$BRANCH" --state open \
+            --json number,title,headRefOid --jq '.[0]')"
+          if [ -z "$pr" ]; then
+            echo "No open PR for $BRANCH"
+            exit 0
+          fi
+          number="$(jq -r .number <<< "$pr")"
+          case "$(jq -r .title <<< "$pr")" in
+            "[conflicts]"*)
+              echo "::notice::PR #$number has conflicts; resolve them and merge it by hand."
+              exit 0
+              ;;
+          esac
+          if [ "$(jq -r .headRefOid <<< "$pr")" != "$GITHUB_SHA" ]; then
+            echo "::notice::PR #$number has newer commits than this run; not merging."
+            exit 0
+          fi
+          gh pr merge "$number" --repo "$GITHUB_REPOSITORY" --squash --delete-branch \
+            --match-head-commit "$GITHUB_SHA"
+          # Merges made with the workflow token start no workflows, so start the release here.
+          # The sync reset "release" to 1 for the new Bitwarden version, so the tag is new.
+          gh workflow run multiwarden-ci.yml --repo "$GITHUB_REPOSITORY" --ref main -f release=true
