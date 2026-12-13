@@ -66,8 +66,8 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         )
     }
 
-    override func tearDown() {
-        super.tearDown()
+    override func tearDown() async throws {
+        try await super.tearDown()
 
         cipherDataStore = nil
         cipherMatchingHelper = nil
