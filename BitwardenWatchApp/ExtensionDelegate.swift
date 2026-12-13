@@ -3,8 +3,7 @@ import WatchKit
 
 class ExtensionDelegate: NSObject, WKExtensionDelegate {
     func applicationDidFinishLaunching() {
-        #if !DEBUG
-        FirebaseApp.configure()
-        #endif
+        // Multiwarden: Firebase (Bitwarden's Crashlytics project) is never started, so this
+        // used to be `FirebaseApp.configure()` in release builds.
     }
 }

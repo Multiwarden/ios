@@ -1,0 +1,23 @@
+// Multiwarden: build settings for every Password Manager target, included at the end of
+// Configs/Common-bwpm.xcconfig (before Configs/Local-bwpm.xcconfig, which can still override
+// them for local signing).
+
+// Own bundle IDs, app group and keychain group, so Multiwarden installs next to the official
+// Bitwarden app and never shares its data.
+ORGANIZATION_IDENTIFIER = com.multiwarden
+BASE_BUNDLE_ID = com.multiwarden.ios
+SHARED_APP_GROUP_IDENTIFIER = group.com.multiwarden.ios.authenticator
+BMPW_BUNDLE_DISPLAY_NAME = Multiwarden
+
+// No Apple developer team yet: simulator builds are signed to run locally, device builds are
+// unsigned. Set DEVELOPMENT_TEAM in Configs/Local-bwpm.xcconfig to sign with your own team.
+DEVELOPMENT_TEAM =
+
+// Version. MARKETING_VERSION is Bitwarden's version ("bitwarden" in multiwarden/version.json)
+// because the app sends it to the server as Bitwarden-Client-Version and in the User-Agent, and
+// Bitwarden's servers change behaviour by client version (bitwarden.com logins broke on Android
+// with Multiwarden's own four-part version). The Multiwarden release number ("release") is the
+// build number, so Settings -> About shows "2026.12.0 (1)" for Multiwarden 2026.12.0.1.
+// The upstream sync workflow updates both lines together with multiwarden/version.json.
+MARKETING_VERSION = 2026.12.0
+CURRENT_PROJECT_VERSION = 1
