@@ -380,6 +380,11 @@ class DefaultAutofillCredentialService {
                     .compactMap { $0.toFido2CredentialIdentity() }
                 identities.append(contentsOf: fido2Identities)
 
+                // Multiwarden: the other unlocked accounts' logins too.
+                for identity in await MultiwardenAccountVaults.shared?.passwordCredentialIdentities() ?? [] {
+                    identities.append(identity)
+                }
+
                 var deviceAuthKeyFlightRecorderInfo = ""
                 // Register the Device Auth Key if we have one
                 if await configService.getFeatureFlag(.deviceAuthKey),
@@ -394,8 +399,12 @@ class DefaultAutofillCredentialService {
                     "[AutofillCredentialService] Replaced \(identities.count) credential identities\(deviceAuthKeyFlightRecorderInfo)",
                 )
             } else {
-                let identities = decryptedCiphers.compactMap { cipher in
+                var identities = decryptedCiphers.compactMap { cipher in
                     credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: cipher)
+                }
+                // Multiwarden: the other unlocked accounts' logins too.
+                if let multiwardenIdentities = await MultiwardenAccountVaults.shared?.passwordCredentialIdentities() {
+                    identities.append(contentsOf: multiwardenIdentities)
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
                 await flightRecorder.log(
@@ -647,6 +656,10 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
 
         guard let encryptedCipher = try await cipherService.fetchCipher(withId: id) else {
+            // Multiwarden: a QuickType suggestion from another unlocked account.
+            if let multiwardenCipher = await MultiwardenAccountVaults.shared?.cipherView(id: id) {
+                return multiwardenCipher
+            }
             throw ASExtensionError(.credentialIdentityNotFound)
         }
 

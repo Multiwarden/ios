@@ -11,6 +11,22 @@
     "markers": 1,
     "references": 3
   },
+  "BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift": {
+    "markers": 3,
+    "references": 10
+  },
+  "BitwardenShared/Core/Platform/Services/ServiceContainer.swift": {
+    "markers": 1,
+    "references": 4
+  },
+  "BitwardenShared/Core/Vault/Repositories/VaultRepository.swift": {
+    "markers": 1,
+    "references": 2
+  },
+  "BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift": {
+    "markers": 1,
+    "references": 4
+  },
   "BitwardenWatchApp/ExtensionDelegate.swift": {
     "markers": 1,
     "references": 1

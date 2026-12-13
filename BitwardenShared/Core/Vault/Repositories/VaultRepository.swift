@@ -664,7 +664,10 @@ extension DefaultVaultRepository: VaultRepository {
     }
 
     func fetchCipher(withId id: String) async throws -> CipherView? {
-        guard let cipher = try await cipherService.fetchCipher(withId: id) else { return nil }
+        guard let cipher = try await cipherService.fetchCipher(withId: id) else {
+            // Multiwarden: an item that another unlocked account owns (picked in the autofill list).
+            return await MultiwardenAccountVaults.shared?.cipherView(id: id)
+        }
         return try? await clientService.vault().ciphers().decrypt(cipher: cipher)
     }
 

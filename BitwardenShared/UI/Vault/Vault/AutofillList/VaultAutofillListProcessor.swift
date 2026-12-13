@@ -457,7 +457,13 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                     break
                 }
 
-                let sections = vaultListData.sections
+                var sections = vaultListData.sections
+                // Multiwarden: the other unlocked accounts' matching logins, one section each.
+                if autofillListMode == .passwords || autofillListMode == .combinedMultipleSections {
+                    if let multiwardenSections = await MultiwardenAccountVaults.shared?.autofillSections(uri: uri) {
+                        sections.append(contentsOf: multiwardenSections)
+                    }
+                }
                 if autofillListMode == .totp, !sections.isEmpty {
                     vaultItemsTotpExpirationManager?.configureTOTPRefreshScheduling(for: sections.flatMap(\.items))
                 }
