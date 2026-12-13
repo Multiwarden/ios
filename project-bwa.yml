@@ -1,0 +1,291 @@
+name: Authenticator
+fileGroups:
+  - Configs-bwa
+configs:
+  Debug: debug
+  Release: release
+include:
+  - path: project-common.yml
+options:
+  fileTypes:
+    "icon":
+      file: true 
+settings:
+  MARKETING_VERSION: 2026.4.0
+  CURRENT_PROJECT_VERSION: 1
+packages:
+  SwiftProtobuf:
+    url: https://github.com/apple/swift-protobuf
+    exactVersion: 1.38.1
+projectReferences:
+  BitwardenKit:
+    path: BitwardenKit.xcodeproj
+schemes:
+  Authenticator:
+    build:
+      targets:
+        Authenticator: all
+        AuthenticatorTests: [test]
+    run:
+      commandLineArguments:
+        "-com.apple.CoreData.ConcurrencyDebug 1": true
+    test:
+      commandLineArguments:
+        "-testing": true
+      environmentVariables:
+        TZ: UTC
+      gatherCoverageData: true
+      coverageTargets:
+        - Authenticator
+        - AuthenticatorShared
+        - BitwardenKit/AuthenticatorBridgeKit
+        - BitwardenKit/BitwardenKit
+        - BitwardenKit/Networking
+      targets:
+        - AuthenticatorTests
+        - AuthenticatorSharedTests
+        - BitwardenKit/AuthenticatorBridgeKitTests
+        - BitwardenKit/BitwardenKitTests
+        - BitwardenKit/NetworkingTests
+      testPlans:
+        - path: TestPlans/Authenticator-Default.xctestplan
+          defaultPlan: true
+        - path: TestPlans/Authenticator-Unit.xctestplan
+        - path: TestPlans/Authenticator-Snapshot.xctestplan
+        - path: TestPlans/Authenticator-ViewInspector.xctestplan
+  AuthenticatorShared:
+    build:
+      targets:
+        AuthenticatorShared: all
+        AuthenticatorSharedTests: [test]
+        AuthenticatorSharedSnapshotTests: [test]
+        AuthenticatorSharedViewInspectorTests: [test]
+    test:
+      commandLineArguments:
+        "-testing": true
+      environmentVariables:
+        TZ: UTC
+      gatherCoverageData: true
+      targets:
+        - AuthenticatorSharedTests
+        - AuthenticatorSharedSnapshotTests
+        - AuthenticatorSharedViewInspectorTests
+      testPlans:
+        - path: TestPlans/Authenticator-Default.xctestplan
+          defaultPlan: true
+        - path: TestPlans/Authenticator-Unit.xctestplan
+        - path: TestPlans/Authenticator-Snapshot.xctestplan
+        - path: TestPlans/Authenticator-ViewInspector.xctestplan
+targets:
+  Authenticator:
+    type: application
+    platform: iOS
+    configFiles:
+      Debug: Configs/Authenticator-Debug.xcconfig
+      Release: Configs/Authenticator-Release.xcconfig
+    settings:
+      base:
+        INFOPLIST_FILE: Authenticator/Application/Support/Info.plist
+    templates:
+      - CommonTarget
+    templateAttributes:
+      sourcesPath: Authenticator
+    sources:
+      - path: README-bwa.md
+        buildPhase: none
+      - path: swiftgen-bwa.yml
+        buildPhase: none
+    dependencies:
+      - target: AuthenticatorShared
+      - target: BitwardenKit/AuthenticatorBridgeKit
+      - target: BitwardenKit/BitwardenKit
+      - target: BitwardenKit/BitwardenResources
+      - target: BitwardenKit/Networking
+      - package: BitwardenSdk
+      - package: Firebase
+        product: FirebaseCrashlytics
+    preBuildScripts:
+      - path: Scripts-bwa/update_acknowledgements.sh
+        name: "Settings.bundle: Update Acknowledgements"
+        outputFiles:
+          - $(SRCROOT)/Authenticator/Application/Support/Settings.bundle/Acknowledgements.plist
+          - $(SRCROOT)/Authenticator/Application/Support/Settings.bundle/Acknowledgements.latest_results.txt
+          - $(SRCROOT)/Authenticator/Application/Support/Settings.bundle/Acknowledgements
+    postCompileScripts:
+      - script: |
+          if [[ -n "$CI" ]]; then
+            echo "[Lint Changes] skipping, CI detected"
+            exit 0
+          fi
+          if [[ ! "$PATH" =~ "/opt/homebrew/bin" ]]; then
+            PATH="/opt/homebrew/bin:$PATH"
+          fi
+          ./Scripts/lint-changes.sh
+        name: Lint Changes
+        basedOnDependencyAnalysis: false
+  AuthenticatorTests:
+    type: bundle.unit-test
+    platform: iOS
+    settings:
+      base:
+        INFOPLIST_FILE: Authenticator/Application/TestHelpers/Support/Info.plist
+    templates:
+      - TestTarget
+    templateAttributes:
+      sourcesPath: Authenticator
+    sources:
+      - path: GlobalTestHelpers-bwa
+    dependencies:
+      - target: Authenticator
+      - target: BitwardenKit/AuthenticatorBridgeKit
+      - target: BitwardenKit/BitwardenKitMocks
+      - target: BitwardenKit/BitwardenSdkMocks
+      - target: BitwardenKit/TestHelpers
+      - package: SnapshotTesting
+    randomExecutionOrder: true
+
+  AuthenticatorShared:
+    type: framework
+    platform: iOS
+    configFiles:
+      Debug: Configs/AuthenticatorShared-Debug.xcconfig
+      Release: Configs/AuthenticatorShared-Release.xcconfig
+    settings:
+      base:
+        APPLICATION_EXTENSION_API_ONLY: true
+        INFOPLIST_FILE: AuthenticatorShared/UI/Platform/Application/Support/Info.plist
+    templates:
+      - CommonTarget
+      - SourceryTarget
+    templateAttributes:
+      sourcesPath: AuthenticatorShared
+    sources:
+      - path: AuthenticatorShared/UI/Platform/Application/Support/Generated/Assets.swift
+        optional: true
+      - path: AuthenticatorShared/Core/Vault/Services/Importers/Support/Generated/GoogleAuth.pb.swift
+        optional: true
+    dependencies:
+      - package: BitwardenSdk
+      - package: SwiftProtobuf
+      - target: BitwardenKit/AuthenticatorBridgeKit
+      - target: BitwardenKit/BitwardenKit
+      - target: BitwardenKit/BitwardenResources
+      - target: BitwardenKit/Networking
+    preBuildScripts:
+      - name: SwiftGen
+        script: |
+          if [[ ! "$PATH" =~ "/opt/homebrew/bin" ]]; then
+            PATH="/opt/homebrew/bin:$PATH"
+          fi
+          mint run swiftgen config run --config "swiftgen-bwa.yml"
+        basedOnDependencyAnalysis: false
+        outputFiles:
+          - $(SRCROOT)/AuthenticatorShared/UI/Platform/Application/Support/Generated/Assets.swift
+      - name: Protobuf
+        script: |
+          if [[ ! "$PATH" =~ "/opt/homebrew/bin" ]]; then
+            PATH="/opt/homebrew/bin:$PATH"
+          fi
+          protoc --proto_path=$SRCROOT/AuthenticatorShared/Core/Vault/Services/Importers/Support \
+                 --swift_out=$SRCROOT/AuthenticatorShared/Core/Vault/Services/Importers/Support/Generated \
+                 $SRCROOT/AuthenticatorShared/Core/Vault/Services/Importers/Support/GoogleAuth.proto
+        outputFiles:
+          - $(SRCROOT)/AuthenticatorShared/Core/Vault/Services/Importers/Support/Generated/GoogleAuth.pb.swift
+  AuthenticatorSharedMocks:
+    type: framework
+    platform: iOS
+    settings:
+      base:
+        ENABLE_TESTING_SEARCH_PATHS: YES
+        GENERATE_INFOPLIST_FILE: YES
+    templates:
+      - MocksTarget
+    templateAttributes:
+      sourcesPath: AuthenticatorShared
+    sources:
+      - path: AuthenticatorShared/Sourcery/Generated/AutoMockable.generated.swift
+        optional: true
+    dependencies:
+      - target: AuthenticatorShared
+      - target: BitwardenKit/AuthenticatorBridgeKitMocks
+      - target: BitwardenKit/TestHelpers
+      - package: BitwardenSdk
+  AuthenticatorSharedTests:
+    type: bundle.unit-test
+    platform: iOS
+    settings:
+      base:
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Authenticator.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Authenticator"
+        INFOPLIST_FILE: AuthenticatorShared/UI/Platform/Application/TestHelpers/Support/Info.plist
+    templates:
+      - TestTarget
+    templateAttributes:
+      sourcesPath: AuthenticatorShared
+    sources:
+      - path: GlobalTestHelpers-bwa
+    dependencies:
+      - target: Authenticator
+      - target: AuthenticatorShared
+      - target: AuthenticatorSharedMocks
+      - target: BitwardenKit/AuthenticatorBridgeKitMocks
+      - target: BitwardenKit/BitwardenKitMocks
+      - target: BitwardenKit/BitwardenSdkMocks
+      - target: BitwardenKit/TestHelpers
+      - package: BitwardenSdk
+      - package: SnapshotTesting
+        product: InlineSnapshotTesting
+    randomExecutionOrder: true
+  AuthenticatorSharedSnapshotTests:
+    type: bundle.unit-test
+    platform: iOS
+    settings:
+      base:
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Authenticator.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Authenticator"
+        INFOPLIST_FILE: AuthenticatorShared/UI/Platform/Application/TestHelpers/Support/Info.plist
+    templates:
+      - SnapshotTestTarget
+    templateAttributes:
+      sourcesPath: AuthenticatorShared
+    sources:
+      - path: GlobalTestHelpers-bwa
+    dependencies:
+      - target: Authenticator
+      - target: AuthenticatorShared
+      - target: AuthenticatorSharedMocks
+      - target: BitwardenKit/AuthenticatorBridgeKitMocks
+      - target: BitwardenKit/BitwardenKitMocks
+      - target: BitwardenKit/BitwardenSdkMocks
+      - target: BitwardenKit/TestHelpers
+      - package: BitwardenSdk
+      - package: SnapshotTesting
+      - package: SnapshotTesting
+        product: InlineSnapshotTesting
+    randomExecutionOrder: true
+  AuthenticatorSharedViewInspectorTests:
+    type: bundle.unit-test
+    platform: iOS
+    settings:
+      base:
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Authenticator.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Authenticator"
+        INFOPLIST_FILE: AuthenticatorShared/UI/Platform/Application/TestHelpers/Support/Info.plist
+    templates:
+      - ViewInspectorTestTarget
+    templateAttributes:
+      sourcesPath: AuthenticatorShared
+    sources:
+      - path: GlobalTestHelpers-bwa
+    dependencies:
+      - target: Authenticator
+      - target: AuthenticatorShared
+      - target: AuthenticatorSharedMocks
+      - target: BitwardenKit/AuthenticatorBridgeKitMocks
+      - target: BitwardenKit/BitwardenKitMocks
+      - target: BitwardenKit/BitwardenSdkMocks
+      - target: BitwardenKit/TestHelpers
+      - target: BitwardenKit/ViewInspectorTestHelpers
+      - package: BitwardenSdk
+      - package: ViewInspector
+    randomExecutionOrder: true

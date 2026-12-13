@@ -1,0 +1,133 @@
+import BitwardenKit
+import BitwardenResources
+import SwiftUI
+
+// MARK: - VaultUnlockView
+
+/// A view that allows a user to use biometrics before viewing their items
+///
+struct VaultUnlockView: View {
+    // MARK: Properties
+
+    /// The `Store` for this view.
+    @ObservedObject var store: Store<VaultUnlockState, VaultUnlockAction, VaultUnlockEffect>
+
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        content
+            .task {
+                await store.perform(.appeared)
+            }
+            .toast(store.binding(
+                get: \.toast,
+                send: VaultUnlockAction.toastShown,
+            ))
+    }
+
+    private var content: some View {
+        ZStack {
+            if colorScheme == .light {
+                SharedAsset.Colors.tintPrimary.swiftUIColor
+            } else {
+                SharedAsset.Colors.backgroundPrimary.swiftUIColor
+            }
+
+            Image(decorative: Asset.Images.authenticatorLogo)
+                .resizable()
+                .frame(width: 232, height: 63)
+
+            biometricAuthButton
+                .offset(y: 63 + 48)
+                .padding(16)
+        }
+        .ignoresSafeArea()
+    }
+
+    /// A button to trigger a biometric auth unlock.
+    @ViewBuilder private var biometricAuthButton: some View {
+        if case let .available(biometryType, true) = store.state.biometricUnlockStatus {
+            AsyncButton {
+                Task { await store.perform(.unlockWithBiometrics) }
+            } label: {
+                biometricUnlockText(biometryType)
+            }
+            .if(colorScheme == .light) { view in
+                view.buttonStyle(.secondary(shouldFillWidth: true))
+                    .background(SharedAsset.Colors.backgroundSecondary.swiftUIColor)
+                    .clipShape(Capsule())
+            }
+            .if(colorScheme == .dark) { view in
+                view.buttonStyle(.primary(shouldFillWidth: true))
+            }
+        }
+    }
+
+    private func biometricUnlockText(_ biometryType: BiometricAuthenticationType) -> some View {
+        switch biometryType {
+        case .faceID:
+            Text(Localizations.useFaceIDToUnlock)
+        case .touchID:
+            Text(Localizations.useFingerprintToUnlock)
+        case .opticID:
+            Text(Localizations.useOpticIDToUnlock)
+        case .unknown:
+            Text(Localizations.useBiometricsToUnlock)
+        }
+    }
+}
+
+// MARK: - Previews
+
+#if DEBUG
+#Preview("No Button") {
+    NavigationView {
+        VaultUnlockView(
+            store: Store(
+                processor: StateProcessor(
+                    state: VaultUnlockState(
+                        biometricUnlockStatus: .available(
+                            .faceID,
+                            enabled: false,
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+}
+
+#Preview("Face ID Button") {
+    NavigationView {
+        VaultUnlockView(
+            store: Store(
+                processor: StateProcessor(
+                    state: VaultUnlockState(
+                        biometricUnlockStatus: .available(
+                            .faceID,
+                            enabled: true,
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+}
+
+#Preview("Touch ID Button") {
+    NavigationView {
+        VaultUnlockView(
+            store: Store(
+                processor: StateProcessor(
+                    state: VaultUnlockState(
+                        biometricUnlockStatus: .available(
+                            .touchID,
+                            enabled: true,
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+}
+#endif
