@@ -6,6 +6,29 @@ counterpart of [Multiwarden for Android](https://github.com/multiwarden/android)
 same rules. This file records exactly where Multiwarden differs from upstream, so that upstream
 syncs stay easy.
 
+## How multiple accounts work on iOS
+
+Bitwarden's app already keeps several vaults unlocked: switching accounts does not lock the
+account you leave until its own vault timeout passes. It only ever _reads_ the active account's
+vault, though. Multiwarden reads the other unlocked vaults too: their encrypted items come from
+the local database and are decrypted with that account's own SDK client. Nothing is sent to a
+server and no keys are copied between accounts.
+
+iOS runs autofill in a separate process, the AutoFill extension, in which only the active account
+starts unlocked (after Face ID, PIN or password, as in Bitwarden). An account whose vault timeout
+is **Never** is unlocked there with its never-lock key, the way Bitwarden unlocks the active
+account, so:
+
+- **AutoFill list** (the Multiwarden sheet with the matching logins): the active account's logins,
+  then one section per other account whose timeout is Never, named with its email address.
+- **QuickType bar** (suggestions above the keyboard): the app registers the logins of the other
+  unlocked accounts whose timeout is Never next to the active account's, so picking one fills it
+  without opening Multiwarden.
+- Accounts with another timeout take part once iOS allows the extension to unlock them; for now,
+  set the timeout of every account you want in autofill to Never.
+
+Other accounts' vaults are as fresh as their last sync (Bitwarden syncs the active account).
+
 ## Design rule: hooks, not rewrites
 
 All new logic lives in Multiwarden-only files. Upstream files get small, commented hooks that
@@ -22,6 +45,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 
 | File | What it does |
 | ---- | ------------ |
+| `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenAccountVaults.swift` | Lists the other unlocked accounts (unlocking never-lock ones), finds and decrypts their items, matches them to the page being filled and makes their QuickType identities. Tests next to it. |
 | `multiwarden/Multiwarden.xcconfig` | Bundle ID `com.multiwarden.ios`, app group, app name, no development team, and the version. |
 | `multiwarden/ios/` | Multiwarden's icons and logos, at the same paths as the Bitwarden files they replace. |
 | `multiwarden/branding/` | The Multiwarden artwork and `generate-ios-assets.mjs`, which draws `multiwarden/ios/`. |
@@ -38,6 +62,10 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `Bitwarden/Application/Support/Info.plist`, `BitwardenAutoFillExtension/Application/Support/Info.plist`, `BitwardenWatchApp/Info.plist` | The app name comes from `BMPW_BUNDLE_DISPLAY_NAME` instead of a fixed "Bitwarden". |
 | `Bitwarden/Application/Services/ErrorReporter/ErrorReporterFactory.swift` | Release builds log errors on the device instead of sending them to Bitwarden's Crashlytics. |
 | `BitwardenWatchApp/ExtensionDelegate.swift` | Firebase (Bitwarden's Crashlytics project) is not started. |
+| `BitwardenShared/Core/Platform/Services/ServiceContainer.swift` | Creates `MultiwardenAccountVaults.shared`. In tests it is `nil`, so upstream's tests keep testing upstream's behaviour. |
+| `BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift` | Adds a section per other unlocked account to the AutoFill list. |
+| `BitwardenShared/Core/Vault/Repositories/VaultRepository.swift` | `fetchCipher(withId:)` falls back to the other unlocked account that owns the item (picking one in the AutoFill list). |
+| `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other never-lock accounts' logins, and filling one decrypts it with the account that owns it. |
 
 ### Upstream files Multiwarden leaves out
 
@@ -170,6 +198,8 @@ their `main` branch.
 | Area | Status |
 | ---- | ------ |
 | Branding, theme, own bundle ID | Done. |
-| Autofill (credential provider extension, QuickType bar) | Next: logins from every unlocked account, labelled with the account. |
+| Autofill (credential provider extension, QuickType bar) | Done: logins from every unlocked never-lock account, in a section per account. |
+| Other timeouts in autofill | Next: unlock the other accounts in the AutoFill extension with Face ID or PIN as well. |
+| Passkeys and the save prompt | Next: other accounts' passkeys; choosing which account a new login is saved to. |
 | Vault screen | Next: "Combined" shows every unlocked vault, labelled. |
 | Signed builds | Later, when there is an Apple developer account (probably AltStore PAL in the EU). |

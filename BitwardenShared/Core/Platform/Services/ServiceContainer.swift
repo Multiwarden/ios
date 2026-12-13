@@ -1074,6 +1074,21 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
         )
 
         let credentialIdentityFactory = DefaultCredentialIdentityFactory()
+        // Multiwarden: the other unlocked accounts' vaults, for autofill (see multiwarden/README.md).
+        MultiwardenAccountVaults.shared = MultiwardenAccountVaults(
+            cipherDataStore: dataStore,
+            cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
+                settingsService: settingsService,
+                stateService: stateService,
+            ),
+            clientService: clientService,
+            credentialIdentityFactory: credentialIdentityFactory,
+            errorReporter: errorReporter,
+            keychainRepository: keychainRepository,
+            organizationService: organizationService,
+            stateService: stateService,
+            vaultTimeoutService: vaultTimeoutService,
+        )
         let autofillCredentialService = DefaultAutofillCredentialService(
             appContextHelper: appContextHelper,
             cipherService: cipherService,

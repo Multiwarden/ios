@@ -41,11 +41,15 @@ small, marked hooks.
 
 | Area      | Upstream Bitwarden | Multiwarden                                                             |
 | --------- | ------------------ | ----------------------------------------------------------------------- |
+| **AutoFill list** | Active account only | Matching logins from every unlocked account, a section per account |
+| **QuickType bar** | Active account only | Suggestions from every account with the vault timeout "Never" |
 | **App**   | Bitwarden          | Own bundle ID, name, icon and indigo theme, so it installs next to the official app |
 | **Crash reports** | Sent to Bitwarden's Crashlytics | Never sent; errors are only logged on the device |
 
-The multi-account features of the Android app (autofill from every unlocked account, the
-combined vault) are being ported next.
+iOS runs autofill in a separate process that can only unlock other accounts by itself when
+their vault timeout is **Never**, so set that timeout for every account you want in autofill.
+Coming next: the combined vault view, other accounts' passkeys, and choosing the account when
+saving a new login.
 
 ## Install
 
