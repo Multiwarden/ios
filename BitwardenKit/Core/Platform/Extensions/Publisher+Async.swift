@@ -30,12 +30,10 @@ public extension Publisher {
         // Multiwarden: the publisher keeps working for the account it was made for.
         let scope = MultiwardenAccountScope.current
         return flatMap(maxPublishers: maxPublishers) { value in
-            MultiwardenAccountScope.perform(scope) {
-                Future { promise in
-                    Task {
-                        let output = await transform(value)
-                        promise(.success(output))
-                    }
+            Future { promise in
+                Task {
+                    let output = await MultiwardenAccountScope.run(scope) { await transform(value) }
+                    promise(.success(output))
                 }
             }
         }
@@ -57,10 +55,8 @@ public extension Publisher where Failure == Error {
         // Multiwarden: the publisher keeps working for the account it was made for.
         let scope = MultiwardenAccountScope.current
         return flatMap(maxPublishers: maxPublishers) { value in
-            MultiwardenAccountScope.perform(scope) {
-                Future {
-                    try await transform(value)
-                }
+            Future {
+                try await MultiwardenAccountScope.run(scope) { try await transform(value) }
             }
         }
     }
