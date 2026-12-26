@@ -239,7 +239,8 @@ private struct VaultAutofillListSearchableView: View {
     private func cipherListView(_ sections: [VaultListSection]) -> some View {
         Group {
             if store.state.isAutofillingFido2List || store.state.isCreatingFido2Credential ||
-                store.state.isAutofillingTextToInsertList {
+                store.state.isAutofillingTextToInsertList ||
+                sections.count > 1 { // Multiwarden: a section per account.
                 cipherCombinedListView(sections)
             } else {
                 let items = sections.first?.items ?? []
