@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Válaszd ki a fiókot, amelybe ez az elem mentésre kerül.";
 "multiwardenCombined" = "Összevont";
 "multiwardenCombinedDesc" = "Az összes feloldott fiók együtt";
+"multiwardenSaveToAccount" = "Mentés fiókba";
 "multiwardenVault" = "Széf:";
 "multiwardenAboutSection" = "A Multiwardenről";
+"multiwardenAccountsSection" = "Fiókok";
 "multiwardenBasedOn" = "Bitwarden alapú";
 "multiwardenHidePremiumNotices" = "Premium értesítések elrejtése";
 "multiwardenHidePremiumNoticesHint" = "Elrejti a Premium frissítési szalagcímeket, tippeket és jelvényeket.";
 "multiwardenInterfaceSection" = "Megjelenés";
 "multiwardenReleaseNotes" = "Kiadási megjegyzések";
+"multiwardenRememberSaveAccount" = "Mentési fiók megjegyzése";
+"multiwardenRememberSaveAccountHint" = "Új bejelentkezés mentésekor a Multiwarden azt a fiókot választja, amelyet legutóbb ezen a webhelyen használtál. Bármikor választhatsz másikat.";
 "multiwardenReportIssue" = "Hiba bejelentése";
 "multiwardenVersion" = "Verzió";
 "multiwardenViewOnGithub" = "Megtekintés a GitHubon";

@@ -76,6 +76,9 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
         appExtensionDelegate as? CredentialProviderExtensionDelegate
     }
 
+    /// Multiwarden: whether the list was opened again for another account, which ends its passkey.
+    private var multiwardenIsReplaced = false
+
     /// Multiwarden: the passkey sign-in the list was opened for.
     private var multiwardenPasskeyRequest: PasskeyCredentialRequestParameters? {
         guard case let .autofillFido2VaultList(_, request) = credentialProviderExtensionDelegate?.extensionMode else {
@@ -155,10 +158,12 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             }
         case .loadData:
             await loadFeatureFlags()
-            await refreshProfileState()
+            // Multiwarden: the account switcher is about the active account.
+            await MultiwardenAccountScope.run(nil) { await refreshProfileState() }
             await fetchInitialSyncIfNecessary()
         case let .profileSwitcher(profileEffect):
-            await handle(profileEffect)
+            // Multiwarden: the account switcher is about the active account.
+            await MultiwardenAccountScope.run(nil) { await handle(profileEffect) }
         case let .search(text):
             await searchVault(for: text)
         case .streamAutofillItems:
@@ -188,8 +193,11 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             }
         case .cancelTapped:
             cancelExtensionFlow()
+        case let .multiwardenSaveAccountChanged(option): // Multiwarden: another account.
+            openMultiwardenList(for: state.multiwardenSaveAccounts.scope(of: option))
         case let .profileSwitcher(action):
-            handle(action)
+            // Multiwarden: the account switcher is about the active account.
+            MultiwardenAccountScope.perform(nil) { handle(action) }
         case let .searchStateChanged(isSearching: isSearching):
             // Any focus change resets the request to clear focus, so a later item tap clears it again.
             state.shouldClearFocus = false
@@ -223,6 +231,17 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
     }
 
     // MARK: Private Methods
+
+    /// Multiwarden: saves the new passkey in another account, by starting again for that one.
+    ///
+    private func openMultiwardenList(for scope: MultiwardenAccountScope?) {
+        guard let scope else { return }
+        multiwardenIsReplaced = true
+        services.fido2UserInterfaceHelper.pickedCredentialForCreation(result: .failure(CancellationError()))
+        MultiwardenAccountScope.perform(scope) {
+            coordinator.navigate(to: .autofillList)
+        }
+    }
 
     /// Ends the extension flow, disclosing a matched excluded credential to the relying party if
     /// one was found or performing a plain cancel otherwise.
@@ -675,6 +694,15 @@ extension VaultAutofillListProcessor {
                     return
                 }
 
+                // Multiwarden: starts at the account last used on the website.
+                let picker = await MultiwardenCombinedVault.saveAccountPicker(
+                    uri: credentialIdentity.relyingPartyIdentifier,
+                )
+                state.multiwardenSaveAccounts = picker
+                if MultiwardenAccountScope.current == nil, let scope = picker.scope {
+                    return openMultiwardenList(for: scope)
+                }
+
                 await handleFido2CredentialCreation(
                     credentialProviderExtensionDelegate: credentialProviderExtensionDelegate,
                     request: request,
@@ -753,10 +781,16 @@ extension VaultAutofillListProcessor {
             )
             let createdCredential = try await services.clientService.platform().fido2()
                 .vaultAuthenticator(
-                    userInterface: services.fido2UserInterfaceHelper,
-                    credentialStore: services.fido2CredentialStore,
+                    // Multiwarden: in the account the list is for.
+                    userInterface: MultiwardenPasskeys.userInterface(services.fido2UserInterfaceHelper),
+                    credentialStore: MultiwardenPasskeys.credentialStore(services.fido2CredentialStore),
                 )
                 .makeCredential(request: request)
+
+            // Multiwarden: the next new passkey or login starts at this account.
+            if !state.multiwardenSaveAccounts.accounts.isEmpty {
+                await MultiwardenCombinedVault.rememberSaveAccount(uri: credentialIdentity.relyingPartyIdentifier)
+            }
 
             credentialProviderExtensionDelegate.completeRegistrationRequest(
                 asPasskeyRegistrationCredential: ASPasskeyRegistrationCredential(
@@ -767,7 +801,7 @@ extension VaultAutofillListProcessor {
                 ),
             )
         } catch {
-            guard state.excludedCredentialIdFound == nil else {
+            guard state.excludedCredentialIdFound == nil, !multiwardenIsReplaced else { // Multiwarden: replaced.
                 return
             }
 

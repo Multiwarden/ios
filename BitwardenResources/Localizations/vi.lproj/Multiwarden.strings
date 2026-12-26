@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Chọn tài khoản để lưu mục này.";
 "multiwardenCombined" = "Kết hợp";
 "multiwardenCombinedDesc" = "Tất cả tài khoản đã mở khóa";
+"multiwardenSaveToAccount" = "Lưu vào tài khoản";
 "multiwardenVault" = "Kho:";
 "multiwardenAboutSection" = "Giới thiệu Multiwarden";
+"multiwardenAccountsSection" = "Tài khoản";
 "multiwardenBasedOn" = "Dựa trên Bitwarden";
 "multiwardenHidePremiumNotices" = "Ẩn thông báo Premium";
 "multiwardenHidePremiumNoticesHint" = "Ẩn các biểu ngữ, gợi ý và huy hiệu nâng cấp Premium.";
 "multiwardenInterfaceSection" = "Giao diện";
 "multiwardenReleaseNotes" = "Ghi chú phát hành";
+"multiwardenRememberSaveAccount" = "Ghi nhớ tài khoản để lưu";
+"multiwardenRememberSaveAccountHint" = "Khi bạn lưu một thông tin đăng nhập mới, Multiwarden sẽ chọn tài khoản bạn đã dùng lần trước trên trang web đó. Bạn luôn có thể chọn tài khoản khác.";
 "multiwardenReportIssue" = "Báo cáo sự cố";
 "multiwardenVersion" = "Phiên bản";
 "multiwardenViewOnGithub" = "Xem trên GitHub";

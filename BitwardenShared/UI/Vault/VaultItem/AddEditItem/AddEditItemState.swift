@@ -98,6 +98,9 @@ protocol AddEditItemState: Sendable {
     /// The state for a login type item.
     var loginState: LoginItemState { get set }
 
+    /// Multiwarden: which account a new item goes into.
+    var multiwardenSaveAccounts: MultiwardenSaveAccountPicker { get set }
+
     /// The name of this item.
     var name: String { get set }
 

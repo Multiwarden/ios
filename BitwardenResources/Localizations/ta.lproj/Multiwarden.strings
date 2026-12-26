@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "இந்த உருப்படி சேமிக்கப்படும் கணக்கைத் தேர்வு செய்யவும்.";
 "multiwardenCombined" = "இணைந்த";
 "multiwardenCombinedDesc" = "பூட்டு திறந்த அனைத்து கணக்குகளும் ஒன்றாக";
+"multiwardenSaveToAccount" = "கணக்கில் சேமி";
 "multiwardenVault" = "பெட்டகம்:";
 "multiwardenAboutSection" = "Multiwarden பற்றி";
+"multiwardenAccountsSection" = "கணக்குகள்";
 "multiwardenBasedOn" = "Bitwarden அடிப்படையிலானது";
 "multiwardenHidePremiumNotices" = "Premium அறிவிப்புகளை மறை";
 "multiwardenHidePremiumNoticesHint" = "Premium மேம்படுத்தல் பதாகைகள், குறிப்புகள் மற்றும் பேட்ஜ்களை மறைக்கும்.";
 "multiwardenInterfaceSection" = "தோற்றம்";
 "multiwardenReleaseNotes" = "வெளியீட்டுக் குறிப்புகள்";
+"multiwardenRememberSaveAccount" = "எந்தக் கணக்கில் சேமிப்பது என்பதை நினைவில் வை";
+"multiwardenRememberSaveAccountHint" = "புதிய உள்நுழைவைச் சேமிக்கும்போது, அந்தத் தளத்தில் நீங்கள் கடந்த முறை பயன்படுத்திய கணக்கை Multiwarden தேர்ந்தெடுக்கும். நீங்கள் எப்போதும் வேறு கணக்கைத் தேர்ந்தெடுக்கலாம்.";
 "multiwardenReportIssue" = "சிக்கலைப் புகாரளி";
 "multiwardenVersion" = "பதிப்பு";
 "multiwardenViewOnGithub" = "GitHub இல் பார்";

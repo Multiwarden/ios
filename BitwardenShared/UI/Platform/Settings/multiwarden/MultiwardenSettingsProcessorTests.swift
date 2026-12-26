@@ -66,6 +66,17 @@ class MultiwardenSettingsProcessorTests: BitwardenTestCase {
         }
     }
 
+    /// The remember which account to save to toggle is on by default and changes the setting.
+    @MainActor
+    func test_receive_rememberSaveAccountChanged() {
+        XCTAssertTrue(subject.state.isRememberSaveAccountOn)
+
+        subject.receive(.rememberSaveAccountChanged(false))
+
+        XCTAssertFalse(subject.state.isRememberSaveAccountOn)
+        XCTAssertFalse(settings.rememberSaveAccount)
+    }
+
     /// The Multiwarden row in Settings opens the page.
     @MainActor
     func test_settingsRow() throws {

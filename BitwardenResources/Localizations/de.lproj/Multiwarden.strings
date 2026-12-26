@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Wähle das Konto, in dem dieser Eintrag gespeichert wird.";
 "multiwardenCombined" = "Kombiniert";
 "multiwardenCombinedDesc" = "Alle entsperrten Konten zusammen";
+"multiwardenSaveToAccount" = "In Konto speichern";
 "multiwardenVault" = "Tresor:";
 "multiwardenAboutSection" = "Über Multiwarden";
+"multiwardenAccountsSection" = "Konten";
 "multiwardenBasedOn" = "Basiert auf Bitwarden";
 "multiwardenHidePremiumNotices" = "Premium-Hinweise ausblenden";
 "multiwardenHidePremiumNoticesHint" = "Blendet Premium-Upgrade-Banner, -Hinweise und -Abzeichen aus.";
 "multiwardenInterfaceSection" = "Darstellung";
 "multiwardenReleaseNotes" = "Versionshinweise";
+"multiwardenRememberSaveAccount" = "Merken, in welchem Konto gespeichert wird";
+"multiwardenRememberSaveAccountHint" = "Wenn du ein neues Login speicherst, wählt Multiwarden das Konto, das du zuletzt auf dieser Website verwendet hast. Du kannst jederzeit ein anderes wählen.";
 "multiwardenReportIssue" = "Problem melden";
 "multiwardenVersion" = "Version";
 "multiwardenViewOnGithub" = "Auf GitHub ansehen";

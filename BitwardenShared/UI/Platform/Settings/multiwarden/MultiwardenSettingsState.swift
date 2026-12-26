@@ -13,6 +13,9 @@ struct MultiwardenSettingsState: Equatable, Sendable {
     /// Whether Premium upgrade cards and the Plan row are hidden.
     var isHidePremiumNoticesOn = false
 
+    /// Whether a new login starts at the account that was used last on its website.
+    var isRememberSaveAccountOn = true
+
     /// The URL to open.
     var url: URL?
 

@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "वह खाता चुनें जिसमें यह आइटम सहेजा जाएगा।";
 "multiwardenCombined" = "संयुक्त";
 "multiwardenCombinedDesc" = "सभी अनलॉक खाते एक साथ";
+"multiwardenSaveToAccount" = "खाते में सहेजें";
 "multiwardenVault" = "वॉल्ट:";
 "multiwardenAboutSection" = "Multiwarden के बारे में";
+"multiwardenAccountsSection" = "खाते";
 "multiwardenBasedOn" = "Bitwarden पर आधारित";
 "multiwardenHidePremiumNotices" = "Premium सूचनाएँ छिपाएँ";
 "multiwardenHidePremiumNoticesHint" = "Premium में अपग्रेड करने वाले बैनर, सुझाव और बैज छिपाता है।";
 "multiwardenInterfaceSection" = "दिखावट";
 "multiwardenReleaseNotes" = "रिलीज़ नोट्स";
+"multiwardenRememberSaveAccount" = "याद रखें कि किस खाते में सहेजना है";
+"multiwardenRememberSaveAccountHint" = "नया लॉगिन सहेजते समय Multiwarden वह खाता चुनता है जिसका आपने उस साइट पर पिछली बार उपयोग किया था। आप कभी भी कोई दूसरा खाता चुन सकते हैं।";
 "multiwardenReportIssue" = "समस्या की रिपोर्ट करें";
 "multiwardenVersion" = "संस्करण";
 "multiwardenViewOnGithub" = "GitHub पर देखें";

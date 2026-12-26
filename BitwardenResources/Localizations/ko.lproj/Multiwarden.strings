@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "이 항목을 저장할 계정을 선택하세요.";
 "multiwardenCombined" = "통합";
 "multiwardenCombinedDesc" = "잠금 해제된 모든 계정";
+"multiwardenSaveToAccount" = "계정에 저장";
 "multiwardenVault" = "보관함:";
 "multiwardenAboutSection" = "Multiwarden 정보";
+"multiwardenAccountsSection" = "계정";
 "multiwardenBasedOn" = "기반 Bitwarden 버전";
 "multiwardenHidePremiumNotices" = "Premium 안내 숨기기";
 "multiwardenHidePremiumNoticesHint" = "Premium 업그레이드 배너, 팁, 배지를 숨깁니다.";
 "multiwardenInterfaceSection" = "보기";
 "multiwardenReleaseNotes" = "릴리스 노트";
+"multiwardenRememberSaveAccount" = "저장할 계정 기억";
+"multiwardenRememberSaveAccountHint" = "새 로그인을 저장할 때 Multiwarden이 해당 사이트에서 지난번에 사용한 계정을 선택합니다. 언제든지 다른 계정을 선택할 수 있습니다.";
 "multiwardenReportIssue" = "문제 신고";
 "multiwardenVersion" = "버전";
 "multiwardenViewOnGithub" = "GitHub에서 보기";

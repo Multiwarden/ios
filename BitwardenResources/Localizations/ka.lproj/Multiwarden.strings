@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "აირჩიეთ ანგარიში, რომელშიც ეს ელემენტი შეინახება.";
 "multiwardenCombined" = "გაერთიანებული";
 "multiwardenCombinedDesc" = "ყველა განბლოკილი ანგარიში ერთად";
+"multiwardenSaveToAccount" = "ანგარიშში შენახვა";
 "multiwardenVault" = "საცავი:";
 "multiwardenAboutSection" = "Multiwarden-ის შესახებ";
+"multiwardenAccountsSection" = "ანგარიშები";
 "multiwardenBasedOn" = "დაფუძნებულია Bitwarden-ზე";
 "multiwardenHidePremiumNotices" = "Premium შეტყობინებების დამალვა";
 "multiwardenHidePremiumNoticesHint" = "მალავს Premium-ზე გადასვლის ბანერებს, რჩევებსა და ნიშნებს.";
 "multiwardenInterfaceSection" = "იერსახე";
 "multiwardenReleaseNotes" = "გამოშვების შენიშვნები";
+"multiwardenRememberSaveAccount" = "დაიმახსოვრე, რომელ ანგარიშში შეინახო";
+"multiwardenRememberSaveAccountHint" = "ახალი შესვლის შენახვისას Multiwarden ირჩევს ანგარიშს, რომელიც ამ საიტზე წინა ჯერზე გამოიყენეთ. ყოველთვის შეგიძლიათ სხვა ანგარიშის არჩევა.";
 "multiwardenReportIssue" = "პრობლემის შეტყობინება";
 "multiwardenVersion" = "ვერსია";
 "multiwardenViewOnGithub" = "ნახვა GitHub-ზე";

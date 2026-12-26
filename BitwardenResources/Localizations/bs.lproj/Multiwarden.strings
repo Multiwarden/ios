@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Izaberite račun u koji se čuva ova stavka.";
 "multiwardenCombined" = "Kombinovano";
 "multiwardenCombinedDesc" = "Svi otključani računi zajedno";
+"multiwardenSaveToAccount" = "Sačuvaj u račun";
 "multiwardenVault" = "Trezor:";
 "multiwardenAboutSection" = "O Multiwardenu";
+"multiwardenAccountsSection" = "Računi";
 "multiwardenBasedOn" = "Zasnovano na Bitwardenu";
 "multiwardenHidePremiumNotices" = "Sakrij obavještenja o Premiumu";
 "multiwardenHidePremiumNoticesHint" = "Skriva banere, savjete i oznake za nadogradnju na Premium.";
 "multiwardenInterfaceSection" = "Izgled";
 "multiwardenReleaseNotes" = "Bilješke o izdanju";
+"multiwardenRememberSaveAccount" = "Zapamti u koji račun spremaš";
+"multiwardenRememberSaveAccountHint" = "Kada sačuvate novu prijavu, Multiwarden bira račun koji ste prošli put koristili na toj stranici. Uvijek možete odabrati drugi račun.";
 "multiwardenReportIssue" = "Prijavi problem";
 "multiwardenVersion" = "Verzija";
 "multiwardenViewOnGithub" = "Pogledaj na GitHubu";

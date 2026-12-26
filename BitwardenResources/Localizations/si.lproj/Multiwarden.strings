@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "මෙම අයිතමය සුරැකෙන ගිණුම තෝරන්න.";
 "multiwardenCombined" = "ඒකාබද්ධ";
 "multiwardenCombinedDesc" = "අගුළු හැරි සියලු ගිණුම් එකට";
+"multiwardenSaveToAccount" = "ගිණුමට සුරකින්න";
 "multiwardenVault" = "සුරක්ෂිතාගාරය:";
 "multiwardenAboutSection" = "Multiwarden ගැන";
+"multiwardenAccountsSection" = "ගිණුම්";
 "multiwardenBasedOn" = "Bitwarden මත පදනම්ව";
 "multiwardenHidePremiumNotices" = "Premium දැනුම්දීම් සඟවන්න";
 "multiwardenHidePremiumNoticesHint" = "Premium උත්ශ්‍රේණි බැනර, ඉඟි සහ ලාංඡන සඟවයි.";
 "multiwardenInterfaceSection" = "පෙනුම";
 "multiwardenReleaseNotes" = "නිකුතු සටහන්";
+"multiwardenRememberSaveAccount" = "කුමන ගිණුමට සුරකින්නේද යන්න මතක තබාගන්න";
+"multiwardenRememberSaveAccountHint" = "නව පිවිසුමක් සුරකින විට, Multiwarden එම අඩවියේ ඔබ පසුගිය වතාවේ භාවිත කළ ගිණුම තෝරයි. ඔබට ඕනෑම වේලාවක වෙනත් ගිණුමක් තෝරාගත හැක.";
 "multiwardenReportIssue" = "ගැටලුවක් වාර්තා කරන්න";
 "multiwardenVersion" = "අනුවාදය";
 "multiwardenViewOnGithub" = "GitHub හි බලන්න";

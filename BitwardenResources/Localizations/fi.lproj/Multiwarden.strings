@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Valitse tili, johon tämä kohde tallennetaan.";
 "multiwardenCombined" = "Yhdistetty";
 "multiwardenCombinedDesc" = "Kaikki avatut tilit yhdessä";
+"multiwardenSaveToAccount" = "Tallenna tiliin";
 "multiwardenVault" = "Holvi:";
 "multiwardenAboutSection" = "Tietoja Multiwardenista";
+"multiwardenAccountsSection" = "Tilit";
 "multiwardenBasedOn" = "Perustuu Bitwardeniin";
 "multiwardenHidePremiumNotices" = "Piilota Premium-ilmoitukset";
 "multiwardenHidePremiumNoticesHint" = "Piilottaa Premium-päivityksen bannerit, vinkit ja merkit.";
 "multiwardenInterfaceSection" = "Ulkoasu";
 "multiwardenReleaseNotes" = "Julkaisutiedot";
+"multiwardenRememberSaveAccount" = "Muista, mille tilille tallennetaan";
+"multiwardenRememberSaveAccountHint" = "Kun tallennat uuden kirjautumistiedon, Multiwarden valitsee tilin, jota käytit viimeksi tällä sivustolla. Voit aina valita toisen tilin.";
 "multiwardenReportIssue" = "Ilmoita ongelmasta";
 "multiwardenVersion" = "Versio";
 "multiwardenViewOnGithub" = "Näytä GitHubissa";

@@ -133,6 +133,12 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     /// The delegate that is notified when delete cipher item have occurred.
     private weak var delegate: CipherItemOperationDelegate?
 
+    /// Multiwarden: loads what the fields offer, for one account at a time.
+    private var multiwardenOptionsTask: Task<Void, Never>?
+
+    /// Multiwarden: the chosen account that the fields offer the options of.
+    private var multiwardenOptionsUserId: String?
+
     /// Whether saving a new item should replace this view with the new item's view screen in the
     /// same navigation stack, rather than dismissing.
     private let navigatesToViewItemOnSave: Bool
@@ -194,6 +200,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
     override func perform(_ effect: AddEditItemEffect) async {
         switch effect {
         case .appeared:
+            await loadMultiwardenSaveAccounts() // Multiwarden: the accounts a new item can go into.
             await loadFeatureFlags()
             await showPasswordAutofillAlertIfNeeded()
             await checkIfUserHasMasterPassword()
@@ -210,7 +217,8 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
             state.isLearnNewLoginActionCardEligible = false
             await services.stateService.setLearnNewLoginActionCardStatus(.complete)
         case .fetchCipherOptions:
-            await fetchCipherOptions()
+            // Multiwarden: for the chosen account.
+            await fetchCipherOptionsForSaveAccount()
         case .savePressed:
             await saveItem()
         case .scanCardButtonTapped:
@@ -278,6 +286,8 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
             state.isMasterPasswordRePromptOn = newValue
         case let .morePressed(menuAction):
             handleMenuAction(menuAction)
+        case let .multiwardenSaveAccountChanged(option): // Multiwarden: another account.
+            changeMultiwardenSaveAccount(to: state.multiwardenSaveAccounts.scope(of: option))
         case let .nameChanged(newValue):
             state.name = newValue
         case .newCustomFieldPressed:
@@ -1025,6 +1035,7 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         }
 
         let addedCipher = try await addCipher()
+        await rememberMultiwardenSaveAccount() // Multiwarden: the next new login starts there.
         coordinator.hideLoadingOverlay()
 
         handleDismiss(addedItemId: addedCipher.id, didAddItem: true)
@@ -1235,6 +1246,89 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
         coordinator.showAlert(.learnMoreAdvancedMatchingDetection(defaultUriMatchTypeName) {
             self.state.url = ExternalLinksConstants.uriMatchDetections
         })
+    }
+}
+
+// MARK: - MultiwardenAccountChoosing
+
+/// Multiwarden: "Save to account", when adding an item in the AutoFill extension.
+///
+extension AddEditItemProcessor: MultiwardenAccountChoosing {
+    // MARK: Properties
+
+    var multiwardenChosenScope: MultiwardenAccountScope? {
+        state.multiwardenSaveAccounts.scope
+    }
+
+    /// The website of a new login.
+    ///
+    private var multiwardenSite: String? {
+        state.type == .login ? state.loginState.uris.first?.uri : nil
+    }
+
+    // MARK: Methods
+
+    /// Offers the unlocked accounts, unless the screen was opened for one, or to make a passkey:
+    /// that account is chosen on the list before.
+    ///
+    private func loadMultiwardenSaveAccounts() async {
+        guard state.configuration == .add,
+              appExtensionDelegate?.isInAppExtension == true,
+              (appExtensionDelegate as? CredentialProviderExtensionDelegate)?.isCreatingFido2Credential != true,
+              MultiwardenAccountScope.current == nil,
+              state.multiwardenSaveAccounts.accounts.isEmpty else {
+            return
+        }
+        let picker = await MultiwardenCombinedVault.saveAccountPicker(uri: multiwardenSite)
+        state.multiwardenSaveAccounts.accounts = picker.accounts
+        if let scope = picker.scope {
+            changeMultiwardenSaveAccount(to: scope)
+        }
+    }
+
+    /// Saves the new item in another account. Folders, organizations and collections are the
+    /// account's own, so what was chosen of them is cleared. The view then loads the account's.
+    ///
+    private func changeMultiwardenSaveAccount(to scope: MultiwardenAccountScope?) {
+        state.multiwardenSaveAccounts.scope = scope
+        state.folders = [.default]
+        state.folderId = nil
+        clearMultiwardenOwner()
+    }
+
+    /// Clears the owner and collections.
+    ///
+    private func clearMultiwardenOwner() {
+        state.owner = nil
+        state.collectionIds = []
+        state.ownershipOptions = []
+    }
+
+    /// Fetches the organizations and collections of the chosen account, after those of the account
+    /// that was chosen before, so that they can't end up in this one.
+    ///
+    private func fetchCipherOptionsForSaveAccount() async {
+        let userId = multiwardenChosenScope?.userId
+        let previousTask = multiwardenOptionsTask
+        let task = Task { @MainActor in
+            await previousTask?.value
+            guard userId == multiwardenChosenScope?.userId else { return }
+            if userId != multiwardenOptionsUserId {
+                multiwardenOptionsUserId = userId
+                clearMultiwardenOwner()
+                await checkIfUserHasMasterPassword()
+            }
+            await fetchCipherOptions()
+        }
+        multiwardenOptionsTask = task
+        await task.value
+    }
+
+    /// Remembers the account a new item was saved in, if there was a choice.
+    ///
+    private func rememberMultiwardenSaveAccount() async {
+        guard !state.multiwardenSaveAccounts.accounts.isEmpty else { return }
+        await MultiwardenCombinedVault.rememberSaveAccount(uri: multiwardenSite)
     }
 }
 

@@ -110,6 +110,9 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
     /// The state for a login type item.
     var loginState: LoginItemState
 
+    /// Multiwarden: which account a new item goes into.
+    var multiwardenSaveAccounts = MultiwardenSaveAccountPicker()
+
     /// The name of this item.
     var name: String
 

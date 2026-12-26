@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "选择保存此项目的账户。";
 "multiwardenCombined" = "合并";
 "multiwardenCombinedDesc" = "所有已解锁账户";
+"multiwardenSaveToAccount" = "保存到账户";
 "multiwardenVault" = "密码库：";
 "multiwardenAboutSection" = "关于 Multiwarden";
+"multiwardenAccountsSection" = "账户";
 "multiwardenBasedOn" = "基于 Bitwarden";
 "multiwardenHidePremiumNotices" = "隐藏 Premium 提示";
 "multiwardenHidePremiumNoticesHint" = "隐藏 Premium 升级横幅、提示和徽章。";
 "multiwardenInterfaceSection" = "外观";
 "multiwardenReleaseNotes" = "发行说明";
+"multiwardenRememberSaveAccount" = "记住保存到哪个账户";
+"multiwardenRememberSaveAccountHint" = "保存新的登录信息时，Multiwarden 会选择你上次在该网站使用的账户。你随时可以选择其他账户。";
 "multiwardenReportIssue" = "报告问题";
 "multiwardenVersion" = "版本";
 "multiwardenViewOnGithub" = "在 GitHub 上查看";

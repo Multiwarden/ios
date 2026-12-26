@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "เลือกบัญชีที่จะบันทึกรายการนี้";
 "multiwardenCombined" = "รวม";
 "multiwardenCombinedDesc" = "ทุกบัญชีที่ปลดล็อกแล้ว";
+"multiwardenSaveToAccount" = "บันทึกลงบัญชี";
 "multiwardenVault" = "ตู้นิรภัย:";
 "multiwardenAboutSection" = "เกี่ยวกับ Multiwarden";
+"multiwardenAccountsSection" = "บัญชี";
 "multiwardenBasedOn" = "อิงจาก Bitwarden";
 "multiwardenHidePremiumNotices" = "ซ่อนการแจ้งเตือน Premium";
 "multiwardenHidePremiumNoticesHint" = "ซ่อนแบนเนอร์ คำแนะนำ และป้ายสำหรับอัปเกรดเป็น Premium";
 "multiwardenInterfaceSection" = "การแสดงผล";
 "multiwardenReleaseNotes" = "บันทึกประจำรุ่น";
+"multiwardenRememberSaveAccount" = "จำบัญชีที่จะใช้บันทึก";
+"multiwardenRememberSaveAccountHint" = "เมื่อคุณบันทึกข้อมูลเข้าสู่ระบบใหม่ Multiwarden จะเลือกบัญชีที่คุณใช้ครั้งก่อนในเว็บไซต์นั้น คุณเลือกบัญชีอื่นได้เสมอ";
 "multiwardenReportIssue" = "รายงานปัญหา";
 "multiwardenVersion" = "เวอร์ชัน";
 "multiwardenViewOnGithub" = "ดูบน GitHub";

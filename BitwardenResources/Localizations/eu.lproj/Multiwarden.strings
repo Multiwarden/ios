@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Aukeratu elementu hau gordeko den kontua.";
 "multiwardenCombined" = "Konbinatua";
 "multiwardenCombinedDesc" = "Desblokeatutako kontu guztiak batera";
+"multiwardenSaveToAccount" = "Gorde kontuan";
 "multiwardenVault" = "Kutxa gotorra:";
 "multiwardenAboutSection" = "Multiwarden-i buruz";
+"multiwardenAccountsSection" = "Kontuak";
 "multiwardenBasedOn" = "Bitwardenen oinarritua";
 "multiwardenHidePremiumNotices" = "Ezkutatu Premium jakinarazpenak";
 "multiwardenHidePremiumNoticesHint" = "Premiumera eguneratzeko bannerrak, aholkuak eta txapak ezkutatzen ditu.";
 "multiwardenInterfaceSection" = "Itxura";
 "multiwardenReleaseNotes" = "Bertsio-oharrak";
+"multiwardenRememberSaveAccount" = "Gogoratu zein kontutan gorde";
+"multiwardenRememberSaveAccountHint" = "Saio-hasiera berri bat gordetzean, Multiwarden-ek gune horretan azken aldiz erabili zenuen kontua hautatzen du. Beti aukera dezakezu beste bat.";
 "multiwardenReportIssue" = "Jakinarazi arazo bat";
 "multiwardenVersion" = "Bertsioa";
 "multiwardenViewOnGithub" = "Ikusi GitHub-en";

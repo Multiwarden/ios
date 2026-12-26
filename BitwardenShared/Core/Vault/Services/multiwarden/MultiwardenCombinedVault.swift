@@ -34,12 +34,17 @@ final class MultiwardenCombinedVault {
     /// The account each Send in the last list belongs to, by the Send's ID.
     var sendAccounts = [String: MultiwardenAccount]()
 
+    /// Remembers which account something new was last saved in.
+    let saveAccounts: MultiwardenSaveAccounts
+
+    /// The accounts.
+    let stateService: StateService
+
     private let accountVaults: MultiwardenAccountVaults
     private let errorReporter: ErrorReporter
     private let isAlwaysOn: Bool
     private let organizationService: OrganizationService
     private let settings: MultiwardenSettings
-    private let stateService: StateService
 
     /// Emits when an account is locked or unlocked, and once at the start.
     private let lockStatusPublisher: AnyPublisher<[String: Bool], Never>
@@ -95,6 +100,7 @@ final class MultiwardenCombinedVault {
         self.isAlwaysOn = isAlwaysOn
         self.lockStatusPublisher = lockStatusPublisher
         self.organizationService = organizationService
+        saveAccounts = MultiwardenSaveAccounts(settings: settings)
         self.settings = settings
         self.stateService = stateService
     }

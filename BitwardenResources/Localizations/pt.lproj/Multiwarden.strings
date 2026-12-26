@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Escolha a conta onde este item é guardado.";
 "multiwardenCombined" = "Combinada";
 "multiwardenCombinedDesc" = "Todas as contas desbloqueadas em conjunto";
+"multiwardenSaveToAccount" = "Guardar na conta";
 "multiwardenVault" = "Cofre:";
 "multiwardenAboutSection" = "Sobre o Multiwarden";
+"multiwardenAccountsSection" = "Contas";
 "multiwardenBasedOn" = "Baseado no Bitwarden";
 "multiwardenHidePremiumNotices" = "Ocultar avisos Premium";
 "multiwardenHidePremiumNoticesHint" = "Oculta faixas, sugestões e emblemas de atualização para Premium.";
 "multiwardenInterfaceSection" = "Aspeto";
 "multiwardenReleaseNotes" = "Notas de lançamento";
+"multiwardenRememberSaveAccount" = "Memorizar em que conta guardar";
+"multiwardenRememberSaveAccountHint" = "Quando guarda um novo início de sessão, o Multiwarden escolhe a conta que utilizou da última vez nesse site. Pode sempre escolher outra.";
 "multiwardenReportIssue" = "Comunicar um problema";
 "multiwardenVersion" = "Versão";
 "multiwardenViewOnGithub" = "Ver no GitHub";

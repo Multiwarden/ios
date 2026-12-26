@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "اختر الحساب الذي يُحفظ فيه هذا العنصر.";
 "multiwardenCombined" = "مدمج";
 "multiwardenCombinedDesc" = "جميع الحسابات غير المقفلة معًا";
+"multiwardenSaveToAccount" = "الحفظ في الحساب";
 "multiwardenVault" = "الخزنة:";
 "multiwardenAboutSection" = "حول Multiwarden";
+"multiwardenAccountsSection" = "الحسابات";
 "multiwardenBasedOn" = "مبني على Bitwarden";
 "multiwardenHidePremiumNotices" = "إخفاء إشعارات Premium";
 "multiwardenHidePremiumNoticesHint" = "يخفي لافتات وتلميحات وشارات الترقية إلى Premium.";
 "multiwardenInterfaceSection" = "المظهر";
 "multiwardenReleaseNotes" = "ملاحظات الإصدار";
+"multiwardenRememberSaveAccount" = "تذكّر الحساب الذي تحفظ فيه";
+"multiwardenRememberSaveAccountHint" = "عند حفظ تسجيل دخول جديد، يختار Multiwarden الحساب الذي استخدمته في المرة السابقة على هذا الموقع. يمكنك دائمًا اختيار حساب آخر.";
 "multiwardenReportIssue" = "الإبلاغ عن مشكلة";
 "multiwardenVersion" = "الإصدار";
 "multiwardenViewOnGithub" = "عرض على GitHub";

@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "যে অ্যাকাউন্টে এই আইটেম সংরক্ষিত হবে তা বেছে নিন।";
 "multiwardenCombined" = "সম্মিলিত";
 "multiwardenCombinedDesc" = "সব আনলক করা অ্যাকাউন্ট একসাথে";
+"multiwardenSaveToAccount" = "অ্যাকাউন্টে সংরক্ষণ করুন";
 "multiwardenVault" = "ভল্ট:";
 "multiwardenAboutSection" = "Multiwarden সম্পর্কে";
+"multiwardenAccountsSection" = "অ্যাকাউন্টসমূহ";
 "multiwardenBasedOn" = "Bitwarden ভিত্তিক";
 "multiwardenHidePremiumNotices" = "Premium বিজ্ঞপ্তি লুকান";
 "multiwardenHidePremiumNoticesHint" = "Premium-এ আপগ্রেডের ব্যানার, পরামর্শ ও ব্যাজ লুকায়।";
 "multiwardenInterfaceSection" = "চেহারা";
 "multiwardenReleaseNotes" = "রিলিজ নোট";
+"multiwardenRememberSaveAccount" = "কোন অ্যাকাউন্টে সংরক্ষণ করবেন তা মনে রাখুন";
+"multiwardenRememberSaveAccountHint" = "নতুন লগইন সংরক্ষণ করার সময় Multiwarden সেই অ্যাকাউন্টটি বেছে নেয় যা আপনি ওই সাইটে গতবার ব্যবহার করেছিলেন। আপনি সবসময় অন্য অ্যাকাউন্ট বেছে নিতে পারেন।";
 "multiwardenReportIssue" = "সমস্যা জানান";
 "multiwardenVersion" = "সংস্করণ";
 "multiwardenViewOnGithub" = "GitHub-এ দেখুন";

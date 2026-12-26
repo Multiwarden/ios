@@ -325,6 +325,12 @@ public class AppProcessor {
     ///
     @available(iOSApplicationExtension 26.2, *)
     public func registerExistingPasswordCredential(username: String, password: String, uri: String) async -> Bool {
+        // Multiwarden: the login may be in any unlocked account.
+        if await MultiwardenCombinedVault.isInOtherAccount({
+            await registerExistingPasswordCredential(username: username, password: password, uri: uri)
+        }) {
+            return true
+        }
         guard let existingLogin = await services.vaultRepository.existingLogin(
             matchingUri: uri,
             username: username,
@@ -362,6 +368,11 @@ public class AppProcessor {
 
         guard await !registerExistingPasswordCredential(username: username, password: password, uri: uri) else {
             return
+        }
+
+        // Multiwarden: with several accounts, iOS shows the screen with "Save to account".
+        guard await !MultiwardenCombinedVault.asksForSaveAccount() else {
+            throw ASExtensionError(.userInteractionRequired)
         }
 
         let addedCipher = try await services.vaultRepository.addCipher(

@@ -12,6 +12,9 @@ enum VaultAutofillListAction: Equatable {
     /// The cancel button was tapped.
     case cancelTapped
 
+    /// Multiwarden: the account a new passkey goes into was chosen.
+    case multiwardenSaveAccountChanged(MultiwardenSaveAccountPicker.Option)
+
     /// A forwarded profile switcher action.
     case profileSwitcher(ProfileSwitcherAction)
 

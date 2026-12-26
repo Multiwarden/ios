@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "حسابی را که این مورد در آن ذخیره می‌شود انتخاب کنید.";
 "multiwardenCombined" = "ترکیبی";
 "multiwardenCombinedDesc" = "همه حساب‌های قفل‌نشده با هم";
+"multiwardenSaveToAccount" = "ذخیره در حساب";
 "multiwardenVault" = "گاوصندوق:";
 "multiwardenAboutSection" = "درباره Multiwarden";
+"multiwardenAccountsSection" = "حساب‌ها";
 "multiwardenBasedOn" = "بر پایه Bitwarden";
 "multiwardenHidePremiumNotices" = "پنهان کردن اعلان‌های Premium";
 "multiwardenHidePremiumNoticesHint" = "بنرها، نکته‌ها و نشان‌های ارتقا به Premium را پنهان می‌کند.";
 "multiwardenInterfaceSection" = "نمایش";
 "multiwardenReleaseNotes" = "یادداشت‌های انتشار";
+"multiwardenRememberSaveAccount" = "به خاطر سپردن حسابی که در آن ذخیره می‌کنید";
+"multiwardenRememberSaveAccountHint" = "وقتی یک ورود جدید ذخیره می‌کنید، Multiwarden حسابی را انتخاب می‌کند که دفعهٔ قبل در این سایت استفاده کرده‌اید. همیشه می‌توانید حساب دیگری انتخاب کنید.";
 "multiwardenReportIssue" = "گزارش مشکل";
 "multiwardenVersion" = "نسخه";
 "multiwardenViewOnGithub" = "مشاهده در GitHub";

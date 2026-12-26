@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Escolle a conta na que se garda este elemento.";
 "multiwardenCombined" = "Combinada";
 "multiwardenCombinedDesc" = "Todas as contas desbloqueadas xuntas";
+"multiwardenSaveToAccount" = "Gardar na conta";
 "multiwardenVault" = "Caixa forte:";
 "multiwardenAboutSection" = "Acerca de Multiwarden";
+"multiwardenAccountsSection" = "Contas";
 "multiwardenBasedOn" = "Baseado en Bitwarden";
 "multiwardenHidePremiumNotices" = "Ocultar avisos Premium";
 "multiwardenHidePremiumNoticesHint" = "Oculta os banners, consellos e insignias para pasar a Premium.";
 "multiwardenInterfaceSection" = "Aparencia";
 "multiwardenReleaseNotes" = "Notas da versión";
+"multiwardenRememberSaveAccount" = "Lembrar en que conta gardar";
+"multiwardenRememberSaveAccountHint" = "Cando gardas un novo inicio de sesión, Multiwarden escolle a conta que usaches a última vez nese sitio. Sempre podes escoller outra.";
 "multiwardenReportIssue" = "Informar dun problema";
 "multiwardenVersion" = "Versión";
 "multiwardenViewOnGithub" = "Ver en GitHub";

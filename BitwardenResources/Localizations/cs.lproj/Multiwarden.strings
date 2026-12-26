@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Vyberte účet, do kterého se tato položka uloží.";
 "multiwardenCombined" = "Kombinované";
 "multiwardenCombinedDesc" = "Všechny odemčené účty dohromady";
+"multiwardenSaveToAccount" = "Uložit do účtu";
 "multiwardenVault" = "Trezor:";
 "multiwardenAboutSection" = "O aplikaci Multiwarden";
+"multiwardenAccountsSection" = "Účty";
 "multiwardenBasedOn" = "Založeno na Bitwardenu";
 "multiwardenHidePremiumNotices" = "Skrýt upozornění na Premium";
 "multiwardenHidePremiumNoticesHint" = "Skryje bannery, tipy a odznaky pro upgrade na Premium.";
 "multiwardenInterfaceSection" = "Vzhled";
 "multiwardenReleaseNotes" = "Poznámky k vydání";
+"multiwardenRememberSaveAccount" = "Pamatovat si, do kterého účtu ukládat";
+"multiwardenRememberSaveAccountHint" = "Když ukládáte nové přihlášení, Multiwarden vybere účet, který jste na tomto webu použili naposledy. Vždy můžete zvolit jiný.";
 "multiwardenReportIssue" = "Nahlásit problém";
 "multiwardenVersion" = "Verze";
 "multiwardenViewOnGithub" = "Zobrazit na GitHubu";

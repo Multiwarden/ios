@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Pilih akun tempat item ini disimpan.";
 "multiwardenCombined" = "Gabungan";
 "multiwardenCombinedDesc" = "Semua akun yang tidak terkunci";
+"multiwardenSaveToAccount" = "Simpan ke akun";
 "multiwardenVault" = "Brankas:";
 "multiwardenAboutSection" = "Tentang Multiwarden";
+"multiwardenAccountsSection" = "Akun";
 "multiwardenBasedOn" = "Berbasis Bitwarden";
 "multiwardenHidePremiumNotices" = "Sembunyikan pemberitahuan Premium";
 "multiwardenHidePremiumNoticesHint" = "Menyembunyikan banner, tips, dan lencana peningkatan ke Premium.";
 "multiwardenInterfaceSection" = "Tampilan";
 "multiwardenReleaseNotes" = "Catatan rilis";
+"multiwardenRememberSaveAccount" = "Ingat akun tempat menyimpan";
+"multiwardenRememberSaveAccountHint" = "Saat Anda menyimpan login baru, Multiwarden memilih akun yang terakhir Anda gunakan di situs tersebut. Anda selalu bisa memilih akun lain.";
 "multiwardenReportIssue" = "Laporkan masalah";
 "multiwardenVersion" = "Versi";
 "multiwardenViewOnGithub" = "Lihat di GitHub";

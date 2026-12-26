@@ -13,6 +13,8 @@ final class MultiwardenSettings {
     private enum Key {
         static let combinedVault = "multiwarden_combined_vault"
         static let hidePremiumNotices = "multiwarden_hide_premium_notices"
+        static let rememberSaveAccount = "multiwarden_remember_save_account"
+        static let saveAccounts = "multiwarden_last_account_by_site"
     }
 
     // MARK: Static Properties
@@ -38,6 +40,18 @@ final class MultiwardenSettings {
     var hidePremiumNotices: Bool {
         get { userDefaults.bool(forKey: Key.hidePremiumNotices) }
         set { userDefaults.set(newValue, forKey: Key.hidePremiumNotices) }
+    }
+
+    /// Whether a new login starts at the account that was used last on its website. On by default.
+    var rememberSaveAccount: Bool {
+        get { userDefaults.object(forKey: Key.rememberSaveAccount) as? Bool ?? true }
+        set { userDefaults.set(newValue, forKey: Key.rememberSaveAccount) }
+    }
+
+    /// The account used last on each website, the latest at the end: see `MultiwardenSaveAccounts`.
+    var saveAccounts: [[String]] {
+        get { userDefaults.array(forKey: Key.saveAccounts) as? [[String]] ?? [] }
+        set { userDefaults.set(newValue, forKey: Key.saveAccounts) }
     }
 
     // MARK: Initialization

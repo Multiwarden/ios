@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Vel kontoen elementet blir lagra i.";
 "multiwardenCombined" = "Kombinert";
 "multiwardenCombinedDesc" = "Alle opplåste kontoar saman";
+"multiwardenSaveToAccount" = "Lagre i konto";
 "multiwardenVault" = "Kvelv:";
 "multiwardenAboutSection" = "Om Multiwarden";
+"multiwardenAccountsSection" = "Kontoar";
 "multiwardenBasedOn" = "Basert på Bitwarden";
 "multiwardenHidePremiumNotices" = "Gøym Premium-meldingar";
 "multiwardenHidePremiumNoticesHint" = "Gøymer bannerar, tips og merke om oppgradering til Premium.";
 "multiwardenInterfaceSection" = "Utsjånad";
 "multiwardenReleaseNotes" = "Versjonsmerknader";
+"multiwardenRememberSaveAccount" = "Hugs kva konto det blir lagra i";
+"multiwardenRememberSaveAccountHint" = "Når du lagrar ei ny pålogging, vel Multiwarden kontoen du brukte sist på den nettstaden. Du kan alltid velje ein annan.";
 "multiwardenReportIssue" = "Rapporter eit problem";
 "multiwardenVersion" = "Versjon";
 "multiwardenViewOnGithub" = "Sjå på GitHub";

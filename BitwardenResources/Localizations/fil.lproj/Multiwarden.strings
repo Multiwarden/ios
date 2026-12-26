@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Piliin ang account kung saan ise-save ang item na ito.";
 "multiwardenCombined" = "Pinagsama";
 "multiwardenCombinedDesc" = "Lahat ng naka-unlock na account";
+"multiwardenSaveToAccount" = "I-save sa account";
 "multiwardenVault" = "Vault:";
 "multiwardenAboutSection" = "Tungkol sa Multiwarden";
+"multiwardenAccountsSection" = "Mga account";
 "multiwardenBasedOn" = "Batay sa Bitwarden";
 "multiwardenHidePremiumNotices" = "Itago ang mga paalala ng Premium";
 "multiwardenHidePremiumNoticesHint" = "Itinatago ang mga banner, tip at badge para mag-upgrade sa Premium.";
 "multiwardenInterfaceSection" = "Itsura";
 "multiwardenReleaseNotes" = "Mga tala sa release";
+"multiwardenRememberSaveAccount" = "Tandaan kung saang account magse-save";
+"multiwardenRememberSaveAccountHint" = "Kapag nag-save ka ng bagong login, pinipili ng Multiwarden ang account na ginamit mo noong huli sa site na iyon. Puwede kang pumili ng ibang account anumang oras.";
 "multiwardenReportIssue" = "Mag-ulat ng problema";
 "multiwardenVersion" = "Bersyon";
 "multiwardenViewOnGithub" = "Tingnan sa GitHub";

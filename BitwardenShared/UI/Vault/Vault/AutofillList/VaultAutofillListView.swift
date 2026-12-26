@@ -37,6 +37,13 @@ struct VaultAutofillListView: View {
             if store.state.isAutofillingTextToInsertList {
                 inlineSearchBarView
             }
+            // Multiwarden: which account a new passkey goes into.
+            if store.state.isCreatingFido2Credential, store.state.excludedCredentialIdFound == nil {
+                MultiwardenSaveAccountField(picker: store.state.multiwardenSaveAccounts) { option in
+                    store.send(.multiwardenSaveAccountChanged(option))
+                }
+                .padding(12)
+            }
             ZStack {
                 VaultAutofillListSearchableView(store: store, timeProvider: timeProvider)
                 profileSwitcher

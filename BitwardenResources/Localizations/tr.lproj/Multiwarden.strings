@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Bu kaydın saklanacağı hesabı seçin.";
 "multiwardenCombined" = "Birleşik";
 "multiwardenCombinedDesc" = "Kilidi açık tüm hesaplar birlikte";
+"multiwardenSaveToAccount" = "Hesaba kaydet";
 "multiwardenVault" = "Kasa:";
 "multiwardenAboutSection" = "Multiwarden hakkında";
+"multiwardenAccountsSection" = "Hesaplar";
 "multiwardenBasedOn" = "Bitwarden tabanlı";
 "multiwardenHidePremiumNotices" = "Premium bildirimlerini gizle";
 "multiwardenHidePremiumNoticesHint" = "Premium yükseltme afişlerini, ipuçlarını ve rozetlerini gizler.";
 "multiwardenInterfaceSection" = "Görünüm";
 "multiwardenReleaseNotes" = "Sürüm notları";
+"multiwardenRememberSaveAccount" = "Hangi hesaba kaydedileceğini hatırla";
+"multiwardenRememberSaveAccountHint" = "Yeni bir giriş bilgisini kaydettiğinizde Multiwarden, o sitede en son kullandığınız hesabı seçer. Her zaman başka bir hesap seçebilirsiniz.";
 "multiwardenReportIssue" = "Sorun bildir";
 "multiwardenVersion" = "Sürüm";
 "multiwardenViewOnGithub" = "GitHub'da görüntüle";

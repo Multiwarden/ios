@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Pasirinkite paskyrą, kurioje bus išsaugotas šis elementas.";
 "multiwardenCombined" = "Bendras";
 "multiwardenCombinedDesc" = "Visos atrakintos paskyros kartu";
+"multiwardenSaveToAccount" = "Išsaugoti paskyroje";
 "multiwardenVault" = "Saugykla:";
 "multiwardenAboutSection" = "Apie Multiwarden";
+"multiwardenAccountsSection" = "Paskyros";
 "multiwardenBasedOn" = "Paremta Bitwarden";
 "multiwardenHidePremiumNotices" = "Slėpti Premium pranešimus";
 "multiwardenHidePremiumNoticesHint" = "Slepia Premium naujinimo reklamjuostes, patarimus ir ženklelius.";
 "multiwardenInterfaceSection" = "Išvaizda";
 "multiwardenReleaseNotes" = "Leidimo pastabos";
+"multiwardenRememberSaveAccount" = "Įsiminti, į kurią paskyrą išsaugoti";
+"multiwardenRememberSaveAccountHint" = "Kai išsaugote naują prisijungimą, Multiwarden parenka paskyrą, kurią šioje svetainėje naudojote paskutinį kartą. Visada galite pasirinkti kitą.";
 "multiwardenReportIssue" = "Pranešti apie problemą";
 "multiwardenVersion" = "Versija";
 "multiwardenViewOnGithub" = "Žiūrėti GitHub";

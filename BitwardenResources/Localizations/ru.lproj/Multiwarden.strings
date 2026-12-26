@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Выберите аккаунт, в котором будет сохранён этот элемент.";
 "multiwardenCombined" = "Общий";
 "multiwardenCombinedDesc" = "Все разблокированные аккаунты вместе";
+"multiwardenSaveToAccount" = "Сохранить в аккаунт";
 "multiwardenVault" = "Хранилище:";
 "multiwardenAboutSection" = "О Multiwarden";
+"multiwardenAccountsSection" = "Аккаунты";
 "multiwardenBasedOn" = "Основано на Bitwarden";
 "multiwardenHidePremiumNotices" = "Скрывать уведомления о Premium";
 "multiwardenHidePremiumNoticesHint" = "Скрывает баннеры, подсказки и значки о переходе на Premium.";
 "multiwardenInterfaceSection" = "Внешний вид";
 "multiwardenReleaseNotes" = "Примечания к выпуску";
+"multiwardenRememberSaveAccount" = "Запоминать, в какой аккаунт сохранять";
+"multiwardenRememberSaveAccountHint" = "При сохранении нового входа Multiwarden выбирает аккаунт, который вы использовали на этом сайте в прошлый раз. Вы всегда можете выбрать другой.";
 "multiwardenReportIssue" = "Сообщить о проблеме";
 "multiwardenVersion" = "Версия";
 "multiwardenViewOnGithub" = "Открыть на GitHub";

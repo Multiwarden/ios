@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "ဤအရာကို သိမ်းမည့် အကောင့်ကို ရွေးပါ။";
 "multiwardenCombined" = "ပေါင်းစပ်";
 "multiwardenCombinedDesc" = "သော့ဖွင့်ထားသော အကောင့်အားလုံး";
+"multiwardenSaveToAccount" = "အကောင့်တွင် သိမ်းရန်";
 "multiwardenVault" = "Vault:";
 "multiwardenAboutSection" = "Multiwarden အကြောင်း";
+"multiwardenAccountsSection" = "အကောင့်များ";
 "multiwardenBasedOn" = "Bitwarden အပေါ်အခြေခံသည်";
 "multiwardenHidePremiumNotices" = "Premium အသိပေးချက်များကို ဝှက်ရန်";
 "multiwardenHidePremiumNoticesHint" = "Premium အဆင့်မြှင့်ရန် ဘန်နာ၊ အကြံပြုချက်နှင့် တံဆိပ်များကို ဝှက်သည်။";
 "multiwardenInterfaceSection" = "အသွင်အပြင်";
 "multiwardenReleaseNotes" = "ထုတ်ဝေမှုမှတ်စု";
+"multiwardenRememberSaveAccount" = "မည်သည့်အကောင့်တွင် သိမ်းမည်ကို မှတ်ထားရန်";
+"multiwardenRememberSaveAccountHint" = "လော့ဂ်အင်အသစ်ကို သိမ်းသည့်အခါ Multiwarden သည် ထိုဆိုက်တွင် ယခင်က သုံးခဲ့သော အကောင့်ကို ရွေးပေးသည်။ အခြားအကောင့်ကို အချိန်မရွေး ရွေးနိုင်သည်။";
 "multiwardenReportIssue" = "ပြဿနာ တိုင်ကြားရန်";
 "multiwardenVersion" = "ဗားရှင်း";
 "multiwardenViewOnGithub" = "GitHub တွင် ကြည့်ရန်";

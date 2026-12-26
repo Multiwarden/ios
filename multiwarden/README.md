@@ -91,6 +91,8 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenCombinedVault.swift`, `MultiwardenListMerger.swift`, `MultiwardenAccount.swift` | Combined: which accounts, their lists, merging them, and the label of an account. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/` | What the vault and Send screens call for Combined, the account avatar, the Combined row and the banner on an item's screen. |
 | `BitwardenShared/Core/Platform/multiwarden/MultiwardenSettings.swift` | The settings that only exist in Multiwarden: device-wide, in the app group's user defaults so the extensions read them too. |
+| `BitwardenShared/Core/Platform/multiwarden/MultiwardenSaveAccounts.swift` | The account last used for a new login or passkey on each website, with hashed keys. |
+| `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenSaveAccountPicker.swift`, `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountChoosing.swift` | "Save to account" in the AutoFill extension. |
 | `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Multiwarden page in Settings: the options and About Multiwarden. |
 | `BitwardenShared/UI/Platform/Application/multiwarden/MultiwardenStrings.swift` | Multiwarden's own texts (see [Translations](#translations)). |
 | `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
@@ -111,7 +113,9 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `Bitwarden/Application/Services/ErrorReporter/ErrorReporterFactory.swift` | Release builds log errors on the device instead of sending them to Bitwarden's Crashlytics. |
 | `BitwardenWatchApp/ExtensionDelegate.swift` | Firebase (Bitwarden's Crashlytics project) is not started. |
 | `BitwardenShared/Core/Platform/Services/ServiceContainer.swift` | Creates `MultiwardenAccountVaults.shared` and `MultiwardenCombinedVault.shared` (always on in the extensions), and keeps the QuickType bar up to date with the other accounts. In tests they are `nil` (`ServiceContainerTests.swift` puts that back), so upstream's tests see Bitwarden's behaviour. |
-| `BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift` | The AutoFill list and its search have every unlocked account's items, and picking one acts for its account. |
+| `BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift` | The AutoFill list and its search have every unlocked account's items, and picking one acts for its account. A new passkey has "Save to account" above the list; choosing one opens the list again for that account. `VaultAutofillListView.swift` shows the account sections, and the menu. |
+| `BitwardenShared/UI/Vault/VaultItem/AddEditItem/` (`AddEditItemProcessor.swift`, `AddEditItemView.swift`, `AddEditItemAction.swift`, `AddEditItemState.swift`), `CipherItemState.swift` | "Save to account" on a new item in the AutoFill extension. |
+| `BitwardenShared/UI/Platform/Application/AppProcessor.swift` (`registerExistingPasswordCredential`, `savePasswordCredential`) | A login iOS offers to save is looked for in every unlocked account, and is only saved without asking when one account is unlocked. |
 | `BitwardenShared/Core/Vault/Helpers/VaultListDirectors/CombinedMultipleAutofillVaultListDirectorStrategy.swift` | Another account's passkeys in the AutoFill list come from its own vault. |
 | `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift`, `BitwardenKit/Core/Platform/Services/KeychainServiceFacade.swift` | In the AutoFill extension, one Face ID prompt unlocks every account that uses it. |
 | `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other accounts' logins, passkeys and verification codes. Passkey sign-in answers the SDK for the passkey's account. |
@@ -119,7 +123,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Multiwarden page. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Multiwarden row below About, and its page. |
 
-| `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. |
+| `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. A screen acts for the account chosen on it, if it has "Save to account". |
 | `BitwardenShared/Core/Platform/Services/StateService.swift`, `EnvironmentService.swift`, `API/AccountTokenProvider.swift` | The active account, its servers and its tokens are those of the account in scope. |
 | `BitwardenShared/Core/Vault/Services/SyncService.swift`, `BitwardenShared/UI/Platform/Application/AppProcessor.swift` | Syncing another account doesn't ask the user anything, and an account that is no longer signed in is logged out without touching the active one. |
 | `BitwardenShared/UI/Platform/Application/AppProcessor.swift` (`provideCredential`, `provideOTPCredential`, `provideFido2Credential`, `repromptForCredentialIfNecessary`) | A picked QuickType suggestion is filled by the account that owns it. |

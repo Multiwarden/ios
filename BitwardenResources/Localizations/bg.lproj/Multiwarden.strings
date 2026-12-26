@@ -4,13 +4,17 @@
 "multiwardenChooseVaultDesc" = "Изберете акаунта, в който да се запази този елемент.";
 "multiwardenCombined" = "Обединен";
 "multiwardenCombinedDesc" = "Всички отключени акаунти заедно";
+"multiwardenSaveToAccount" = "Запазване в акаунт";
 "multiwardenVault" = "Трезор:";
 "multiwardenAboutSection" = "За Multiwarden";
+"multiwardenAccountsSection" = "Акаунти";
 "multiwardenBasedOn" = "Базирано на Bitwarden";
 "multiwardenHidePremiumNotices" = "Скриване на известията за Premium";
 "multiwardenHidePremiumNoticesHint" = "Скрива банери, съвети и значки за надграждане до Premium.";
 "multiwardenInterfaceSection" = "Изглед";
 "multiwardenReleaseNotes" = "Бележки по изданието";
+"multiwardenRememberSaveAccount" = "Запомняне в кой акаунт да се запазва";
+"multiwardenRememberSaveAccountHint" = "Когато запазвате нов вход, Multiwarden избира акаунта, който сте използвали последния път на този сайт. Винаги можете да изберете друг.";
 "multiwardenReportIssue" = "Докладване на проблем";
 "multiwardenVersion" = "Версия";
 "multiwardenViewOnGithub" = "Преглед в GitHub";
