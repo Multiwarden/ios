@@ -1,6 +1,7 @@
 import BitwardenKit
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 extension MultiwardenAccount {
     /// An unlocked account.
