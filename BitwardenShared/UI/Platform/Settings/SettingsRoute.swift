@@ -65,6 +65,9 @@ public enum SettingsRoute: Equatable, Hashable {
     ///
     case loginRequest(_ loginRequest: LoginRequest)
 
+    /// Multiwarden: a route to the Multiwarden settings page.
+    case multiwardenSettings
+
     /// A route to the other view.
     case other
 

@@ -74,6 +74,7 @@ struct SettingsView: View {
                 appearanceRow
                 otherRow
                 aboutRow
+                multiwardenRow // Multiwarden: the Multiwarden settings page.
             }
         }
     }
@@ -129,6 +130,16 @@ struct SettingsView: View {
             chevron
         }
         .accessibilityIdentifier("AutofillSettingsButton")
+    }
+
+    /// Multiwarden: the Multiwarden settings row.
+    private var multiwardenRow: some View {
+        SettingsListItem(MultiwardenStrings.settingsTitle, icon: SharedAsset.Icons.puzzle24) {
+            store.send(.multiwardenPressed)
+        } trailingContent: {
+            chevron
+        }
+        .accessibilityIdentifier("MultiwardenSettingsButton")
     }
 
     /// The other settings row.

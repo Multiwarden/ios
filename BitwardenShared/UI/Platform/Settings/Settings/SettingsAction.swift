@@ -22,6 +22,9 @@ enum SettingsAction: Equatable {
     /// The "Learn more" button on the Upgraded to Premium action card was tapped.
     case learnMoreAboutPremium
 
+    /// Multiwarden: the Multiwarden button was pressed.
+    case multiwardenPressed
+
     /// The other button was pressed.
     case otherPressed
 

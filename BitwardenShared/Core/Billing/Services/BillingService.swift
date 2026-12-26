@@ -218,6 +218,9 @@ class DefaultBillingService: BillingService { // swiftlint:disable:this type_bod
     /// The service used by the application to report non-fatal errors.
     private let errorReporter: ErrorReporter
 
+    /// Multiwarden: whether the Premium upgrade cards are hidden.
+    var multiwardenSettings = MultiwardenSettings.shared
+
     /// Subject that emits the Premium checkout sync status.
     private let premiumCheckoutStatusSubject = PassthroughSubject<PremiumCheckoutStatus, Never>()
 
@@ -345,6 +348,8 @@ class DefaultBillingService: BillingService { // swiftlint:disable:this type_bod
     }
 
     func isPremiumUpgradeBannerDismissed() async -> Bool {
+        // Multiwarden: "Hide Premium notices".
+        guard !multiwardenSettings.hidePremiumNotices else { return true }
         do {
             return try await billingStateService.getPremiumUpgradeBannerDismissed()
         } catch {
@@ -503,6 +508,8 @@ class DefaultBillingService: BillingService { // swiftlint:disable:this type_bod
     }
 
     func shouldShowUpgradedToPremiumActionCard() async -> Bool {
+        // Multiwarden: "Hide Premium notices".
+        guard !multiwardenSettings.hidePremiumNotices else { return false }
         do {
             return try await billingStateService.getUpgradedToPremiumActionCardVisible()
         } catch {

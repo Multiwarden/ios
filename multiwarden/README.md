@@ -46,6 +46,10 @@ fewer. After adding, moving or removing a hook on purpose, run
 | File | What it does |
 | ---- | ------------ |
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenAccountVaults.swift` | Lists the other unlocked accounts (unlocking never-lock ones), finds and decrypts their items, matches them to the page being filled and makes their QuickType identities. Tests next to it. |
+| `BitwardenShared/Core/Platform/multiwarden/MultiwardenSettings.swift` | The settings that only exist in Multiwarden: device-wide, in the app group's user defaults so the extensions read them too. |
+| `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Multiwarden page in Settings: the options and About Multiwarden. |
+| `BitwardenShared/UI/Platform/Application/multiwarden/MultiwardenStrings.swift` | Multiwarden's own texts (see [Translations](#translations)). |
+| `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
 | `multiwarden/Multiwarden.xcconfig` | Bundle ID `com.multiwarden.ios`, app group, app name, no development team, and the version. |
 | `multiwarden/ios/` | Multiwarden's icons and logos, at the same paths as the Bitwarden files they replace. |
 | `multiwarden/branding/` | The Multiwarden artwork and `generate-ios-assets.mjs`, which draws `multiwarden/ios/`. |
@@ -66,6 +70,9 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift` | Adds a section per other unlocked account to the AutoFill list. |
 | `BitwardenShared/Core/Vault/Repositories/VaultRepository.swift` | `fetchCipher(withId:)` falls back to the other unlocked account that owns the item (picking one in the AutoFill list). |
 | `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other never-lock accounts' logins, and filling one decrypts it with the account that owns it. |
+| `BitwardenShared/Core/Billing/Services/BillingService.swift` | "Hide Premium notices": the "Upgrade to Premium" and "Upgraded to Premium" cards are not offered. The card about a problem with an existing subscription still is. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Multiwarden page. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Multiwarden row below About, and its page. |
 
 ### Upstream files Multiwarden leaves out
 
@@ -98,6 +105,21 @@ conflicted sync by hand, run `python3 multiwarden/scripts/apply-branding.py` and
 To change the artwork, edit `multiwarden/branding/generate-ios-assets.mjs` (or
 `wordmark-source.svg`, the same logo as the browser extension), run it, then run
 `apply-branding.py`.
+
+## Translations
+
+Multiwarden's own texts are in `MultiwardenStrings.swift`, in English, with the browser
+extension's keys. Their translations come from
+[multiwarden/clients](https://github.com/multiwarden/clients) `multiwarden/locales/`. After
+changing a text there or using another one here, run
+
+```sh
+node multiwarden/scripts/import-translations.mjs <path to a multiwarden/clients checkout>
+```
+
+It checks that the English is the extension's and writes
+`BitwardenResources/Localizations/*.lproj/Multiwarden.strings`. There is no English file: with a
+second table in `en.lproj`, SwiftGen would rename all of Bitwarden's `Localizations`.
 
 ## Builds and versions
 
@@ -198,6 +220,7 @@ their `main` branch.
 | Area | Status |
 | ---- | ------ |
 | Branding, theme, own bundle ID | Done. |
+| Settings page, Hide Premium notices, About | Done. |
 | Autofill (credential provider extension, QuickType bar) | Done: logins from every unlocked never-lock account, in a section per account. |
 | Other timeouts in autofill | Next: unlock the other accounts in the AutoFill extension with Face ID or PIN as well. |
 | Passkeys and the save prompt | Next: other accounts' passkeys; choosing which account a new login is saved to. |
