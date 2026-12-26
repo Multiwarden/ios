@@ -876,17 +876,22 @@ extension DefaultVaultRepository: VaultRepository {
                       model.cipherListView.type.loginListView?.totp != nil else {
                     return item
                 }
-                let code = try await clientService.vault().generateTOTPCode(
-                    for: model.cipherListView,
-                    date: timeProvider.presentTime,
-                )
+                // Multiwarden: the item's own account makes its code.
+                let code = try await MultiwardenAccountScope.run(item.multiwardenScope) {
+                    try await clientService.vault().generateTOTPCode(
+                        for: model.cipherListView,
+                        date: timeProvider.presentTime,
+                    )
+                }
 
                 var updatedModel = model
                 updatedModel.totpCode = code
-                return VaultListItem(
+                var updatedItem = VaultListItem(
                     id: item.id,
                     itemType: .totp(name: name, totpModel: updatedModel),
                 )
+                updatedItem.multiwardenAccount = item.multiwardenAccount // Multiwarden: keeps its label.
+                return updatedItem
             } catch {
                 errorReporter.log(error: error)
                 return item

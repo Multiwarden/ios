@@ -13,6 +13,17 @@ import Foundation
 /// English file: SwiftGen would rename all of Bitwarden's `Localizations` for a second table.
 ///
 enum MultiwardenStrings {
+    // MARK: Accounts
+
+    static var chooseVault: String { text("multiwardenChooseVault", "Save to which vault?") }
+    static var chooseVaultDescription: String {
+        text("multiwardenChooseVaultDesc", "Choose the account this item is saved in.")
+    }
+
+    static var combined: String { text("multiwardenCombined", "Combined") }
+    static var combinedDescription: String { text("multiwardenCombinedDesc", "All unlocked accounts together") }
+    static var vault: String { text("multiwardenVault", "Vault:") }
+
     // MARK: Settings
 
     static var aboutSection: String { text("multiwardenAboutSection", "About Multiwarden") }

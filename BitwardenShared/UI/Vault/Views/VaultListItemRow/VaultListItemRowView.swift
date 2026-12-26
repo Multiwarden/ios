@@ -71,6 +71,11 @@ struct VaultListItemRowView: View {
                 }
                 .accessibilityIdentifier("VaultListItemRowButton")
 
+                // Multiwarden: whose item it is.
+                if let account = store.state.item.multiwardenAccount {
+                    MultiwardenAccountAvatar(account: account)
+                }
+
                 if case let .cipher(cipherItem, _) = store.state.item.itemType,
                    !store.state.isFromExtension, !cipherItem.isDecryptionFailure {
                     AsyncButton {

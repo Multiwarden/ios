@@ -85,6 +85,9 @@ struct VaultListState: Equatable {
     /// The vault filter used to display a single or all vaults for the user.
     var vaultFilterType: VaultFilterType = .allVaults
 
+    /// Multiwarden: whether the list has the items of several accounts.
+    var multiwardenIsCombined = false
+
     // MARK: Computed Properties
 
     /// The active action card to show, determined by priority from highest to lowest. Only one
@@ -116,7 +119,11 @@ struct VaultListState: Equatable {
 
     /// The navigation title for the view.
     var navigationTitle: String {
-        if organizations.isEmpty || !canShowVaultFilter {
+        // Multiwarden: every unlocked account's vault.
+        if multiwardenIsCombined {
+            return MultiwardenStrings.combined
+        }
+        return if organizations.isEmpty || !canShowVaultFilter {
             Localizations.myVault
         } else {
             Localizations.vaults

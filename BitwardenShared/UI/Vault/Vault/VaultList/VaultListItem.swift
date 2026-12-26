@@ -50,6 +50,9 @@ public struct VaultListItem: Equatable, Identifiable, Sendable, VaultItemWithDec
 
     /// The type of item being displayed by this item.
     public let itemType: ItemType
+
+    /// Multiwarden: the account the item belongs to, in a list with the items of several accounts.
+    var multiwardenAccount: MultiwardenAccount?
 }
 
 extension VaultListItem {

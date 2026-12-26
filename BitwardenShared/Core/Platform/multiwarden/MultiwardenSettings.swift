@@ -11,6 +11,7 @@ final class MultiwardenSettings {
 
     /// The keys the settings are stored under.
     private enum Key {
+        static let combinedVault = "multiwarden_combined_vault"
         static let hidePremiumNotices = "multiwarden_hide_premium_notices"
     }
 
@@ -25,6 +26,13 @@ final class MultiwardenSettings {
 
     /// Where the settings are stored.
     private let userDefaults: UserDefaults
+
+    /// Whether the vault shows every unlocked account's items together. It is chosen in the account
+    /// switcher, not on the settings page. Off by default.
+    var combinedVault: Bool {
+        get { userDefaults.bool(forKey: Key.combinedVault) }
+        set { userDefaults.set(newValue, forKey: Key.combinedVault) }
+    }
 
     /// Whether Premium upgrade cards and the Plan row are hidden. Off by default.
     var hidePremiumNotices: Bool {

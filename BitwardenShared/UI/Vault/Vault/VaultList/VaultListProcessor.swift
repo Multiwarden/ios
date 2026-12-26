@@ -122,7 +122,10 @@ final class VaultListProcessor: StateProcessor<
         case .appeared:
             await appeared()
         case let .accessibilityMoreOptionsActionPressed(item, kind):
-            await performMoreOptionsAction(kind, for: item)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(item.multiwardenScope) {
+                await performMoreOptionsAction(kind, for: item)
+            }
         case .checkAppReviewEligibility:
             await checkAppReviewEligibility()
         case .dismissArchiveOnboardingActionCard:
@@ -139,9 +142,11 @@ final class VaultListProcessor: StateProcessor<
             state.shouldShowUpgradedToPremiumActionCard = false
             await services.billingService.setUpgradedToPremiumActionCardDismissed()
         case let .itemPressed(item):
-            await handleItemTapped(item)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(item.multiwardenScope) { await handleItemTapped(item) }
         case let .morePressed(item):
-            await morePressed(item: item)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(item.multiwardenScope) { await morePressed(item: item) }
         case let .profileSwitcher(profileEffect):
             await handleProfileSwitcherEffect(profileEffect)
         case .refreshAccountProfiles:
@@ -172,8 +177,19 @@ final class VaultListProcessor: StateProcessor<
     override func receive(_ action: VaultListAction) {
         switch action {
         case .addFolder:
+            // Multiwarden: Combined asks which account it goes into.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { self.coordinator.navigate(to: .addFolder, context: self) },
+            ) else { return }
             coordinator.navigate(to: .addFolder, context: self)
         case let .addItemPressed(type):
+            // Multiwarden: Combined asks which account it goes into.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                organizationId: state.vaultFilterType.multiwardenOrganizationId,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { self.addItem(type: type) },
+            ) else { return setProfileSwitcher(visible: false) }
             addItem(type: type)
         case .appReviewPromptShown:
             handleAppReviewPromptShown()
@@ -593,7 +609,14 @@ extension VaultListProcessor {
                 return
             }
 
-            if try await services.vaultRepository.isVaultEmpty() {
+            // Multiwarden: Combined also refreshes the other accounts.
+            await MultiwardenCombinedVault.syncOtherAccounts {
+                try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: syncWithPeriodicCheck)
+            }
+
+            // Multiwarden: only the active account's vault is empty then.
+            let isShowingOtherAccounts = state.multiwardenIsCombined && !state.isVaultEmpty
+            if try await services.vaultRepository.isVaultEmpty(), !isShowingOtherAccounts {
                 // Normally after syncing the database will publish the contents of the vault which is
                 // used to transition from the loading to loaded state. If the vault is empty, nothing
                 // will be published by the database, so it needs to be manually updated.
@@ -659,8 +682,11 @@ extension VaultListProcessor {
             searchProcessorMediator.stopSearching()
             return
         }
-        searchProcessorMediator.startSearching(mode: nil) { [weak self] data in
-            self?.searchResultsReceived(data: data)
+        // Multiwarden: Combined searches every account.
+        MultiwardenCombinedSearch.$isOn.withValue(true) {
+            searchProcessorMediator.startSearching(mode: nil) { [weak self] data in
+                self?.searchResultsReceived(data: data)
+            }
         }
         state.profileSwitcherState.isVisible = !isSearching
     }
@@ -818,7 +844,10 @@ extension VaultListProcessor {
     /// Streams the user's organizations.
     private func streamOrganizations() async {
         do {
-            for try await organizations in try await services.vaultRepository.organizationsPublisher() {
+            // Multiwarden: with those of every account in Combined.
+            for try await organizations in try await MultiwardenCombinedVault.organizations({
+                try await self.services.vaultRepository.organizationsPublisher()
+            }) {
                 state.organizations = organizations
             }
         } catch {
@@ -872,13 +901,15 @@ extension VaultListProcessor {
         do {
             let collapsedSectionIds = await (try? services.stateService.getCollapsedVaultListSectionIds()) ?? []
             state.collapsedSectionIds = Set(collapsedSectionIds)
-            for try await vaultList in try await services.vaultRepository
-                .vaultListPublisher(
-                    filter: VaultListFilter(
-                        filterType: state.vaultFilterType,
-                        options: [.addTOTPGroup, .addHiddenItemsGroup],
-                    ),
-                ) {
+            // Multiwarden: with every unlocked account's items in Combined.
+            let filter = VaultListFilter(
+                filterType: state.vaultFilterType,
+                options: [.addTOTPGroup, .addHiddenItemsGroup],
+            )
+            for try await vaultList in try await MultiwardenCombinedVault.vaultList({
+                try await self.services.vaultRepository.vaultListPublisher(filter: filter)
+            }) {
+                state.multiwardenIsCombined = MultiwardenCombinedVault.shared?.isCombining == true
                 // Check if the vault needs a sync.
                 let needsSync = try await services.vaultRepository.needsSync()
 

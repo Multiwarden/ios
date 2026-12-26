@@ -92,6 +92,11 @@ struct SendListItemRowView: View {
                 }
 
                 if case let .send(sendView) = store.state.item.itemType {
+                    // Multiwarden: whose Send it is.
+                    if let account = MultiwardenCombinedVault.account(ofSend: sendView.id) {
+                        MultiwardenAccountAvatar(account: account)
+                    }
+
                     optionsMenu(for: sendView)
                         .accessibilityLabel(Localizations.moreOptions)
                 }

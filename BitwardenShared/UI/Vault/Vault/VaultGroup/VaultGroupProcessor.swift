@@ -125,7 +125,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     override func perform(_ effect: VaultGroupEffect) async {
         switch effect {
         case let .accessibilityMoreOptionsActionPressed(item, kind):
-            await performMoreOptionsAction(kind, for: item)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(item.multiwardenScope) {
+                await performMoreOptionsAction(kind, for: item)
+            }
         case .appeared:
             await loadFeatureFlags()
             await loadHasPremiumAccount()
@@ -133,21 +136,25 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
             await loadItemTypesUserCanCreate()
             await streamVaultList()
         case let .itemPressed(item):
-            handleItemTapped(item)
+            // Multiwarden: acts for the item's own account.
+            MultiwardenAccountScope.perform(item.multiwardenScope) { handleItemTapped(item) }
         case let .morePressed(item):
-            await vaultItemMoreOptionsHelper.showMoreOptionsAlert(
-                for: item,
-                delegate: self,
-                handleDisplayToast: { [weak self] toast in
-                    self?.state.toast = toast
-                },
-                handleNavigateToPremiumUpgrade: { [weak self] in
-                    await self?.navigateToPremiumUpgrade()
-                },
-                handleOpenURL: { [weak self] url in
-                    self?.state.url = url
-                },
-            )
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(item.multiwardenScope) {
+                await vaultItemMoreOptionsHelper.showMoreOptionsAlert(
+                    for: item,
+                    delegate: self,
+                    handleDisplayToast: { [weak self] toast in
+                        self?.state.toast = toast
+                    },
+                    handleNavigateToPremiumUpgrade: { [weak self] in
+                        await self?.navigateToPremiumUpgrade()
+                    },
+                    handleOpenURL: { [weak self] url in
+                        self?.state.url = url
+                    },
+                )
+            }
         case .refresh:
             await refreshVaultGroup()
         case let .search(text):
@@ -167,6 +174,14 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
         switch action {
         case let .addItemPressed(type):
             let type = type ?? CipherType(group: state.group) ?? .login
+            // Multiwarden: Combined asks which account it goes into.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                organizationId: state.vaultFilterType.multiwardenOrganizationId,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: {
+                    self.coordinator.navigate(to: .addItem(group: self.state.group, type: type), context: self)
+                },
+            ) else { return }
             coordinator.navigate(
                 to: .addItem(group: state.group, type: type),
                 context: self,
@@ -185,8 +200,11 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 searchProcessorMediator.stopSearching()
                 searchTotpExpirationManager?.configureTOTPRefreshScheduling(for: [])
             }
-            searchProcessorMediator.startSearching(mode: nil) { [weak self] data in
-                self?.searchResultsReceived(data: data)
+            // Multiwarden: Combined searches every account.
+            MultiwardenCombinedSearch.$isOn.withValue(true) {
+                searchProcessorMediator.startSearching(mode: nil) { [weak self] data in
+                    self?.searchResultsReceived(data: data)
+                }
             }
             state.isSearching = isSearching
         case let .searchTextChanged(newValue):
@@ -354,6 +372,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 forceSync: true,
                 isPeriodic: false,
             )
+            // Multiwarden: Combined also refreshes the other accounts.
+            await MultiwardenCombinedVault.syncOtherAccounts {
+                try await services.vaultRepository.fetchSync(forceSync: true, isPeriodic: false)
+            }
         } catch {
             await coordinator.showErrorAlert(error: error)
             services.errorReporter.log(error: error)
@@ -392,7 +414,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// Streams the user's organizations.
     private func streamOrganizations() async {
         do {
-            for try await organizations in try await services.vaultRepository.organizationsPublisher() {
+            // Multiwarden: with those of every account in Combined.
+            for try await organizations in try await MultiwardenCombinedVault.organizations({
+                try await self.services.vaultRepository.organizationsPublisher()
+            }) {
                 state.organizations = organizations
             }
         } catch {
@@ -410,9 +435,11 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     /// Stream the vault list.
     private func streamVaultList() async {
         do {
-            for try await vaultList in try await services.vaultRepository.vaultListPublisher(
-                filter: VaultListFilter(filterType: state.vaultFilterType, group: state.group),
-            ) {
+            // Multiwarden: with every unlocked account's items in Combined.
+            let filter = VaultListFilter(filterType: state.vaultFilterType, group: state.group)
+            for try await vaultList in try await MultiwardenCombinedVault.vaultList({
+                try await self.services.vaultRepository.vaultListPublisher(filter: filter)
+            }) {
                 groupTotpExpirationManager?.configureTOTPRefreshScheduling(for: vaultList.sections.flatMap(\.items))
                 state.loadingState = .data(vaultList.sections)
             }

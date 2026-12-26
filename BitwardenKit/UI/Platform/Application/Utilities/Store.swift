@@ -12,6 +12,9 @@ open class Store<State: Sendable, Action: Sendable, Effect: Sendable>: Observabl
     /// A cancellable object for the processor's state publisher subscription.
     private var cancellable: AnyCancellable?
 
+    /// Multiwarden: the account this screen acts for, if it was opened for a particular one.
+    public let multiwardenScope: MultiwardenAccountScope?
+
     /// The current state of the store. This is updated from a `Processor` and is able to be
     /// observed by a view.
     @Published public private(set) var state: State
@@ -34,8 +37,15 @@ open class Store<State: Sendable, Action: Sendable, Effect: Sendable>: Observabl
     ///
     public init<P: Processor>(processor: P) where P.Action == Action, P.Effect == Effect, P.State == State {
         state = processor.state
-        receive = { processor.receive($0) }
-        perform = { await processor.perform($0) }
+        // Multiwarden: a screen keeps acting for the account it was opened for.
+        let scope = MultiwardenAccountScope.current
+        multiwardenScope = scope
+        receive = { action in
+            MultiwardenAccountScope.perform(scope) { processor.receive(action) }
+        }
+        perform = { effect in
+            await MultiwardenAccountScope.run(scope) { await processor.perform(effect) }
+        }
         cancellable = processor.statePublisher.sink { [weak self] in self?.state = $0 }
     }
 
@@ -53,6 +63,7 @@ open class Store<State: Sendable, Action: Sendable, Effect: Sendable>: Observabl
         mapEffect: ((Effect) -> ParentEffect)?,
     ) {
         state = parentToChildState(parentStore.state)
+        multiwardenScope = parentStore.multiwardenScope
         receive = { action in
             guard let mapAction else { return }
             parentStore.send(mapAction(action))

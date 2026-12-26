@@ -18,6 +18,8 @@ struct ViewSendItemView: View {
         content
             .scrollView()
             .navigationBar(title: store.state.navigationTitle, titleDisplayMode: .inline)
+            // Multiwarden: whose Send it is, when opened from Combined.
+            .multiwardenAccountBanner(store.multiwardenScope) { store.send(.dismiss) }
             .overlay(alignment: .bottomTrailing) {
                 if !store.state.isDisabled {
                     editItemFloatingActionButton {

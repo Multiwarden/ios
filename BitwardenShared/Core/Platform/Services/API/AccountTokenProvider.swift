@@ -32,6 +32,27 @@ actor DefaultAccountTokenProvider: AccountTokenProvider {
     /// The `HTTPService` used to make the API call to refresh the access token.
     private let httpService: HTTPService
 
+    /// Multiwarden: the refresh in progress for the account the call is for, so that two accounts
+    /// never get each other's token.
+    private var accountRefreshTask: Task<String, Error>? {
+        get {
+            guard MultiwardenAccountScope.isOtherAccount, let scope = MultiwardenAccountScope.current else {
+                return refreshTask
+            }
+            return otherAccountRefreshTasks[scope.userId]
+        }
+        set {
+            guard MultiwardenAccountScope.isOtherAccount, let scope = MultiwardenAccountScope.current else {
+                refreshTask = newValue
+                return
+            }
+            otherAccountRefreshTasks[scope.userId] = newValue
+        }
+    }
+
+    /// Multiwarden: the refreshes in progress for accounts other than the active one.
+    private var otherAccountRefreshTasks = [String: Task<String, Error>]()
+
     /// The task associated with refreshing the token, if one is in progress.
     private(set) var refreshTask: Task<String, Error>?
 
@@ -69,7 +90,7 @@ actor DefaultAccountTokenProvider: AccountTokenProvider {
     // MARK: Methods
 
     func getToken() async throws -> String {
-        if let refreshTask {
+        if let refreshTask = accountRefreshTask {
             // If there's a refresh in progress, wait for it to complete and return the refreshed
             // access token.
             return try await refreshTask.value
@@ -84,14 +105,14 @@ actor DefaultAccountTokenProvider: AccountTokenProvider {
     }
 
     func refreshToken() async throws -> String {
-        if let refreshTask {
+        if let refreshTask = accountRefreshTask {
             // If there's a refresh in progress, wait for it to complete rather than triggering
             // another refresh.
             return try await refreshTask.value
         }
 
         let refreshTask = Task {
-            defer { self.refreshTask = nil }
+            defer { self.accountRefreshTask = nil }
 
             do {
                 let expectedUserId = try await activeAccountStateProvider.getActiveAccountId()
@@ -127,7 +148,7 @@ actor DefaultAccountTokenProvider: AccountTokenProvider {
                 throw error
             }
         }
-        self.refreshTask = refreshTask
+        accountRefreshTask = refreshTask
 
         return try await refreshTask.value
     }

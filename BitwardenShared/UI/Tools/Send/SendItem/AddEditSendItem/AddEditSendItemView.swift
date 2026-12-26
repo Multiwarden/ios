@@ -52,6 +52,8 @@ struct AddEditSendItemView: View { // swiftlint:disable:this type_body_length
             title: store.state.navigationTitle,
             titleDisplayMode: .inline,
         )
+        // Multiwarden: whose Send it is, when opened from Combined.
+        .multiwardenAccountBanner(store.multiwardenScope) { store.send(.dismissPressed) }
         .toolbar {
             ToolbarItemGroup(placement: .topBarLeading) {
                 cancelToolbarButton {
