@@ -76,6 +76,14 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
         appExtensionDelegate as? CredentialProviderExtensionDelegate
     }
 
+    /// Multiwarden: the passkey sign-in the list was opened for.
+    private var multiwardenPasskeyRequest: PasskeyCredentialRequestParameters? {
+        guard case let .autofillFido2VaultList(_, request) = credentialProviderExtensionDelegate?.extensionMode else {
+            return nil
+        }
+        return request
+    }
+
     var vaultRepository: VaultRepository {
         services.vaultRepository
     }
@@ -139,7 +147,8 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 await updateExcludedCredentialSection(from: cipherIdFound)
             }
         case let .vaultItemTapped(vaultItem):
-            await vaultItemTapped(vaultItem)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(vaultItem.multiwardenScope) { await vaultItemTapped(vaultItem) }
         case .initFido2:
             if #available(iOSApplicationExtension 17.0, *) {
                 await initFido2State()
@@ -188,8 +197,11 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 searchProcessorMediator.stopSearching()
                 return
             }
-            searchProcessorMediator.startSearching(mode: autofillListMode) { [weak self] data in
-                self?.searchResultsReceived(data: data)
+            // Multiwarden: searches every unlocked account.
+            MultiwardenCombinedSearch.$isOn.withValue(autofillListMode.multiwardenIsCombined) {
+                searchProcessorMediator.startSearching(mode: autofillListMode) { [weak self] data in
+                    self?.searchResultsReceived(data: data)
+                }
             }
             if state.isAutofillingTextToInsertList, !state.searchText.isEmpty {
                 // In text-to-insert mode, the search field can lose focus while keeping its query
@@ -444,26 +456,27 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 uri = "https://\(rpID)"
             }
 
-            for try await vaultListData in try await services.vaultRepository.ciphersAutofillPublisher(
-                availableFido2CredentialsPublisher: services
-                    .fido2UserInterfaceHelper
-                    .availableCredentialsForAuthenticationPublisher(),
-                mode: autofillListMode,
-                group: state.group,
-                rpID: credentialProviderExtensionDelegate?.rpID,
-                uri: uri,
-            ) {
+            // Multiwarden: with every unlocked account's matching items, in sections per account.
+            let mode = autofillListMode
+            let group = state.group
+            let rpID = credentialProviderExtensionDelegate?.rpID
+            MultiwardenAccountVaults.shared?.passkeyRequest = multiwardenPasskeyRequest
+            for try await vaultListData in try await MultiwardenCombinedVault.autofillList(mode: mode, { [uri] in
+                try await self.services.vaultRepository.ciphersAutofillPublisher(
+                    availableFido2CredentialsPublisher: self.services
+                        .fido2UserInterfaceHelper
+                        .availableCredentialsForAuthenticationPublisher(),
+                    mode: mode,
+                    group: group,
+                    rpID: rpID,
+                    uri: uri,
+                )
+            }) {
                 guard state.excludedCredentialIdFound == nil else {
                     break
                 }
 
-                var sections = vaultListData.sections
-                // Multiwarden: the other unlocked accounts' matching logins, one section each.
-                if autofillListMode == .passwords || autofillListMode == .combinedMultipleSections {
-                    if let multiwardenSections = await MultiwardenAccountVaults.shared?.autofillSections(uri: uri) {
-                        sections.append(contentsOf: multiwardenSections)
-                    }
-                }
+                let sections = vaultListData.sections
                 if autofillListMode == .totp, !sections.isEmpty {
                     vaultItemsTotpExpirationManager?.configureTOTPRefreshScheduling(for: sections.flatMap(\.items))
                 }
@@ -800,6 +813,17 @@ extension VaultAutofillListProcessor {
 
             await checkUserAndDoPickedCredentialForCreation(for: cipher, fido2CreationOptions: fido2CreationOptions)
         } else if credentialProviderExtensionDelegate.isAutofillingFido2CredentialFromList {
+            // Multiwarden: the running sign-in is the active account's, so another account's passkey
+            // starts its own.
+            if MultiwardenAccountScope.isOtherAccount, let request = multiwardenPasskeyRequest {
+                return await MultiwardenPasskeys.$pickedItemId.withValue(cipher.id) {
+                    await handleFido2CredentialAutofill(
+                        credentialProviderExtensionDelegate: credentialProviderExtensionDelegate,
+                        serviceIdentifiers: [],
+                        fido2RequestParameters: request,
+                    )
+                }
+            }
             do {
                 guard let cipherId = cipher.id,
                       let cipherView = try await services.vaultRepository.fetchCipher(withId: cipherId) else {

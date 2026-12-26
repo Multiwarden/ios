@@ -1,6 +1,7 @@
 import AuthenticationServices
 import BitwardenKit
 import BitwardenSdk
+import Combine
 import Foundation
 
 // MARK: - MultiwardenAccountVaults
@@ -13,11 +14,12 @@ import Foundation
 /// that account's own SDK client. Nothing is sent to a server and no keys are copied between
 /// accounts.
 ///
-/// iOS runs autofill in a separate process (the AutoFill extension), where only the active
-/// account starts unlocked. An account whose vault timeout is "Never" is unlocked here with its
-/// never-lock key, exactly as Bitwarden unlocks the active account in the extension, so such
-/// accounts always take part. Accounts with another timeout take part in the app while they are
-/// unlocked, but not in the extension.
+/// iOS runs autofill in a separate process (the AutoFill extension), where every account starts
+/// locked. An account whose vault timeout is "Never" is unlocked here with its never-lock key,
+/// exactly as Bitwarden unlocks the active account in the extension. An account that is unlocked
+/// with Face ID or Touch ID is unlocked by the prompt that unlocks the active account, or by its own
+/// prompt when one of its QuickType suggestions is picked. An account with neither doesn't take
+/// part in the extension.
 ///
 final class MultiwardenAccountVaults {
     // MARK: Types
@@ -29,10 +31,6 @@ final class MultiwardenAccountVaults {
 
         /// The account's email address, shown next to its items.
         let email: String
-
-        /// Whether the account's vault timeout is "Never", so the AutoFill extension can always
-        /// unlock it without asking.
-        let isNeverLock: Bool
     }
 
     // MARK: Static Properties
@@ -43,51 +41,69 @@ final class MultiwardenAccountVaults {
 
     // MARK: Properties
 
+    /// The passkey sign-in the AutoFill list was opened for.
+    var passkeyRequest: PasskeyCredentialRequestParameters?
+
+    private let biometricsRepository: BiometricsRepository
     private let cipherDataStore: CipherDataStore
-    private let cipherMatchingHelperFactory: CipherMatchingHelperFactory
     private let clientService: ClientService
     private let credentialIdentityFactory: CredentialIdentityFactory
     private let errorReporter: ErrorReporter
+    private let fido2CredentialStore: Fido2CredentialStore
+    private let isInExtension: Bool
     private let keychainRepository: KeychainRepository
     private let organizationService: OrganizationService
     private let stateService: StateService
     private let vaultTimeoutService: VaultTimeoutService
+
+    /// Keeps the QuickType bar up to date while other accounts are unlocked and logged out.
+    private var identityUpdateTask: Task<Void, Never>?
 
     // MARK: Initialization
 
     /// Creates the other accounts' vault reader.
     ///
     /// - Parameters:
+    ///   - biometricsRepository: Which accounts are unlocked with Face ID or Touch ID.
     ///   - cipherDataStore: The local database of every account's encrypted items.
-    ///   - cipherMatchingHelperFactory: Matches items to the URI being filled.
     ///   - clientService: Bitwarden's SDK clients, one per account.
     ///   - credentialIdentityFactory: Creates the QuickType bar's credential identities.
     ///   - errorReporter: Logs errors.
+    ///   - fido2CredentialStore: The passkeys of the account in scope.
+    ///   - isInExtension: Whether this runs in one of the app's extensions.
     ///   - keychainRepository: Holds each never-lock account's key.
     ///   - organizationService: Each account's organizations, for their keys.
     ///   - stateService: The accounts.
     ///   - vaultTimeoutService: Which accounts are unlocked.
     ///
     init(
+        biometricsRepository: BiometricsRepository,
         cipherDataStore: CipherDataStore,
-        cipherMatchingHelperFactory: CipherMatchingHelperFactory,
         clientService: ClientService,
         credentialIdentityFactory: CredentialIdentityFactory,
         errorReporter: ErrorReporter,
+        fido2CredentialStore: Fido2CredentialStore,
+        isInExtension: Bool,
         keychainRepository: KeychainRepository,
         organizationService: OrganizationService,
         stateService: StateService,
         vaultTimeoutService: VaultTimeoutService,
     ) {
+        self.biometricsRepository = biometricsRepository
         self.cipherDataStore = cipherDataStore
-        self.cipherMatchingHelperFactory = cipherMatchingHelperFactory
         self.clientService = clientService
         self.credentialIdentityFactory = credentialIdentityFactory
         self.errorReporter = errorReporter
+        self.fido2CredentialStore = fido2CredentialStore
+        self.isInExtension = isInExtension
         self.keychainRepository = keychainRepository
         self.organizationService = organizationService
         self.stateService = stateService
         self.vaultTimeoutService = vaultTimeoutService
+    }
+
+    deinit {
+        identityUpdateTask?.cancel()
     }
 
     // MARK: Accounts
@@ -96,19 +112,14 @@ final class MultiwardenAccountVaults {
     /// accounts whose vault timeout is "Never" are unlocked first.
     ///
     func otherUnlockedAccounts() async -> [OtherAccount] {
-        guard let activeUserId = try? await stateService.getActiveAccountId(),
-              let accounts = try? await stateService.getAccounts() else {
-            return []
-        }
-
         var unlocked = [OtherAccount]()
-        for account in accounts where account.profile.userId != activeUserId {
+        for account in await otherAccounts() {
             let userId = account.profile.userId
-            let isNeverLock = await (try? vaultTimeoutService.sessionTimeoutValue(userId: userId)) == .never
             if await vaultTimeoutService.isLocked(userId: userId) {
-                guard isNeverLock, await unlockWithNeverLockKey(account: account) else { continue }
+                guard await isNeverLock(userId: userId),
+                      await unlockWithNeverLockKey(account: account) else { continue }
             }
-            unlocked.append(OtherAccount(userId: userId, email: account.profile.email, isNeverLock: isNeverLock))
+            unlocked.append(OtherAccount(userId: userId, email: account.profile.email))
         }
         return unlocked
     }
@@ -150,101 +161,297 @@ final class MultiwardenAccountVaults {
         }
     }
 
-    // MARK: Items
-
-    /// The logins of the other unlocked accounts that match `uri`, one section per account, named
-    /// with the account's email address. Without a URI, every login is listed.
+    /// Whether an account's vault timeout is "Never".
     ///
-    /// - Parameter uri: The URI being filled.
-    /// - Returns: The sections to show below the active account's items.
-    ///
-    func autofillSections(uri: String?) async -> [VaultListSection] {
-        let accounts = await otherUnlockedAccounts()
-        guard !accounts.isEmpty else { return [] }
-
-        var matcher: CipherMatchingHelper?
-        if let uri {
-            matcher = await cipherMatchingHelperFactory.make(uri: uri)
-        }
-
-        var sections = [VaultListSection]()
-        for account in accounts {
-            do {
-                let ciphers = try await cipherDataStore.fetchAllCiphers(userId: account.userId)
-                    .filter { $0.type == .login && !$0.isHidden }
-                guard !ciphers.isEmpty else { continue }
-
-                let listViews = try await clientService.vault(for: account.userId).ciphers()
-                    .decryptListWithFailures(ciphers: ciphers)
-                    .successes
-                let items = listViews
-                    .filter { listView in
-                        guard let matcher else { return true }
-                        return matcher.doesCipherMatch(cipher: listView) != .none
-                    }
-                    .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
-                    .compactMap { VaultListItem(cipherListView: $0) }
-                guard !items.isEmpty else { continue }
-
-                sections.append(VaultListSection(
-                    id: "multiwarden-account-\(account.userId)",
-                    items: items,
-                    name: account.email,
-                ))
-            } catch {
-                errorReporter.log(error: error)
-            }
-        }
-        return sections
+    private func isNeverLock(userId: String) async -> Bool {
+        await (try? vaultTimeoutService.sessionTimeoutValue(userId: userId)) == .never
     }
 
-    /// Finds and decrypts an item of another unlocked account.
+    /// Whether an account is unlocked with Face ID or Touch ID.
+    ///
+    private func usesBiometrics(userId: String) async -> Bool {
+        await (try? biometricsRepository.getBiometricUnlockStatus(userId: userId))?.isEnabled == true
+    }
+
+    /// The accounts other than the active one, unlocked or not.
+    ///
+    private func otherAccounts() async -> [Account] {
+        guard let activeUserId = try? await stateService.getActiveAccountId(),
+              let accounts = try? await stateService.getAccounts() else {
+            return []
+        }
+        return accounts.filter { $0.profile.userId != activeUserId }
+    }
+
+    // MARK: Unlocking
+
+    /// Unlocks the active account with Face ID or Touch ID. In the AutoFill extension, the other
+    /// accounts that are unlocked that way are unlocked too, without asking again.
+    ///
+    /// - Parameters:
+    ///   - isolation: The actor the code runs on: the caller's.
+    ///   - unlock: Unlocks the account in scope with Bitwarden's code.
+    ///
+    static func unlockTogether(
+        isolation: isolated (any Actor)? = #isolation,
+        _ unlock: () async throws -> Void,
+    ) async throws {
+        guard let shared, shared.isInExtension, MultiwardenAccountScope.current == nil else {
+            return try await unlock()
+        }
+
+        let prompt = MultiwardenBiometricPrompt()
+        try await prompt.run { try await unlock() }
+
+        for scope in await shared.accountsToUnlockWithBiometrics() {
+            do {
+                try await MultiwardenAccountScope.run(scope) {
+                    try await prompt.run { try await unlock() }
+                }
+            } catch {
+                shared.errorReporter.log(error: error)
+            }
+        }
+    }
+
+    /// The other accounts that the active account's Face ID prompt also unlocks: not one that the
+    /// user locked by hand, or whose timeout has passed and logs it out.
+    ///
+    func accountsToUnlockWithBiometrics() async -> [MultiwardenAccountScope] {
+        var scopes = [MultiwardenAccountScope]()
+        for account in await otherAccounts() {
+            let userId = account.profile.userId
+            guard await vaultTimeoutService.isLocked(userId: userId),
+                  await usesBiometrics(userId: userId),
+                  await (try? stateService.getManuallyLockedAccount(userId: userId)) != true,
+                  await (try? stateService.isAuthenticated(userId: userId)) == true else {
+                continue
+            }
+            if await (try? vaultTimeoutService.sessionTimeoutAction(userId: userId)) == .logout,
+               await (try? vaultTimeoutService.hasPassedSessionTimeout(userId: userId)) != false {
+                continue
+            }
+            scopes.append(MultiwardenAccount(account: account, isActiveAccount: false).scope)
+        }
+        return scopes
+    }
+
+    /// Unlocks the account in scope if it still is locked, when the user picked one of its items.
+    ///
+    /// - Parameter authRepository: Unlocks the account in scope.
+    ///
+    func unlockOwner(with authRepository: AuthRepository) async throws {
+        guard let userId = MultiwardenAccountScope.current?.userId,
+              await vaultTimeoutService.isLocked(userId: userId) else {
+            return
+        }
+        if await isNeverLock(userId: userId) {
+            try await authRepository.unlockVaultWithNeverlockKey()
+        } else {
+            try await authRepository.unlockVaultWithBiometrics()
+        }
+    }
+
+    // MARK: Items
+
+    /// The other account that an item belongs to.
     ///
     /// - Parameter id: The item's ID.
-    /// - Returns: The decrypted item, or `nil` if no other unlocked account has it.
+    /// - Returns: Acts for that account, or `nil` if the item is the active account's, nobody's, or
+    ///     the code already acts for an account.
     ///
-    func cipherView(id: String) async -> CipherView? {
-        for account in await otherUnlockedAccounts() {
-            do {
-                guard let cipher = try await cipherDataStore.fetchCipher(withId: id, userId: account.userId) else {
-                    continue
-                }
-                return try await clientService.vault(for: account.userId).ciphers().decrypt(cipher: cipher)
-            } catch {
-                errorReporter.log(error: error)
-            }
+    func owner(ofItem id: String) async -> MultiwardenAccountScope? {
+        guard MultiwardenAccountScope.current == nil,
+              let activeUserId = try? await stateService.getActiveAccountId(),
+              await !hasItem(id: id, userId: activeUserId) else {
+            return nil
+        }
+        for account in await otherAccounts() {
+            guard await hasItem(id: id, userId: account.profile.userId) else { continue }
+            return MultiwardenAccount(account: account, isActiveAccount: false).scope
         }
         return nil
     }
 
+    /// Whether an account has an item.
+    ///
+    private func hasItem(id: String, userId: String) async -> Bool {
+        do {
+            return try await cipherDataStore.fetchCipher(withId: id, userId: userId) != nil
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
+    /// The passkeys of the account in scope that the sign-in the AutoFill list was opened for
+    /// accepts.
+    ///
+    /// - Parameter rpID: The site.
+    ///
+    func passkeys(rpID: String) async -> [CipherView] {
+        do {
+            let allowed = passkeyRequest?.allowedCredentials ?? []
+            return try await fido2CredentialStore.findCredentials(
+                ids: allowed.isEmpty ? nil : allowed,
+                ripId: rpID,
+                userHandle: nil,
+            )
+        } catch {
+            errorReporter.log(error: error)
+            return []
+        }
+    }
+
     // MARK: QuickType bar
 
-    /// The password credential identities of the other unlocked accounts, for the QuickType bar.
-    /// Only accounts with the vault timeout "Never" take part, because only those can be unlocked
-    /// by the AutoFill extension when one of their suggestions is picked.
+    /// Updates the QuickType bar whenever another account is unlocked or logged out while the
+    /// active account is unlocked. Bitwarden itself updates it for the active account.
     ///
+    /// - Parameters:
+    ///   - lockStatusPublisher: Which accounts are locked, for every account.
+    ///   - update: Registers every account's items again.
+    ///
+    func updateIdentities(
+        on lockStatusPublisher: AnyPublisher<[String: Bool], Never>,
+        update: @escaping () async -> Void,
+    ) {
+        identityUpdateTask?.cancel()
+        identityUpdateTask = Task { [stateService] in
+            var previous = [String: Bool]()
+            for await status in lockStatusPublisher.values {
+                let before = previous
+                previous = status
+                guard let activeUserId = try? await stateService.getActiveAccountId(),
+                      before[activeUserId] == false, status[activeUserId] == false else {
+                    continue
+                }
+                let isUnlocked = status.contains { !$0.value && before[$0.key] != false }
+                let isLoggedOut = before.keys.contains { status[$0] == nil }
+                if isUnlocked || isLoggedOut {
+                    await update()
+                }
+            }
+        }
+    }
+
+    /// The other accounts' credential identities for the QuickType bar: logins, passkeys and
+    /// verification codes. Only accounts that the AutoFill extension can unlock take part. A locked
+    /// account keeps the ones it has, as Bitwarden's active account does.
+    ///
+    /// - Parameters:
+    ///   - activeItemIds: The active account's items, which are registered already.
+    ///   - registered: The identities that are registered now.
+    ///   - passkeys: Lists the passkeys of the account in scope.
     /// - Returns: The identities to register next to the active account's.
     ///
-    func passwordCredentialIdentities() async -> [ASPasswordCredentialIdentity] {
-        var identities = [ASPasswordCredentialIdentity]()
-        for account in await otherUnlockedAccounts() where account.isNeverLock {
-            do {
-                let ciphers = try await cipherDataStore.fetchAllCiphers(userId: account.userId)
-                    .filter { $0.type == .login && !$0.isHidden }
-                let ciphersClient = try await clientService.vault(for: account.userId).ciphers()
-                for cipher in ciphers {
-                    guard let cipherView = try? await ciphersClient.decrypt(cipher: cipher),
-                          let identity = credentialIdentityFactory.tryCreatePasswordCredentialIdentity(
-                              from: cipherView,
-                          ) else {
-                        continue
-                    }
-                    identities.append(identity)
+    @available(iOS 17.0, *)
+    func credentialIdentities(
+        excluding activeItemIds: Set<String>,
+        registered: () async -> [ASCredentialIdentity] = MultiwardenAccountVaults.registeredIdentities,
+        passkeys: () async throws -> [Fido2CredentialAutofillView],
+    ) async -> [ASCredentialIdentity] {
+        var identities = [ASCredentialIdentity]()
+        var seenItemIds = activeItemIds
+        for account in await otherAccounts() {
+            guard await canBeUnlockedInExtension(account) else { continue }
+            let scope = MultiwardenAccount(account: account, isActiveAccount: false).scope
+            var accountIdentities = [ASCredentialIdentity]()
+            if await vaultTimeoutService.isLocked(userId: scope.userId) {
+                let itemIds = await Set(logins(userId: scope.userId).compactMap(\.id))
+                let registeredIdentities = await registered()
+                accountIdentities = registeredIdentities.filter { identity in
+                    identity.recordIdentifier.map(itemIds.contains) == true
                 }
-            } catch {
-                errorReporter.log(error: error)
+            } else {
+                await MultiwardenAccountScope.run(scope) {
+                    let hasPremium = await stateService.doesActiveAccountHavePremium()
+                    for login in await decryptedLogins(userId: scope.userId) {
+                        let loginIdentities = await credentialIdentityFactory.createCredentialIdentities(
+                            from: login,
+                            accountHasPremium: hasPremium,
+                        )
+                        accountIdentities.append(contentsOf: loginIdentities)
+                    }
+                    do {
+                        let passkeyIdentities = try await passkeys().compactMap { $0.toFido2CredentialIdentity() }
+                        accountIdentities.append(contentsOf: passkeyIdentities)
+                    } catch {
+                        errorReporter.log(error: error)
+                    }
+                }
+            }
+            accountIdentities.removeAll { $0.recordIdentifier.map(seenItemIds.contains) == true }
+            seenItemIds.formUnion(accountIdentities.compactMap(\.recordIdentifier))
+            identities.append(contentsOf: accountIdentities)
+        }
+        return identities
+    }
+
+    /// The password credential identities of the other unlocked accounts, for iOS versions before
+    /// passkeys.
+    ///
+    /// - Parameter activeItemIds: The active account's items, which are registered already.
+    /// - Returns: The identities to register next to the active account's.
+    ///
+    func passwordCredentialIdentities(excluding activeItemIds: Set<String>) async -> [ASPasswordCredentialIdentity] {
+        var identities = [ASPasswordCredentialIdentity]()
+        for account in await otherAccounts() {
+            guard await canBeUnlockedInExtension(account) else { continue }
+            let userId = account.profile.userId
+            guard await !vaultTimeoutService.isLocked(userId: userId) else { continue }
+            for login in await decryptedLogins(userId: userId) {
+                guard let id = login.id, !activeItemIds.contains(id),
+                      let identity = credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: login) else {
+                    continue
+                }
+                identities.append(identity)
             }
         }
         return identities
+    }
+
+    // MARK: Private Methods
+
+    /// Whether the AutoFill extension can unlock an account. An account with the vault timeout
+    /// "Never" is unlocked here if it wasn't yet.
+    ///
+    private func canBeUnlockedInExtension(_ account: Account) async -> Bool {
+        let userId = account.profile.userId
+        guard await isNeverLock(userId: userId) else { return await usesBiometrics(userId: userId) }
+        if await vaultTimeoutService.isLocked(userId: userId) {
+            _ = await unlockWithNeverLockKey(account: account)
+        }
+        return true
+    }
+
+    /// An account's encrypted logins.
+    ///
+    private func logins(userId: String) async -> [Cipher] {
+        do {
+            return try await cipherDataStore.fetchAllCiphers(userId: userId)
+                .filter { $0.type == .login && !$0.isHidden }
+        } catch {
+            errorReporter.log(error: error)
+            return []
+        }
+    }
+
+    /// An unlocked account's logins, without those that can't be decrypted.
+    ///
+    private func decryptedLogins(userId: String) async -> [CipherView] {
+        guard let ciphersClient = try? await clientService.vault(for: userId).ciphers() else { return [] }
+        return await logins(userId: userId).compactMap { try? ciphersClient.decrypt(cipher: $0) }
+    }
+
+    /// The identities that the QuickType bar has now, if this iOS version tells.
+    ///
+    @available(iOS 17.0, *)
+    private static func registeredIdentities() async -> [ASCredentialIdentity] {
+        guard #available(iOS 17.4, *) else { return [] }
+        return await ASCredentialIdentityStore.shared.credentialIdentities(
+            forService: nil,
+            credentialIdentityTypes: [],
+        )
     }
 }

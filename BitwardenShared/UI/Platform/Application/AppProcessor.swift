@@ -249,7 +249,13 @@ public class AppProcessor {
         for id: String,
         repromptPasswordValidated: Bool = false,
     ) async throws -> ASPasswordCredential {
-        try await services.autofillCredentialService.provideCredential(
+        // Multiwarden: fills with the account that owns the login.
+        if let owner = await MultiwardenAccountVaults.shared?.owner(ofItem: id) {
+            return try await MultiwardenAccountScope.run(owner) {
+                try await provideCredential(for: id, repromptPasswordValidated: repromptPasswordValidated)
+            }
+        }
+        return try await services.autofillCredentialService.provideCredential(
             for: id,
             autofillCredentialServiceDelegate: self,
             repromptPasswordValidated: repromptPasswordValidated,
@@ -268,7 +274,13 @@ public class AppProcessor {
         for id: String,
         repromptPasswordValidated: Bool = false,
     ) async throws -> ASOneTimeCodeCredential {
-        try await services.autofillCredentialService.provideOTPCredential(
+        // Multiwarden: the account that owns the item makes the code.
+        if let owner = await MultiwardenAccountVaults.shared?.owner(ofItem: id) {
+            return try await MultiwardenAccountScope.run(owner) {
+                try await provideOTPCredential(for: id, repromptPasswordValidated: repromptPasswordValidated)
+            }
+        }
+        return try await services.autofillCredentialService.provideOTPCredential(
             for: id,
             autofillCredentialServiceDelegate: self,
             repromptPasswordValidated: repromptPasswordValidated,
@@ -375,6 +387,14 @@ public class AppProcessor {
         for id: String,
         completion: @escaping (Bool) async -> Void,
     ) async throws {
+        // Multiwarden: asks for the master password of the account that owns the item, and unlocks
+        // that account first if it still is locked.
+        if let owner = await MultiwardenAccountVaults.shared?.owner(ofItem: id) {
+            return try await MultiwardenAccountScope.run(owner) {
+                try await MultiwardenAccountVaults.shared?.unlockOwner(with: services.authRepository)
+                try await repromptForCredentialIfNecessary(for: id, completion: completion)
+            }
+        }
         guard try await services.vaultRepository.repromptRequiredForCipher(id: id) else {
             await completion(false)
             return
@@ -832,7 +852,18 @@ public extension AppProcessor {
     func provideFido2Credential(
         for passkeyRequest: ASPasskeyCredentialRequest,
     ) async throws -> ASPasskeyAssertionCredential {
-        try await services.autofillCredentialService.provideFido2Credential(
+        // Multiwarden: signs in with the account that owns the passkey, and unlocks that account
+        // first if it still is locked and the user can be asked.
+        if let id = (passkeyRequest.credentialIdentity as? ASPasskeyCredentialIdentity)?.recordIdentifier,
+           let owner = await MultiwardenAccountVaults.shared?.owner(ofItem: id) {
+            return try await MultiwardenAccountScope.run(owner) {
+                if (appExtensionDelegate as? CredentialProviderExtensionDelegate)?.flowWithUserInteraction == true {
+                    try await MultiwardenAccountVaults.shared?.unlockOwner(with: services.authRepository)
+                }
+                return try await provideFido2Credential(for: passkeyRequest)
+            }
+        }
+        return try await services.autofillCredentialService.provideFido2Credential(
             for: passkeyRequest,
             autofillCredentialServiceDelegate: self,
             fido2UserInterfaceHelperDelegate: self,

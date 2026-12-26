@@ -1,6 +1,7 @@
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenResources
+import BitwardenSdkMocks
 import Combine
 import XCTest
 
@@ -44,14 +45,13 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
 
         subject = MultiwardenCombinedVault(
             accountVaults: MultiwardenAccountVaults(
+                biometricsRepository: MockBiometricsRepository(),
                 cipherDataStore: MockCipherDataStore(),
-                cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
-                    settingsService: MockSettingsService(),
-                    stateService: stateService,
-                ),
                 clientService: MockClientService(),
                 credentialIdentityFactory: MockCredentialIdentityFactory(),
                 errorReporter: errorReporter,
+                fido2CredentialStore: MockFido2CredentialStore(),
+                isInExtension: false,
                 keychainRepository: MockKeychainRepository(),
                 organizationService: organizationService,
                 stateService: stateService,

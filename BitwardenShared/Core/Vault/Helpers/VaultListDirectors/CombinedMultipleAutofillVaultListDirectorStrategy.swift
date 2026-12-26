@@ -24,7 +24,9 @@ struct CombinedMultipleAutofillVaultListDirectorStrategy: VaultListDirectorStrat
     ) async throws -> AsyncThrowingPublisher<AnyPublisher<VaultListData, Error>> {
         try await Publishers.CombineLatest(
             cipherService.ciphersPublisher(),
-            fido2UserInterfaceHelper.availableCredentialsForAuthenticationPublisher(),
+            // Multiwarden: another account's passkeys come from its own vault.
+            MultiwardenPasskeys.availableCredentials(rpID: filter.rpID)
+                ?? fido2UserInterfaceHelper.availableCredentialsForAuthenticationPublisher(),
         )
         .asyncTryMap { ciphers, availableFido2Credentials in
             try await build(

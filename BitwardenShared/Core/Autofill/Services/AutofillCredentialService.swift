@@ -380,9 +380,19 @@ class DefaultAutofillCredentialService {
                     .compactMap { $0.toFido2CredentialIdentity() }
                 identities.append(contentsOf: fido2Identities)
 
-                // Multiwarden: the other unlocked accounts' logins too.
-                for identity in await MultiwardenAccountVaults.shared?.passwordCredentialIdentities() ?? [] {
-                    identities.append(identity)
+                // Multiwarden: the other accounts' logins, passkeys and verification codes too.
+                if let multiwardenIdentities = await MultiwardenAccountVaults.shared?.credentialIdentities(
+                    excluding: Set(decryptedCiphers.compactMap(\.id)),
+                    passkeys: {
+                        try await self.clientService.platform().fido2()
+                            .vaultAuthenticator(
+                                userInterface: MultiwardenPasskeys.userInterface(self.fido2UserInterfaceHelper),
+                                credentialStore: MultiwardenPasskeys.credentialStore(self.fido2CredentialStore),
+                            )
+                            .credentialsForAutofill()
+                    },
+                ) {
+                    identities.append(contentsOf: multiwardenIdentities)
                 }
 
                 var deviceAuthKeyFlightRecorderInfo = ""
@@ -403,7 +413,9 @@ class DefaultAutofillCredentialService {
                     credentialIdentityFactory.tryCreatePasswordCredentialIdentity(from: cipher)
                 }
                 // Multiwarden: the other unlocked accounts' logins too.
-                if let multiwardenIdentities = await MultiwardenAccountVaults.shared?.passwordCredentialIdentities() {
+                let multiwardenItemIds = Set(decryptedCiphers.compactMap(\.id))
+                if let multiwardenIdentities = await MultiwardenAccountVaults.shared?
+                    .passwordCredentialIdentities(excluding: multiwardenItemIds) {
                     identities.append(contentsOf: multiwardenIdentities)
                 }
                 try await identityStore.replaceCredentialIdentities(with: identities)
@@ -656,10 +668,6 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
 
         guard let encryptedCipher = try await cipherService.fetchCipher(withId: id) else {
-            // Multiwarden: a QuickType suggestion from another unlocked account.
-            if let multiwardenCipher = await MultiwardenAccountVaults.shared?.cipherView(id: id) {
-                return multiwardenCipher
-            }
             throw ASExtensionError(.credentialIdentityNotFound)
         }
 
@@ -720,10 +728,11 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         #endif
 
         do {
+            // Multiwarden: the SDK's questions are answered for the account that owns the passkey.
             let assertionResult = try await clientService.platform().fido2()
                 .vaultAuthenticator(
-                    userInterface: fido2UserInterfaceHelper,
-                    credentialStore: fido2CredentialStore,
+                    userInterface: MultiwardenPasskeys.userInterface(fido2UserInterfaceHelper),
+                    credentialStore: MultiwardenPasskeys.credentialStore(fido2CredentialStore),
                 )
                 .getAssertion(request: request)
 

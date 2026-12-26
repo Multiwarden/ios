@@ -1081,8 +1081,11 @@ extension DefaultAuthRepository: AuthRepository {
     }
 
     func unlockVaultWithBiometrics() async throws {
-        let decryptedUserKey = try await biometricsRepository.getUserAuthKey()
-        try await unlockVault(method: .decryptedKey(decryptedUserKey: decryptedUserKey))
+        // Multiwarden: in the AutoFill extension, the same Face ID prompt unlocks the other accounts.
+        try await MultiwardenAccountVaults.unlockTogether {
+            let decryptedUserKey = try await biometricsRepository.getUserAuthKey()
+            try await unlockVault(method: .decryptedKey(decryptedUserKey: decryptedUserKey))
+        }
     }
 
     func unlockVaultWithDeviceKey() async throws {
