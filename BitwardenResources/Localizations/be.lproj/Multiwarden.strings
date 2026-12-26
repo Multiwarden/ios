@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Усе разблакіраваныя ўліковыя запісы разам";
 "multiwardenSaveToAccount" = "Захаваць ва ўліковы запіс";
 "multiwardenVault" = "Сховішча:";
+"multiwardenSortCreated" = "Нядаўна дададзеныя";
+"multiwardenSortItems" = "Сартаванне элементаў";
+"multiwardenSortLastUsed" = "Нядаўна выкарыстаныя";
+"multiwardenSortModified" = "Нядаўна змененыя";
+"multiwardenSortName" = "Назва";
 "multiwardenAboutSection" = "Пра Multiwarden";
 "multiwardenAccountsSection" = "Уліковыя запісы";
 "multiwardenBasedOn" = "На аснове Bitwarden";

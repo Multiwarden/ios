@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Todas las cuentas desbloqueadas juntas";
 "multiwardenSaveToAccount" = "Guardar en la cuenta";
 "multiwardenVault" = "Caja fuerte:";
+"multiwardenSortCreated" = "Añadidos recientemente";
+"multiwardenSortItems" = "Ordenar elementos";
+"multiwardenSortLastUsed" = "Usados recientemente";
+"multiwardenSortModified" = "Modificados recientemente";
+"multiwardenSortName" = "Nombre";
 "multiwardenAboutSection" = "Acerca de Multiwarden";
 "multiwardenAccountsSection" = "Cuentas";
 "multiwardenBasedOn" = "Basado en Bitwarden";

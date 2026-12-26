@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Lahat ng naka-unlock na account";
 "multiwardenSaveToAccount" = "I-save sa account";
 "multiwardenVault" = "Vault:";
+"multiwardenSortCreated" = "Kamakailang idinagdag";
+"multiwardenSortItems" = "Ayusin ang mga item";
+"multiwardenSortLastUsed" = "Kamakailang ginamit";
+"multiwardenSortModified" = "Kamakailang binago";
+"multiwardenSortName" = "Pangalan";
 "multiwardenAboutSection" = "Tungkol sa Multiwarden";
 "multiwardenAccountsSection" = "Mga account";
 "multiwardenBasedOn" = "Batay sa Bitwarden";

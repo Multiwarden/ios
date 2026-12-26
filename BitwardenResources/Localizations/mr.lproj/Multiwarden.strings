@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "सर्व अनलॉक केलेली खाती एकत्र";
 "multiwardenSaveToAccount" = "खात्यात जतन करा";
 "multiwardenVault" = "व्हॉल्ट:";
+"multiwardenSortCreated" = "अलीकडे जोडलेले";
+"multiwardenSortItems" = "आयटमची क्रमवारी लावा";
+"multiwardenSortLastUsed" = "अलीकडे वापरलेले";
+"multiwardenSortModified" = "अलीकडे बदललेले";
+"multiwardenSortName" = "नाव";
 "multiwardenAboutSection" = "Multiwarden बद्दल";
 "multiwardenAccountsSection" = "खाती";
 "multiwardenBasedOn" = "Bitwarden वर आधारित";

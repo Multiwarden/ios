@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Toate conturile deblocate împreună";
 "multiwardenSaveToAccount" = "Salvează în cont";
 "multiwardenVault" = "Seif:";
+"multiwardenSortCreated" = "Adăugate recent";
+"multiwardenSortItems" = "Sortează elementele";
+"multiwardenSortLastUsed" = "Folosite recent";
+"multiwardenSortModified" = "Modificate recent";
+"multiwardenSortName" = "Nume";
 "multiwardenAboutSection" = "Despre Multiwarden";
 "multiwardenAccountsSection" = "Conturi";
 "multiwardenBasedOn" = "Bazat pe Bitwarden";

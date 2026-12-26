@@ -47,6 +47,10 @@
     "markers": 2,
     "references": 4
   },
+  "BitwardenShared/Core/Platform/Services/EventService.swift": {
+    "markers": 2,
+    "references": 5
+  },
   "BitwardenShared/Core/Platform/Services/ServiceContainer.swift": {
     "markers": 2,
     "references": 13
@@ -155,21 +159,41 @@
     "markers": 2,
     "references": 5
   },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupAction.swift": {
+    "markers": 1,
+    "references": 3
+  },
   "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupProcessor.swift": {
-    "markers": 8,
-    "references": 20
+    "markers": 14,
+    "references": 37
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupState.swift": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupView.swift": {
+    "markers": 1,
+    "references": 4
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultList/VaultListAction.swift": {
+    "markers": 1,
+    "references": 3
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListItem.swift": {
     "markers": 1,
     "references": 3
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift": {
-    "markers": 10,
-    "references": 26
+    "markers": 14,
+    "references": 39
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListState.swift": {
-    "markers": 2,
-    "references": 5
+    "markers": 3,
+    "references": 8
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultList/VaultListView.swift": {
+    "markers": 1,
+    "references": 4
   },
   "BitwardenShared/UI/Vault/VaultItem/AddEditItem/AddEditItemAction.swift": {
     "markers": 1,

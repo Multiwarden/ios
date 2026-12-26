@@ -93,6 +93,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Platform/multiwarden/MultiwardenSettings.swift` | The settings that only exist in Multiwarden: device-wide, in the app group's user defaults so the extensions read them too. |
 | `BitwardenShared/Core/Platform/multiwarden/MultiwardenSaveAccounts.swift` | The account last used for a new login or passkey on each website, with hashed keys. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenSaveAccountPicker.swift`, `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountChoosing.swift` | "Save to account" in the AutoFill extension. |
+| `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenItemSort.swift`, `BitwardenShared/Core/Platform/multiwarden/MultiwardenLastUsed.swift` | The order of the vault's items, and when each was last used on this device. |
 | `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Multiwarden page in Settings: the options and About Multiwarden. |
 | `BitwardenShared/UI/Platform/Application/multiwarden/MultiwardenStrings.swift` | Multiwarden's own texts (see [Translations](#translations)). |
 | `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
@@ -122,7 +123,8 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Billing/Services/BillingService.swift` | "Hide Premium notices": the "Upgrade to Premium" and "Upgraded to Premium" cards are not offered. The card about a problem with an existing subscription still is. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Multiwarden page. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Multiwarden row below About, and its page. |
-
+| `BitwardenShared/UI/Vault/Vault/VaultList/` (`VaultListProcessor.swift`, `VaultListView.swift`, `VaultListAction.swift`, `VaultListState.swift`), `../VaultGroup/` (the same four) | The sort button, and the lists and search results in the chosen order. |
+| `BitwardenShared/Core/Platform/Services/EventService.swift` | Remembers when an item is opened, copied or filled, for "Recently used". |
 | `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. A screen acts for the account chosen on it, if it has "Save to account". |
 | `BitwardenShared/Core/Platform/Services/StateService.swift`, `EnvironmentService.swift`, `API/AccountTokenProvider.swift` | The active account, its servers and its tokens are those of the account in scope. |
 | `BitwardenShared/Core/Vault/Services/SyncService.swift`, `BitwardenShared/UI/Platform/Application/AppProcessor.swift` | Syncing another account doesn't ask the user anything, and an account that is no longer signed in is logged out without touching the active one. |

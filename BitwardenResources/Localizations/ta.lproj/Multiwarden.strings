@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "பூட்டு திறந்த அனைத்து கணக்குகளும் ஒன்றாக";
 "multiwardenSaveToAccount" = "கணக்கில் சேமி";
 "multiwardenVault" = "பெட்டகம்:";
+"multiwardenSortCreated" = "சமீபத்தில் சேர்க்கப்பட்டவை";
+"multiwardenSortItems" = "உருப்படிகளை வரிசைப்படுத்து";
+"multiwardenSortLastUsed" = "சமீபத்தில் பயன்படுத்தப்பட்டவை";
+"multiwardenSortModified" = "சமீபத்தில் மாற்றப்பட்டவை";
+"multiwardenSortName" = "பெயர்";
 "multiwardenAboutSection" = "Multiwarden பற்றி";
 "multiwardenAccountsSection" = "கணக்குகள்";
 "multiwardenBasedOn" = "Bitwarden அடிப்படையிலானது";

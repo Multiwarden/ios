@@ -25,6 +25,14 @@ enum MultiwardenStrings {
     static var saveToAccount: String { text("multiwardenSaveToAccount", "Save to account") }
     static var vault: String { text("multiwardenVault", "Vault:") }
 
+    // MARK: Sorting
+
+    static var sortCreated: String { text("multiwardenSortCreated", "Recently added") }
+    static var sortItems: String { text("multiwardenSortItems", "Sort items") }
+    static var sortLastUsed: String { text("multiwardenSortLastUsed", "Recently used") }
+    static var sortModified: String { text("multiwardenSortModified", "Recently modified") }
+    static var sortName: String { text("multiwardenSortName", "Name") }
+
     // MARK: Settings
 
     static var aboutSection: String { text("multiwardenAboutSection", "About Multiwarden") }

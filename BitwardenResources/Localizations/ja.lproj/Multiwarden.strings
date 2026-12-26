@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "ロック解除済みのすべてのアカウント";
 "multiwardenSaveToAccount" = "アカウントに保存";
 "multiwardenVault" = "保管庫:";
+"multiwardenSortCreated" = "最近追加";
+"multiwardenSortItems" = "アイテムを並べ替え";
+"multiwardenSortLastUsed" = "最近使用";
+"multiwardenSortModified" = "最近変更";
+"multiwardenSortName" = "名前";
 "multiwardenAboutSection" = "Multiwarden について";
 "multiwardenAccountsSection" = "アカウント";
 "multiwardenBasedOn" = "ベースの Bitwarden";

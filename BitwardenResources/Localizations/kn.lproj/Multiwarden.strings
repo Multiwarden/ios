@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "ಅನ್‌ಲಾಕ್ ಆದ ಎಲ್ಲಾ ಖಾತೆಗಳು ಒಟ್ಟಿಗೆ";
 "multiwardenSaveToAccount" = "ಖಾತೆಗೆ ಉಳಿಸಿ";
 "multiwardenVault" = "ವಾಲ್ಟ್:";
+"multiwardenSortCreated" = "ಇತ್ತೀಚೆಗೆ ಸೇರಿಸಿದವು";
+"multiwardenSortItems" = "ಐಟಂಗಳನ್ನು ವಿಂಗಡಿಸಿ";
+"multiwardenSortLastUsed" = "ಇತ್ತೀಚೆಗೆ ಬಳಸಿದವು";
+"multiwardenSortModified" = "ಇತ್ತೀಚೆಗೆ ಬದಲಾಯಿಸಿದವು";
+"multiwardenSortName" = "ಹೆಸರು";
 "multiwardenAboutSection" = "Multiwarden ಕುರಿತು";
 "multiwardenAccountsSection" = "ಖಾತೆಗಳು";
 "multiwardenBasedOn" = "Bitwarden ಆಧಾರಿತ";

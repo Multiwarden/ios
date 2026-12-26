@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Tots els comptes desbloquejats junts";
 "multiwardenSaveToAccount" = "Desa al compte";
 "multiwardenVault" = "Caixa forta:";
+"multiwardenSortCreated" = "Afegits recentment";
+"multiwardenSortItems" = "Ordena els elements";
+"multiwardenSortLastUsed" = "Utilitzats recentment";
+"multiwardenSortModified" = "Modificats recentment";
+"multiwardenSortName" = "Nom";
 "multiwardenAboutSection" = "Quant a Multiwarden";
 "multiwardenAccountsSection" = "Comptes";
 "multiwardenBasedOn" = "Basat en Bitwarden";

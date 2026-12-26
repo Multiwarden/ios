@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Alle ontgrendelde accounts samen";
 "multiwardenSaveToAccount" = "Opslaan in account";
 "multiwardenVault" = "Kluis:";
+"multiwardenSortCreated" = "Laatst toegevoegd";
+"multiwardenSortItems" = "Items sorteren";
+"multiwardenSortLastUsed" = "Laatst gebruikt";
+"multiwardenSortModified" = "Laatst gewijzigd";
+"multiwardenSortName" = "Naam";
 "multiwardenAboutSection" = "Over Multiwarden";
 "multiwardenAccountsSection" = "Accounts";
 "multiwardenBasedOn" = "Gebaseerd op Bitwarden";

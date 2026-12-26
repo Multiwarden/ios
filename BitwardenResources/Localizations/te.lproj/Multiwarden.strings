@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "అన్‌లాక్ చేసిన అన్ని ఖాతాలు కలిపి";
 "multiwardenSaveToAccount" = "ఖాతాలో సేవ్ చేయండి";
 "multiwardenVault" = "వాల్ట్:";
+"multiwardenSortCreated" = "ఇటీవల జోడించినవి";
+"multiwardenSortItems" = "అంశాలను క్రమీకరించు";
+"multiwardenSortLastUsed" = "ఇటీవల ఉపయోగించినవి";
+"multiwardenSortModified" = "ఇటీవల మార్చినవి";
+"multiwardenSortName" = "పేరు";
 "multiwardenAboutSection" = "Multiwarden గురించి";
 "multiwardenAccountsSection" = "ఖాతాలు";
 "multiwardenBasedOn" = "Bitwarden ఆధారంగా";

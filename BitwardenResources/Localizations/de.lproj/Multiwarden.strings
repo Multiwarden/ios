@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Alle entsperrten Konten zusammen";
 "multiwardenSaveToAccount" = "In Konto speichern";
 "multiwardenVault" = "Tresor:";
+"multiwardenSortCreated" = "Zuletzt hinzugefügt";
+"multiwardenSortItems" = "Einträge sortieren";
+"multiwardenSortLastUsed" = "Zuletzt verwendet";
+"multiwardenSortModified" = "Zuletzt geändert";
+"multiwardenSortName" = "Name";
 "multiwardenAboutSection" = "Über Multiwarden";
 "multiwardenAccountsSection" = "Konten";
 "multiwardenBasedOn" = "Basiert auf Bitwarden";

@@ -35,6 +35,15 @@ struct VaultGroupView: View {
             .navigationTitle(store.state.group.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor.ignoresSafeArea())
+            // Multiwarden: the order of the items.
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    MultiwardenSortMenu(itemSort: store.binding(
+                        get: \.multiwardenItemSort,
+                        send: VaultGroupAction.multiwardenItemSortChanged,
+                    ))
+                }
+            }
             .task {
                 await store.perform(.appeared)
             }

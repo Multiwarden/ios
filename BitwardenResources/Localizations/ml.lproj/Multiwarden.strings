@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "അൺലോക്ക് ചെയ്ത എല്ലാ അക്കൗണ്ടുകളും ഒരുമിച്ച്";
 "multiwardenSaveToAccount" = "അക്കൗണ്ടിൽ സംരക്ഷിക്കുക";
 "multiwardenVault" = "വോൾട്ട്:";
+"multiwardenSortCreated" = "അടുത്തിടെ ചേർത്തവ";
+"multiwardenSortItems" = "ഇനങ്ങൾ ക്രമീകരിക്കുക";
+"multiwardenSortLastUsed" = "അടുത്തിടെ ഉപയോഗിച്ചവ";
+"multiwardenSortModified" = "അടുത്തിടെ മാറ്റിയവ";
+"multiwardenSortName" = "പേര്";
 "multiwardenAboutSection" = "Multiwarden-നെ കുറിച്ച്";
 "multiwardenAccountsSection" = "അക്കൗണ്ടുകൾ";
 "multiwardenBasedOn" = "Bitwarden അടിസ്ഥാനമാക്കിയത്";

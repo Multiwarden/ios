@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Desblokeatutako kontu guztiak batera";
 "multiwardenSaveToAccount" = "Gorde kontuan";
 "multiwardenVault" = "Kutxa gotorra:";
+"multiwardenSortCreated" = "Azkenaldian gehituak";
+"multiwardenSortItems" = "Ordenatu elementuak";
+"multiwardenSortLastUsed" = "Azkenaldian erabiliak";
+"multiwardenSortModified" = "Azkenaldian aldatuak";
+"multiwardenSortName" = "Izena";
 "multiwardenAboutSection" = "Multiwarden-i buruz";
 "multiwardenAccountsSection" = "Kontuak";
 "multiwardenBasedOn" = "Bitwardenen oinarritua";

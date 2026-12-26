@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "ทุกบัญชีที่ปลดล็อกแล้ว";
 "multiwardenSaveToAccount" = "บันทึกลงบัญชี";
 "multiwardenVault" = "ตู้นิรภัย:";
+"multiwardenSortCreated" = "เพิ่มล่าสุด";
+"multiwardenSortItems" = "เรียงรายการ";
+"multiwardenSortLastUsed" = "ใช้ล่าสุด";
+"multiwardenSortModified" = "แก้ไขล่าสุด";
+"multiwardenSortName" = "ชื่อ";
 "multiwardenAboutSection" = "เกี่ยวกับ Multiwarden";
 "multiwardenAccountsSection" = "บัญชี";
 "multiwardenBasedOn" = "อิงจาก Bitwarden";

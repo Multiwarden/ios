@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Сви откључани налози заједно";
 "multiwardenSaveToAccount" = "Сачувај на налог";
 "multiwardenVault" = "Трезор:";
+"multiwardenSortCreated" = "Недавно додато";
+"multiwardenSortItems" = "Сортирај ставке";
+"multiwardenSortLastUsed" = "Недавно коришћено";
+"multiwardenSortModified" = "Недавно измењено";
+"multiwardenSortName" = "Име";
 "multiwardenAboutSection" = "О Multiwarden-у";
 "multiwardenAccountsSection" = "Налози";
 "multiwardenBasedOn" = "Засновано на Bitwarden-у";

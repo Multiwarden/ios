@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "所有已解鎖帳戶";
 "multiwardenSaveToAccount" = "儲存至帳戶";
 "multiwardenVault" = "密碼庫：";
+"multiwardenSortCreated" = "最近新增";
+"multiwardenSortItems" = "排序項目";
+"multiwardenSortLastUsed" = "最近使用";
+"multiwardenSortModified" = "最近修改";
+"multiwardenSortName" = "名稱";
 "multiwardenAboutSection" = "關於 Multiwarden";
 "multiwardenAccountsSection" = "帳戶";
 "multiwardenBasedOn" = "基於 Bitwarden";

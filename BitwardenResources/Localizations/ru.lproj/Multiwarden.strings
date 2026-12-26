@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Все разблокированные аккаунты вместе";
 "multiwardenSaveToAccount" = "Сохранить в аккаунт";
 "multiwardenVault" = "Хранилище:";
+"multiwardenSortCreated" = "Недавно добавленные";
+"multiwardenSortItems" = "Сортировка элементов";
+"multiwardenSortLastUsed" = "Недавно использованные";
+"multiwardenSortModified" = "Недавно изменённые";
+"multiwardenSortName" = "Название";
 "multiwardenAboutSection" = "О Multiwarden";
 "multiwardenAccountsSection" = "Аккаунты";
 "multiwardenBasedOn" = "Основано на Bitwarden";

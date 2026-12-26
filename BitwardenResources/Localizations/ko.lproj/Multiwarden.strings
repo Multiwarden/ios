@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "잠금 해제된 모든 계정";
 "multiwardenSaveToAccount" = "계정에 저장";
 "multiwardenVault" = "보관함:";
+"multiwardenSortCreated" = "최근 추가";
+"multiwardenSortItems" = "항목 정렬";
+"multiwardenSortLastUsed" = "최근 사용";
+"multiwardenSortModified" = "최근 수정";
+"multiwardenSortName" = "이름";
 "multiwardenAboutSection" = "Multiwarden 정보";
 "multiwardenAccountsSection" = "계정";
 "multiwardenBasedOn" = "기반 Bitwarden 버전";

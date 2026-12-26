@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Alle oplåste konti samlet";
 "multiwardenSaveToAccount" = "Gem på konto";
 "multiwardenVault" = "Boks:";
+"multiwardenSortCreated" = "Senest tilføjet";
+"multiwardenSortItems" = "Sortér elementer";
+"multiwardenSortLastUsed" = "Senest brugt";
+"multiwardenSortModified" = "Senest ændret";
+"multiwardenSortName" = "Navn";
 "multiwardenAboutSection" = "Om Multiwarden";
 "multiwardenAccountsSection" = "Konti";
 "multiwardenBasedOn" = "Baseret på Bitwarden";

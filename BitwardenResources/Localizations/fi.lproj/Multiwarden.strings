@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Kaikki avatut tilit yhdessä";
 "multiwardenSaveToAccount" = "Tallenna tiliin";
 "multiwardenVault" = "Holvi:";
+"multiwardenSortCreated" = "Viimeksi lisätyt";
+"multiwardenSortItems" = "Lajittele kohteet";
+"multiwardenSortLastUsed" = "Viimeksi käytetyt";
+"multiwardenSortModified" = "Viimeksi muokatut";
+"multiwardenSortName" = "Nimi";
 "multiwardenAboutSection" = "Tietoja Multiwardenista";
 "multiwardenAccountsSection" = "Tilit";
 "multiwardenBasedOn" = "Perustuu Bitwardeniin";

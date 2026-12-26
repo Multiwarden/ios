@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Кулпусу ачылган бардык аккаунттар чогуу";
 "multiwardenSaveToAccount" = "Аккаунтка сактоо";
 "multiwardenVault" = "Сейф:";
+"multiwardenSortCreated" = "Жакында кошулган";
+"multiwardenSortItems" = "Элементтерди иреттөө";
+"multiwardenSortLastUsed" = "Жакында колдонулган";
+"multiwardenSortModified" = "Жакында өзгөртүлгөн";
+"multiwardenSortName" = "Аты";
 "multiwardenAboutSection" = "Multiwarden жөнүндө";
 "multiwardenAccountsSection" = "Аккаунттар";
 "multiwardenBasedOn" = "Bitwarden негизинде";

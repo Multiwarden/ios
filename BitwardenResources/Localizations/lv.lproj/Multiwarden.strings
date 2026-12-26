@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Visi atslēgtie konti kopā";
 "multiwardenSaveToAccount" = "Saglabāt kontā";
 "multiwardenVault" = "Glabātava:";
+"multiwardenSortCreated" = "Nesen pievienotie";
+"multiwardenSortItems" = "Kārtot vienumus";
+"multiwardenSortLastUsed" = "Nesen izmantotie";
+"multiwardenSortModified" = "Nesen mainītie";
+"multiwardenSortName" = "Nosaukums";
 "multiwardenAboutSection" = "Par Multiwarden";
 "multiwardenAccountsSection" = "Konti";
 "multiwardenBasedOn" = "Balstīts uz Bitwarden";

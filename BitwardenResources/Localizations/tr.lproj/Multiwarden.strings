@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Kilidi açık tüm hesaplar birlikte";
 "multiwardenSaveToAccount" = "Hesaba kaydet";
 "multiwardenVault" = "Kasa:";
+"multiwardenSortCreated" = "Son eklenenler";
+"multiwardenSortItems" = "Öğeleri sırala";
+"multiwardenSortLastUsed" = "Son kullanılanlar";
+"multiwardenSortModified" = "Son değiştirilenler";
+"multiwardenSortName" = "Ad";
 "multiwardenAboutSection" = "Multiwarden hakkında";
 "multiwardenAccountsSection" = "Hesaplar";
 "multiwardenBasedOn" = "Bitwarden tabanlı";

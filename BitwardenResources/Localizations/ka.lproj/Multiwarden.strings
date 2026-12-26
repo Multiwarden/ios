@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "ყველა განბლოკილი ანგარიში ერთად";
 "multiwardenSaveToAccount" = "ანგარიშში შენახვა";
 "multiwardenVault" = "საცავი:";
+"multiwardenSortCreated" = "ბოლოს დამატებული";
+"multiwardenSortItems" = "ელემენტების დალაგება";
+"multiwardenSortLastUsed" = "ბოლოს გამოყენებული";
+"multiwardenSortModified" = "ბოლოს შეცვლილი";
+"multiwardenSortName" = "სახელი";
 "multiwardenAboutSection" = "Multiwarden-ის შესახებ";
 "multiwardenAccountsSection" = "ანგარიშები";
 "multiwardenBasedOn" = "დაფუძნებულია Bitwarden-ზე";

@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Semua akun yang tidak terkunci";
 "multiwardenSaveToAccount" = "Simpan ke akun";
 "multiwardenVault" = "Brankas:";
+"multiwardenSortCreated" = "Baru ditambahkan";
+"multiwardenSortItems" = "Urutkan item";
+"multiwardenSortLastUsed" = "Baru digunakan";
+"multiwardenSortModified" = "Baru diubah";
+"multiwardenSortName" = "Nama";
 "multiwardenAboutSection" = "Tentang Multiwarden";
 "multiwardenAccountsSection" = "Akun";
 "multiwardenBasedOn" = "Berbasis Bitwarden";

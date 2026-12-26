@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Всички отключени акаунти заедно";
 "multiwardenSaveToAccount" = "Запазване в акаунт";
 "multiwardenVault" = "Трезор:";
+"multiwardenSortCreated" = "Наскоро добавени";
+"multiwardenSortItems" = "Сортиране на елементи";
+"multiwardenSortLastUsed" = "Наскоро използвани";
+"multiwardenSortModified" = "Наскоро променени";
+"multiwardenSortName" = "Име";
 "multiwardenAboutSection" = "За Multiwarden";
 "multiwardenAccountsSection" = "Акаунти";
 "multiwardenBasedOn" = "Базирано на Bitwarden";

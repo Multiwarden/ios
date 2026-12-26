@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Alla upplåsta konton tillsammans";
 "multiwardenSaveToAccount" = "Spara i konto";
 "multiwardenVault" = "Valv:";
+"multiwardenSortCreated" = "Senast tillagda";
+"multiwardenSortItems" = "Sortera objekt";
+"multiwardenSortLastUsed" = "Senast använda";
+"multiwardenSortModified" = "Senast ändrade";
+"multiwardenSortName" = "Namn";
 "multiwardenAboutSection" = "Om Multiwarden";
 "multiwardenAccountsSection" = "Konton";
 "multiwardenBasedOn" = "Baserad på Bitwarden";

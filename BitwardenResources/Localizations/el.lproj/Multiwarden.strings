@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Όλοι οι ξεκλείδωτοι λογαριασμοί μαζί";
 "multiwardenSaveToAccount" = "Αποθήκευση σε λογαριασμό";
 "multiwardenVault" = "Θησαυροφυλάκιο:";
+"multiwardenSortCreated" = "Προστέθηκαν πρόσφατα";
+"multiwardenSortItems" = "Ταξινόμηση στοιχείων";
+"multiwardenSortLastUsed" = "Χρησιμοποιήθηκαν πρόσφατα";
+"multiwardenSortModified" = "Τροποποιήθηκαν πρόσφατα";
+"multiwardenSortName" = "Όνομα";
 "multiwardenAboutSection" = "Σχετικά με το Multiwarden";
 "multiwardenAccountsSection" = "Λογαριασμοί";
 "multiwardenBasedOn" = "Βασισμένο στο Bitwarden";

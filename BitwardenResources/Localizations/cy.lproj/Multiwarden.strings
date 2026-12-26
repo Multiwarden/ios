@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Pob cyfrif wedi'i ddatgloi gyda'i gilydd";
 "multiwardenSaveToAccount" = "Cadw i gyfrif";
 "multiwardenVault" = "Cell:";
+"multiwardenSortCreated" = "Ychwanegwyd yn ddiweddar";
+"multiwardenSortItems" = "Trefnu eitemau";
+"multiwardenSortLastUsed" = "Defnyddiwyd yn ddiweddar";
+"multiwardenSortModified" = "Newidiwyd yn ddiweddar";
+"multiwardenSortName" = "Enw";
 "multiwardenAboutSection" = "Ynghylch Multiwarden";
 "multiwardenAccountsSection" = "Cyfrifon";
 "multiwardenBasedOn" = "Yn seiliedig ar Bitwarden";

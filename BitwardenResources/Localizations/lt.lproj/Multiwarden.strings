@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Visos atrakintos paskyros kartu";
 "multiwardenSaveToAccount" = "Išsaugoti paskyroje";
 "multiwardenVault" = "Saugykla:";
+"multiwardenSortCreated" = "Neseniai pridėti";
+"multiwardenSortItems" = "Rikiuoti elementus";
+"multiwardenSortLastUsed" = "Neseniai naudoti";
+"multiwardenSortModified" = "Neseniai pakeisti";
+"multiwardenSortName" = "Pavadinimas";
 "multiwardenAboutSection" = "Apie Multiwarden";
 "multiwardenAccountsSection" = "Paskyros";
 "multiwardenBasedOn" = "Paremta Bitwarden";

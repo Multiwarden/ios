@@ -211,6 +211,11 @@ final class VaultListProcessor: StateProcessor<
             handleProfileSwitcherAction(profileAction)
         case let .searchStateChanged(isSearching: isSearching):
             searchStateChanged(isSearching: isSearching)
+        case let .multiwardenItemSortChanged(itemSort): // Multiwarden: another order.
+            MultiwardenSettings.shared.itemSort = itemSort
+            state.multiwardenItemSort = itemSort
+            state.loadingState = state.loadingState.multiwardenSorted
+            state.searchResults = MultiwardenItemSort.sort(state.searchResults)
         case let .searchTextChanged(newValue):
             state.searchText = newValue
         case let .searchVaultFilterChanged(newValue):
@@ -668,7 +673,7 @@ extension VaultListProcessor {
     ///
     private func searchResultsReceived(data: VaultListData) {
         let items = data.sections.first?.items ?? []
-        state.searchResults = items
+        state.searchResults = MultiwardenItemSort.apply(to: items) // Multiwarden: in the chosen order.
     }
 
     /// Handles the search state change action.
@@ -898,6 +903,7 @@ extension VaultListProcessor {
 
     /// Streams the user's vault list.
     private func streamVaultList() async {
+        state.multiwardenItemSort = MultiwardenSettings.shared.itemSort // Multiwarden: the chosen order.
         do {
             let collapsedSectionIds = await (try? services.stateService.getCollapsedVaultListSectionIds()) ?? []
             state.collapsedSectionIds = Set(collapsedSectionIds)
@@ -913,7 +919,8 @@ extension VaultListProcessor {
                 // Check if the vault needs a sync.
                 let needsSync = try await services.vaultRepository.needsSync()
 
-                let value = vaultList.sections
+                // Multiwarden: in the chosen order.
+                let value = MultiwardenItemSort.apply(to: vaultList.sections)
 
                 // If the data is empty, check to ensure that a sync is not needed.
                 if !needsSync || !value.isEmpty {

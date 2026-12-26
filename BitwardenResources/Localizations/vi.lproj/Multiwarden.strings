@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Tất cả tài khoản đã mở khóa";
 "multiwardenSaveToAccount" = "Lưu vào tài khoản";
 "multiwardenVault" = "Kho:";
+"multiwardenSortCreated" = "Thêm gần đây";
+"multiwardenSortItems" = "Sắp xếp mục";
+"multiwardenSortLastUsed" = "Dùng gần đây";
+"multiwardenSortModified" = "Sửa đổi gần đây";
+"multiwardenSortName" = "Tên";
 "multiwardenAboutSection" = "Giới thiệu Multiwarden";
 "multiwardenAccountsSection" = "Tài khoản";
 "multiwardenBasedOn" = "Dựa trên Bitwarden";

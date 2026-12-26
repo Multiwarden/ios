@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "כל החשבונות שאינם נעולים יחד";
 "multiwardenSaveToAccount" = "שמירה בחשבון";
 "multiwardenVault" = "כספת:";
+"multiwardenSortCreated" = "נוספו לאחרונה";
+"multiwardenSortItems" = "מיון פריטים";
+"multiwardenSortLastUsed" = "שימשו לאחרונה";
+"multiwardenSortModified" = "שונו לאחרונה";
+"multiwardenSortName" = "שם";
 "multiwardenAboutSection" = "אודות Multiwarden";
 "multiwardenAccountsSection" = "חשבונות";
 "multiwardenBasedOn" = "מבוסס על Bitwarden";

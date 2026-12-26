@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "သော့ဖွင့်ထားသော အကောင့်အားလုံး";
 "multiwardenSaveToAccount" = "အကောင့်တွင် သိမ်းရန်";
 "multiwardenVault" = "Vault:";
+"multiwardenSortCreated" = "မကြာသေးမီက ထည့်ထားသည်";
+"multiwardenSortItems" = "ပစ္စည်းများကို စီရန်";
+"multiwardenSortLastUsed" = "မကြာသေးမီက သုံးထားသည်";
+"multiwardenSortModified" = "မကြာသေးမီက ပြင်ဆင်ထားသည်";
+"multiwardenSortName" = "အမည်";
 "multiwardenAboutSection" = "Multiwarden အကြောင်း";
 "multiwardenAccountsSection" = "အကောင့်များ";
 "multiwardenBasedOn" = "Bitwarden အပေါ်အခြေခံသည်";

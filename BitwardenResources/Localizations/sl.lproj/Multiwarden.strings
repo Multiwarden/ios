@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Vsi odklenjeni računi skupaj";
 "multiwardenSaveToAccount" = "Shrani v račun";
 "multiwardenVault" = "Trezor:";
+"multiwardenSortCreated" = "Nedavno dodani";
+"multiwardenSortItems" = "Razvrsti elemente";
+"multiwardenSortLastUsed" = "Nedavno uporabljeni";
+"multiwardenSortModified" = "Nedavno spremenjeni";
+"multiwardenSortName" = "Ime";
 "multiwardenAboutSection" = "O Multiwardnu";
 "multiwardenAccountsSection" = "Računi";
 "multiwardenBasedOn" = "Temelji na Bitwardnu";

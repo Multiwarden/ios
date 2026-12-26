@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "අගුළු හැරි සියලු ගිණුම් එකට";
 "multiwardenSaveToAccount" = "ගිණුමට සුරකින්න";
 "multiwardenVault" = "සුරක්ෂිතාගාරය:";
+"multiwardenSortCreated" = "මෑතකදී එක් කළ";
+"multiwardenSortItems" = "අයිතම පිළිවෙළට සකසන්න";
+"multiwardenSortLastUsed" = "මෑතකදී භාවිත කළ";
+"multiwardenSortModified" = "මෑතකදී වෙනස් කළ";
+"multiwardenSortName" = "නම";
 "multiwardenAboutSection" = "Multiwarden ගැන";
 "multiwardenAccountsSection" = "ගිණුම්";
 "multiwardenBasedOn" = "Bitwarden මත පදනම්ව";

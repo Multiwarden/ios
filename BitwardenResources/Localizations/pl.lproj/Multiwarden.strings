@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Wszystkie odblokowane konta razem";
 "multiwardenSaveToAccount" = "Zapisz na koncie";
 "multiwardenVault" = "Sejf:";
+"multiwardenSortCreated" = "Ostatnio dodane";
+"multiwardenSortItems" = "Sortuj elementy";
+"multiwardenSortLastUsed" = "Ostatnio używane";
+"multiwardenSortModified" = "Ostatnio zmienione";
+"multiwardenSortName" = "Nazwa";
 "multiwardenAboutSection" = "O Multiwarden";
 "multiwardenAccountsSection" = "Konta";
 "multiwardenBasedOn" = "Oparty na Bitwarden";

@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "همه حساب‌های قفل‌نشده با هم";
 "multiwardenSaveToAccount" = "ذخیره در حساب";
 "multiwardenVault" = "گاوصندوق:";
+"multiwardenSortCreated" = "اخیراً افزوده‌شده";
+"multiwardenSortItems" = "مرتب‌سازی موارد";
+"multiwardenSortLastUsed" = "اخیراً استفاده‌شده";
+"multiwardenSortModified" = "اخیراً ویرایش‌شده";
+"multiwardenSortName" = "نام";
 "multiwardenAboutSection" = "درباره Multiwarden";
 "multiwardenAccountsSection" = "حساب‌ها";
 "multiwardenBasedOn" = "بر پایه Bitwarden";

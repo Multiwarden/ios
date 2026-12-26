@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "সব আনলক করা অ্যাকাউন্ট একসাথে";
 "multiwardenSaveToAccount" = "অ্যাকাউন্টে সংরক্ষণ করুন";
 "multiwardenVault" = "ভল্ট:";
+"multiwardenSortCreated" = "সম্প্রতি যোগ করা";
+"multiwardenSortItems" = "আইটেম সাজান";
+"multiwardenSortLastUsed" = "সম্প্রতি ব্যবহৃত";
+"multiwardenSortModified" = "সম্প্রতি পরিবর্তিত";
+"multiwardenSortName" = "নাম";
 "multiwardenAboutSection" = "Multiwarden সম্পর্কে";
 "multiwardenAccountsSection" = "অ্যাকাউন্টসমূহ";
 "multiwardenBasedOn" = "Bitwarden ভিত্তিক";

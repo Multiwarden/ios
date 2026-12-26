@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "جميع الحسابات غير المقفلة معًا";
 "multiwardenSaveToAccount" = "الحفظ في الحساب";
 "multiwardenVault" = "الخزنة:";
+"multiwardenSortCreated" = "المضافة مؤخرًا";
+"multiwardenSortItems" = "فرز العناصر";
+"multiwardenSortLastUsed" = "المستخدمة مؤخرًا";
+"multiwardenSortModified" = "المعدّلة مؤخرًا";
+"multiwardenSortName" = "الاسم";
 "multiwardenAboutSection" = "حول Multiwarden";
 "multiwardenAccountsSection" = "الحسابات";
 "multiwardenBasedOn" = "مبني على Bitwarden";

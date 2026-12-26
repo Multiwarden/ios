@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "ଅନଲକ୍ ହୋଇଥିବା ସମସ୍ତ ଖାତା ଏକାଠି";
 "multiwardenSaveToAccount" = "ଖାତାରେ ସେଭ୍ କରନ୍ତୁ";
 "multiwardenVault" = "ଭଲ୍ଟ:";
+"multiwardenSortCreated" = "ନିକଟରେ ଯୋଡ଼ାଯାଇଥିବା";
+"multiwardenSortItems" = "ଆଇଟମ୍ ସଜାନ୍ତୁ";
+"multiwardenSortLastUsed" = "ନିକଟରେ ବ୍ୟବହୃତ";
+"multiwardenSortModified" = "ନିକଟରେ ପରିବର୍ତ୍ତିତ";
+"multiwardenSortName" = "ନାମ";
 "multiwardenAboutSection" = "Multiwarden ବିଷୟରେ";
 "multiwardenAccountsSection" = "ଖାତାଗୁଡ଼ିକ";
 "multiwardenBasedOn" = "Bitwarden ଆଧାରିତ";

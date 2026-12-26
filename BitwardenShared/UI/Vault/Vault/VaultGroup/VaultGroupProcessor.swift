@@ -207,6 +207,11 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 }
             }
             state.isSearching = isSearching
+        case let .multiwardenItemSortChanged(itemSort): // Multiwarden: another order.
+            MultiwardenSettings.shared.itemSort = itemSort
+            state.multiwardenItemSort = itemSort
+            state.loadingState = state.loadingState.multiwardenSorted
+            state.searchResults = MultiwardenItemSort.sort(state.searchResults)
         case let .searchTextChanged(newValue):
             state.searchText = newValue
         case let .searchVaultFilterChanged(newValue):
@@ -340,7 +345,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 in: currentSections,
                 using: groupTotpExpirationManager,
             )
-            state.loadingState = .data(updatedSections)
+            // Multiwarden: in the chosen order.
+            state.loadingState = .data(MultiwardenItemSort.apply(to: updatedSections))
         } catch {
             services.errorReporter.log(error: error)
         }
@@ -358,7 +364,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 ],
                 using: searchTotpExpirationManager,
             )
-            state.searchResults = updatedSections[0].items
+            // Multiwarden: in the chosen order.
+            state.searchResults = MultiwardenItemSort.apply(to: updatedSections[0].items)
         } catch {
             services.errorReporter.log(error: error)
         }
@@ -407,7 +414,7 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     ///
     private func searchResultsReceived(data: VaultListData) {
         let items = data.sections.first?.items ?? []
-        state.searchResults = items
+        state.searchResults = MultiwardenItemSort.apply(to: items) // Multiwarden: in the chosen order.
         searchTotpExpirationManager?.configureTOTPRefreshScheduling(for: state.searchResults)
     }
 
@@ -434,6 +441,7 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
 
     /// Stream the vault list.
     private func streamVaultList() async {
+        state.multiwardenItemSort = MultiwardenSettings.shared.itemSort // Multiwarden: the chosen order.
         do {
             // Multiwarden: with every unlocked account's items in Combined.
             let filter = VaultListFilter(filterType: state.vaultFilterType, group: state.group)
@@ -441,7 +449,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 try await self.services.vaultRepository.vaultListPublisher(filter: filter)
             }) {
                 groupTotpExpirationManager?.configureTOTPRefreshScheduling(for: vaultList.sections.flatMap(\.items))
-                state.loadingState = .data(vaultList.sections)
+                // Multiwarden: in the chosen order.
+                state.loadingState = .data(MultiwardenItemSort.apply(to: vaultList.sections))
             }
         } catch {
             services.errorReporter.log(error: error)

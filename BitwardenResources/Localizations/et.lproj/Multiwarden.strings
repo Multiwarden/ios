@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Kõik lukust avatud kontod koos";
 "multiwardenSaveToAccount" = "Salvesta kontole";
 "multiwardenVault" = "Hoidla:";
+"multiwardenSortCreated" = "Hiljuti lisatud";
+"multiwardenSortItems" = "Sordi kirjed";
+"multiwardenSortLastUsed" = "Hiljuti kasutatud";
+"multiwardenSortModified" = "Hiljuti muudetud";
+"multiwardenSortName" = "Nimi";
 "multiwardenAboutSection" = "Multiwardeni teave";
 "multiwardenAccountsSection" = "Kontod";
 "multiwardenBasedOn" = "Põhineb Bitwardenil";

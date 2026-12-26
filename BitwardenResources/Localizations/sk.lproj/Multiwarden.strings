@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Všetky odomknuté účty spolu";
 "multiwardenSaveToAccount" = "Uložiť do účtu";
 "multiwardenVault" = "Trezor:";
+"multiwardenSortCreated" = "Nedávno pridané";
+"multiwardenSortItems" = "Zoradiť položky";
+"multiwardenSortLastUsed" = "Nedávno použité";
+"multiwardenSortModified" = "Nedávno zmenené";
+"multiwardenSortName" = "Názov";
 "multiwardenAboutSection" = "O Multiwarden";
 "multiwardenAccountsSection" = "Účty";
 "multiwardenBasedOn" = "Založené na Bitwardene";

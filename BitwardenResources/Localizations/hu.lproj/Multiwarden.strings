@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Az összes feloldott fiók együtt";
 "multiwardenSaveToAccount" = "Mentés fiókba";
 "multiwardenVault" = "Széf:";
+"multiwardenSortCreated" = "Nemrég hozzáadott";
+"multiwardenSortItems" = "Elemek rendezése";
+"multiwardenSortLastUsed" = "Nemrég használt";
+"multiwardenSortModified" = "Nemrég módosított";
+"multiwardenSortName" = "Név";
 "multiwardenAboutSection" = "A Multiwardenről";
 "multiwardenAccountsSection" = "Fiókok";
 "multiwardenBasedOn" = "Bitwarden alapú";

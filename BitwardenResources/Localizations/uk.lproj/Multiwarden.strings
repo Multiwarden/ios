@@ -6,6 +6,11 @@
 "multiwardenCombinedDesc" = "Усі розблоковані облікові записи разом";
 "multiwardenSaveToAccount" = "Зберегти в обліковий запис";
 "multiwardenVault" = "Сховище:";
+"multiwardenSortCreated" = "Нещодавно додані";
+"multiwardenSortItems" = "Сортування записів";
+"multiwardenSortLastUsed" = "Нещодавно використані";
+"multiwardenSortModified" = "Нещодавно змінені";
+"multiwardenSortName" = "Назва";
 "multiwardenAboutSection" = "Про Multiwarden";
 "multiwardenAccountsSection" = "Облікові записи";
 "multiwardenBasedOn" = "На основі Bitwarden";
