@@ -74,7 +74,7 @@ struct MultiwardenSettingsTests {
     /// Hiding Premium notices hides the Plan row in Settings.
     @Test(arguments: [false, true])
     func planRow(isHidden: Bool) async {
-        billingService.hasPersonalSubscriptionReturnValue = false
+        billingService.hasPersonalSubscriptionReturnValue = true
         billingService.isPlanBadgeDismissedReturnValue = false
         billingService.isSelfHostedReturnValue = false
         billingService.shouldShowUpgradedToPremiumActionCardReturnValue = false
