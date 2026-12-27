@@ -12,8 +12,8 @@ runs:
         echo "=================================="
 
         echo "🔍 Disabling Spotlight..."
-        sudo mdutil -a -i off # disables indexing on all volumes
-        sudo mdutil -a -d # disables spotlight activity on all volumes
+        sudo mdutil -a -i off || true # disables indexing on all volumes
+        sudo mdutil -a -d || true # disables spotlight activity on all volumes
 
         echo "🔍 Disabling Spotlight Knowledge Daemon..."
         sudo launchctl disable system/com.apple.spotlightknowledged || true
