@@ -68,6 +68,24 @@ final class ProfileSwitcherStateTests: BitwardenTestCase {
         XCTAssertEqual([], subject.alternateAccounts)
     }
 
+    /// Multiwarden: `multiwardenCombinedAccounts` lists every account in the same order, whichever is
+    /// active, and only while Combined is on.
+    func test_multiwardenCombinedAccounts() {
+        let anna = ProfileSwitcherItem.fixture(email: "anna@example.com", userId: "2")
+        let work = ProfileSwitcherItem.fixture(email: "work@example.org", userId: "1")
+        subject.accounts = [work, anna]
+        subject.activeAccountId = "2"
+        XCTAssertNil(subject.multiwardenCombinedAccounts)
+
+        subject.multiwardenIsCombined = false
+        XCTAssertNil(subject.multiwardenCombinedAccounts)
+
+        subject.multiwardenIsCombined = true
+        XCTAssertEqual(subject.multiwardenCombinedAccounts, [anna, work])
+        subject.activeAccountId = "1"
+        XCTAssertEqual(subject.multiwardenCombinedAccounts, [anna, work])
+    }
+
     /// Tests the current account initials when current account is empty
     func test_currentAccount_userInitials_empty() {
         XCTAssertEqual(subject.activeAccountInitials, "..")
