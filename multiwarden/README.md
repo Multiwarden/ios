@@ -164,7 +164,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Vault/Views/VaultListItemRow/VaultListItemRowView.swift`, `BitwardenShared/UI/Tools/Send/Send/SendList/SendListItemRowView.swift` | The account's avatar on each row in Combined. |
 | `BitwardenShared/UI/Tools/Send/Send/SendList/SendListProcessor.swift` | Combined for Sends. |
 | `BitwardenShared/UI/Vault/VaultItem/ViewItem/ViewItemView.swift`, `AddEditItem/AddEditItemView.swift`, `BitwardenShared/UI/Tools/Send/SendItem/` (`ViewSendItemView.swift`, `AddEditSendItemView.swift`) | The account at the top of an item opened from Combined. |
-| `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherAccountsView.swift`, `ProfileSwitcherEffect.swift`, `ProfileSwitcherHandler.swift`, `ProfileSwitcherState.swift`) | Combined at the top of the vault's account switcher. Picking an account ends it. |
+| `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherAccountsView.swift`, `ProfileSwitcherEffect.swift`, `ProfileSwitcherHandler.swift`, `ProfileSwitcherState.swift`) | Combined at the top of the vault's account switcher. While it is on, no account is shown as the active one and the order is fixed. Picking an account ends it. |
 
 ### Upstream files Multiwarden leaves out
 
