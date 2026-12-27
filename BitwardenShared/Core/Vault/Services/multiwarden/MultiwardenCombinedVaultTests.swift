@@ -80,7 +80,7 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
 
     // MARK: Tests
 
-    /// `chooseAccount(organizationId:showAlert:action:)` asks which account while accounts are
+    /// `chooseAccount` asks which account while accounts are
     /// combined, and makes the item for the chosen one.
     func test_chooseAccount() async throws {
         MultiwardenCombinedVault.shared = subject
@@ -105,7 +105,26 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         XCTAssertEqual(userId, "2")
     }
 
-    /// `chooseAccount(organizationId:showAlert:action:)` leaves it to Bitwarden's code with one
+    /// `chooseAccount` can ask about something else than a new item, such as which account to delete.
+    func test_chooseAccount_title() async throws {
+        MultiwardenCombinedVault.shared = subject
+        subject.isOn = true
+        await subject.updateAccounts()
+
+        var alert: Alert?
+        XCTAssertTrue(MultiwardenCombinedVault.chooseAccount(
+            title: Localizations.deleteAccount,
+            message: nil,
+            showAlert: { alert = $0 },
+            action: {},
+        ))
+        try await waitForAsync { alert != nil }
+
+        XCTAssertEqual(alert?.title, Localizations.deleteAccount)
+        XCTAssertNil(alert?.message)
+    }
+
+    /// `chooseAccount` leaves it to Bitwarden's code with one
     /// account.
     func test_chooseAccount_off() async {
         MultiwardenCombinedVault.shared = subject

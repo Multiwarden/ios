@@ -96,6 +96,13 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         case let .customTimeoutValueSecondsChanged(seconds):
             setVaultTimeout(value: .custom(seconds / 60))
         case .deleteAccountPressed:
+            // Multiwarden: asks which account, when Combined shows several.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                title: Localizations.deleteAccount,
+                message: nil,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { self.coordinator.navigate(to: .deleteAccount) },
+            ) else { return }
             coordinator.navigate(to: .deleteAccount)
         case .logout:
             showLogoutConfirmation()

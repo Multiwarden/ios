@@ -78,11 +78,51 @@ class MultiwardenDuplicateGroupTests: BitwardenTestCase {
             .fixture("notes", day: 8, notes: "Notes"),
             .fixture("fields", day: 9, fields: [field]),
             .fixture("attachments", attachments: [.fixture()], day: 10),
+            .fixture("history", day: 11, passwordHistory: [PasswordHistoryView(password: "old", lastUsedDate: .now)]),
         ])
 
         XCTAssertEqual(plan?.keep.cipher.id, "new")
         XCTAssertEqual(plan?.remove.map(\.cipher.id), ["no-password", "same"])
-        XCTAssertEqual(plan?.uris, plan?.keep.cipher.login?.uris)
+        XCTAssertEqual(plan?.merged, plan?.keep.cipher)
+    }
+
+    /// The kept copy takes over what the removed copies have and it doesn't.
+    func test_mergePlan_merged() {
+        let plan = plan([
+            .fixture("new", day: 3),
+            .fixture("old", day: 2, favorite: true, folderId: "folder", match: .exact, reprompt: .password),
+            .fixture("older", day: 1, folderId: "other", match: .never, uri: "https://example.com/login"),
+        ])
+
+        let merged = plan?.merged
+        XCTAssertEqual(merged?.id, "new")
+        XCTAssertEqual(merged?.login?.uris?.map(\.uri), ["https://example.com", "https://example.com/login"])
+        XCTAssertEqual(merged?.login?.uris?.map(\.match), [.exact, .never])
+        XCTAssertEqual(merged?.favorite, true)
+        XCTAssertEqual(merged?.folderId, "folder")
+        XCTAssertEqual(merged?.reprompt, .password)
+    }
+
+    /// The kept copy's own folder and match detection win.
+    func test_mergePlan_merged_ownSettings() {
+        let plan = plan([
+            .fixture("new", day: 2, folderId: "folder", match: .host),
+            .fixture("old", day: 1, folderId: "other", match: .exact),
+        ])
+
+        XCTAssertEqual(plan?.merged, plan?.keep.cipher)
+    }
+
+    /// `mergePlan` removes a copy whose earlier passwords the kept copy has too.
+    func test_mergePlan_samePasswordHistory() {
+        let earlier = PasswordHistoryView(password: "old", lastUsedDate: Date(year: 2023, month: 1, day: 1))
+        let current = PasswordHistoryView(password: "password", lastUsedDate: Date(year: 2023, month: 2, day: 1))
+        let plan = plan([
+            .fixture("new", day: 2, passwordHistory: [earlier]),
+            .fixture("old", day: 1, passwordHistory: [current, earlier]),
+        ])
+
+        XCTAssertEqual(plan?.remove.map(\.cipher.id), ["old"])
     }
 
     /// `mergePlan` removes a copy whose details the kept copy has too.

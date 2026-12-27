@@ -127,6 +127,18 @@
     "markers": 11,
     "references": 33
   },
+  "BitwardenShared/UI/Platform/Settings/Settings/AccountSecurity/AccountSecurityProcessor.swift": {
+    "markers": 1,
+    "references": 2
+  },
+  "BitwardenShared/UI/Platform/Settings/Settings/AccountSecurity/DeleteAccount/DeleteAccountProcessor.swift": {
+    "markers": 1,
+    "references": 2
+  },
+  "BitwardenShared/UI/Platform/Settings/Settings/AccountSecurity/DeleteAccount/DeleteAccountView.swift": {
+    "markers": 1,
+    "references": 3
+  },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsAction.swift": {
     "markers": 2,
     "references": 5
@@ -137,7 +149,7 @@
   },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift": {
     "markers": 4,
-    "references": 16
+    "references": 17
   },
   "BitwardenShared/UI/Platform/Settings/SettingsCoordinator.swift": {
     "markers": 4,

@@ -28,6 +28,8 @@ struct DeleteAccountView: View {
         .task {
             await store.perform(.loadData)
         }
+        // Multiwarden: says which account is deleted. The screen closes itself when that is done.
+        .multiwardenAccountBanner(store.multiwardenScope) {}
     }
 
     /// The content is presented to the user depending on their state.

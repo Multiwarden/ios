@@ -30,8 +30,10 @@ struct MultiwardenMergePlan: Equatable {
     /// The copies that move to the trash, all in the kept copy's account.
     let remove: [MultiwardenOwnedLogin]
 
-    /// The websites of the kept copy after the merge.
-    let uris: [LoginUriView]
+    /// The kept copy after the merge.
+    var merged: CipherView {
+        keep.cipher.multiwardenMerged(with: remove.map(\.cipher))
+    }
 }
 
 // MARK: - MultiwardenManualReason
@@ -91,7 +93,9 @@ struct MultiwardenDuplicateGroup: Equatable {
     /// are merged, and copies in an organization are left alone.
     ///
     /// A copy never moves to the trash when that would lose something: a different password, a
-    /// passkey, an authenticator key, notes, custom fields or attachments. The date an item was
+    /// passkey, an authenticator key, notes, custom fields, attachments or an earlier password. What
+    /// the kept copy can take over (websites, the folder, favorite and the master password prompt)
+    /// doesn't stand in the way: see `MultiwardenMergePlan.merged`. The date an item was
     /// changed says nothing about which password is the current one, since editing a note moves
     /// it too.
     var mergePlan: MultiwardenMergePlan? {
@@ -107,7 +111,7 @@ struct MultiwardenDuplicateGroup: Equatable {
                     && login.cipher.hasNothingToLose(to: keep.cipher)
             }
             if !remove.isEmpty {
-                return MultiwardenMergePlan(keep: keep, remove: remove, uris: Self.mergedURIs(keep, remove))
+                return MultiwardenMergePlan(keep: keep, remove: remove)
             }
         }
         return nil
@@ -132,24 +136,6 @@ struct MultiwardenDuplicateGroup: Equatable {
                 )
             }
             .sorted { ($0.site, $0.username.lowercased()) < ($1.site, $1.username.lowercased()) }
-    }
-
-    /// The websites of the kept copy, and then those that only the removed copies have.
-    ///
-    private static func mergedURIs(
-        _ keep: MultiwardenOwnedLogin,
-        _ remove: [MultiwardenOwnedLogin],
-    ) -> [LoginUriView] {
-        var uris = keep.cipher.login?.uris ?? []
-        var seen = Set(uris.compactMap { $0.uri?.trimmed.lowercased() })
-        for uri in remove.flatMap({ $0.cipher.login?.uris ?? [] }) {
-            guard let address = uri.uri?.trimmed,
-                  !address.isEmpty,
-                  seen.insert(address.lowercased()).inserted else { continue }
-            // The added websites use the default match detection.
-            uris.append(LoginUriView(uri: address, match: nil, uriChecksum: nil))
-        }
-        return uris
     }
 }
 
@@ -191,17 +177,48 @@ extension CipherView {
         return site
     }
 
-    /// Whether this copy has nothing, other than websites, that the other one doesn't have.
+    /// This copy with what the removed copies add to it: their websites, how those are matched, and
+    /// the folder, favorite and master password prompt if this copy doesn't have them.
+    ///
+    /// - Parameter removed: The copies that move to the trash.
+    ///
+    fileprivate func multiwardenMerged(with removed: [CipherView]) -> CipherView {
+        guard let login else { return self }
+        var uris = login.uris ?? []
+        for uri in removed.flatMap({ $0.login?.uris ?? [] }) {
+            guard let address = uri.uri?.trimmed, !address.isEmpty else { continue }
+            guard let index = uris.firstIndex(where: {
+                $0.uri?.trimmed.lowercased() == address.lowercased()
+            }) else {
+                uris.append(LoginUriView(uri: address, match: uri.match, uriChecksum: nil))
+                continue
+            }
+            // This copy's own setting wins.
+            if uris[index].match == nil, let match = uri.match {
+                uris[index] = LoginUriView(uri: uris[index].uri, match: match, uriChecksum: uris[index].uriChecksum)
+            }
+        }
+        return multiwardenUpdate(
+            favorite: favorite || removed.contains(where: \.favorite),
+            folderId: folderId ?? removed.lazy.compactMap(\.folderId).first,
+            reprompt: removed.contains { $0.reprompt == .password } ? .password : reprompt,
+            uris: uris,
+        )
+    }
+
+    /// Whether this copy has nothing that would be lost if it is merged into the other one.
     ///
     fileprivate func hasNothingToLose(to other: CipherView) -> Bool {
         let password = login?.password ?? ""
         let otherFields = other.fields ?? []
+        let otherPasswords = (other.passwordHistory ?? []).map(\.password) + [other.login?.password ?? ""]
         return (password.isEmpty || password == other.login?.password)
             && login?.fido2Credentials?.isEmpty != false
             && attachments?.isEmpty != false
             && Self.isBlank(login?.totp, orEqualTo: other.login?.totp)
             && Self.isBlank(notes, orEqualTo: other.notes)
             && (fields ?? []).allSatisfy(otherFields.contains)
+            && (passwordHistory ?? []).allSatisfy { otherPasswords.contains($0.password) }
     }
 
     /// Whether a text is missing, blank or the same as another one.

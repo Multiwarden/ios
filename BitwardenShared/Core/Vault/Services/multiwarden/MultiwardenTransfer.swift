@@ -151,6 +151,20 @@ final class MultiwardenTransfer {
         }.value
     }
 
+    /// The item as the server has it, which can be newer than what this device last synced.
+    ///
+    /// - Parameter id: The item's ID, in the account in scope.
+    ///
+    func fetch(_ id: String) async throws -> CipherView {
+        try await cipherService.syncCipherWithServer(withId: id)
+        guard let cipher = try await vaultRepository.fetchCipher(withId: id),
+              !cipher.partial,
+              cipher.attachmentDecryptionFailures?.isEmpty != false else {
+            throw TransferError.incompleteItem
+        }
+        return cipher
+    }
+
     // MARK: Private Methods
 
     /// Stores the copy and checks it. When that fails, the copy is removed again.
@@ -238,18 +252,6 @@ final class MultiwardenTransfer {
             errorReporter.log(error: error)
             return false
         }
-    }
-
-    /// The item as the server has it, which can be newer than what this device last synced.
-    ///
-    private func fetch(_ id: String) async throws -> CipherView {
-        try await cipherService.syncCipherWithServer(withId: id)
-        guard let cipher = try await vaultRepository.fetchCipher(withId: id),
-              !cipher.partial,
-              cipher.attachmentDecryptionFailures?.isEmpty != false else {
-            throw TransferError.incompleteItem
-        }
-        return cipher
     }
 
     /// Reads a file of an item, without leaving it on the device.
