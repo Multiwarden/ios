@@ -40,14 +40,16 @@ final class MultiwardenCombinedVault {
     /// The accounts.
     let stateService: StateService
 
-    private let accountVaults: MultiwardenAccountVaults
     private let errorReporter: ErrorReporter
     private let isAlwaysOn: Bool
     private let organizationService: OrganizationService
     private let settings: MultiwardenSettings
 
+    /// Reads the accounts' items.
+    let accountVaults: MultiwardenAccountVaults
+
     /// Emits when an account is locked or unlocked, and once at the start.
-    private let lockStatusPublisher: AnyPublisher<[String: Bool], Never>
+    let lockStatusPublisher: AnyPublisher<[String: Bool], Never>
 
     /// Emits when Combined is turned on or off, and once at the start.
     private let settingSubject = CurrentValueSubject<Void, Never>(())

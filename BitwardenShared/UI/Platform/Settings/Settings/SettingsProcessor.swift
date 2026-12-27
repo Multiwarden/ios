@@ -136,6 +136,8 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             state.url = ExternalLinksConstants.learnMoreAboutPremium
             state.shouldShowUpgradedToPremiumActionCard = false
             Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
+        case .multiwardenHealthPressed: // Multiwarden: passwords that need fixing and duplicates.
+            coordinator.navigate(to: .multiwardenHealth(nil))
         case .multiwardenPressed: // Multiwarden: the Multiwarden settings page.
             coordinator.navigate(to: .multiwardenSettings)
         case .otherPressed:

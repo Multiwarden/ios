@@ -74,6 +74,7 @@ struct SettingsView: View {
                 appearanceRow
                 otherRow
                 aboutRow
+                multiwardenHealthRow // Multiwarden: passwords that need fixing and duplicates.
                 multiwardenRow // Multiwarden: the Multiwarden settings page.
             }
         }
@@ -130,6 +131,16 @@ struct SettingsView: View {
             chevron
         }
         .accessibilityIdentifier("AutofillSettingsButton")
+    }
+
+    /// Multiwarden: the Health row.
+    private var multiwardenHealthRow: some View {
+        SettingsListItem(MultiwardenStrings.health, icon: SharedAsset.Icons.shield24) {
+            store.send(.multiwardenHealthPressed)
+        } trailingContent: {
+            chevron
+        }
+        .accessibilityIdentifier("MultiwardenHealthButton")
     }
 
     /// Multiwarden: the Multiwarden settings row.
