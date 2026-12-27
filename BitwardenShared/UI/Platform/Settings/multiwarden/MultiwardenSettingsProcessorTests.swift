@@ -3,6 +3,7 @@ import SwiftUI
 import XCTest
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 class MultiwardenSettingsProcessorTests: BitwardenTestCase {
     // MARK: Properties
