@@ -116,24 +116,24 @@
     "references": 24
   },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsAction.swift": {
-    "markers": 1,
-    "references": 3
+    "markers": 2,
+    "references": 5
   },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift": {
-    "markers": 3,
-    "references": 9
+    "markers": 4,
+    "references": 12
   },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift": {
-    "markers": 2,
-    "references": 9
+    "markers": 4,
+    "references": 16
   },
   "BitwardenShared/UI/Platform/Settings/SettingsCoordinator.swift": {
-    "markers": 1,
-    "references": 8
+    "markers": 4,
+    "references": 21
   },
   "BitwardenShared/UI/Platform/Settings/SettingsRoute.swift": {
-    "markers": 1,
-    "references": 3
+    "markers": 3,
+    "references": 8
   },
   "BitwardenShared/UI/Tools/Send/Send/SendList/SendListItemRowView.swift": {
     "markers": 1,

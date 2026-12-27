@@ -62,6 +62,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         & NavigatorBuilderModule
         & PasswordAutoFillModule
         & SelectLanguageModule
+        & VaultItemModule // Multiwarden: Health opens items.
 
     typealias Services = HasASSettingsMediator
         & HasAccountAPIService
@@ -200,6 +201,10 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showImportLogins()
         case let .loginRequest(loginRequest):
             showLoginRequest(loginRequest, delegate: context as? LoginRequestDelegate)
+        case let .multiwardenHealth(section):
+            showMultiwardenHealth(section: section)
+        case let .multiwardenItem(id):
+            showMultiwardenItem(id: id)
         case .multiwardenSettings:
             showMultiwardenSettings()
         case .other:
@@ -464,6 +469,33 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         let coordinator = module.makeLoginRequestCoordinator(stackNavigator: navigationController)
         coordinator.start()
         coordinator.navigate(to: .loginRequest(loginRequest), context: delegate)
+        stackNavigator?.present(navigationController)
+    }
+
+    /// Multiwarden: shows Health, or one of its lists.
+    ///
+    /// - Parameter section: The list, or `nil` for the overview.
+    ///
+    private func showMultiwardenHealth(section: MultiwardenHealthSection?) {
+        let processor = MultiwardenHealthProcessor(
+            coordinator: asAnyCoordinator(),
+            section: section,
+            services: services,
+        )
+        let viewController = UIHostingController(rootView: MultiwardenHealthView(store: Store(processor: processor)))
+        viewController.navigationItem.largeTitleDisplayMode = .never
+        stackNavigator?.push(viewController, navigationTitle: section?.title ?? MultiwardenStrings.health)
+    }
+
+    /// Multiwarden: shows an item of the account in scope.
+    ///
+    /// - Parameter id: The item's ID.
+    ///
+    private func showMultiwardenItem(id: String) {
+        let navigationController = module.makeNavigationController()
+        let coordinator = module.makeVaultItemCoordinator(stackNavigator: navigationController)
+        coordinator.start()
+        coordinator.navigate(to: .viewItem(id: id))
         stackNavigator?.present(navigationController)
     }
 

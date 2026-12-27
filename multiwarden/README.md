@@ -94,7 +94,8 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Platform/multiwarden/MultiwardenSaveAccounts.swift` | The account last used for a new login or passkey on each website, with hashed keys. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenSaveAccountPicker.swift`, `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountChoosing.swift` | "Save to account" in the AutoFill extension. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenItemSort.swift`, `BitwardenShared/Core/Platform/multiwarden/MultiwardenLastUsed.swift` | The order of the vault's items, and when each was last used on this device. |
-| `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Multiwarden page in Settings: the options and About Multiwarden. |
+| `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenHealthReport.swift`, `MultiwardenDuplicateGroup.swift`, `MultiwardenHealthVault.swift` | Health: checks the passwords, and finds and merges duplicate logins, across the unlocked accounts. |
+| `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Health page in Settings, and the Multiwarden page: the options and About Multiwarden. |
 | `BitwardenShared/UI/Platform/Application/multiwarden/MultiwardenStrings.swift` | Multiwarden's own texts (see [Translations](#translations)). |
 | `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
 | `multiwarden/Multiwarden.xcconfig` | Bundle ID `com.multiwarden.ios`, app group, app name, no development team, and the version. |
@@ -122,8 +123,8 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift`, `BitwardenKit/Core/Platform/Services/KeychainServiceFacade.swift` | In the AutoFill extension, one Face ID prompt unlocks every account that uses it. |
 | `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other accounts' logins, passkeys and verification codes. Passkey sign-in answers the SDK for the passkey's account. |
 | `BitwardenShared/Core/Billing/Services/BillingService.swift` | "Hide Premium notices": the "Upgrade to Premium" and "Upgraded to Premium" cards are not offered. The card about a problem with an existing subscription still is. |
-| `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Multiwarden page. |
-| `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Multiwarden row below About, and its page. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Health and Multiwarden pages. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Health and Multiwarden rows below About, their pages and the items opened from Health. |
 | `BitwardenShared/UI/Vault/Vault/VaultList/` (`VaultListProcessor.swift`, `VaultListView.swift`, `VaultListAction.swift`, `VaultListState.swift`), `../VaultGroup/` (the same four) | The sort button, and the lists and search results in the chosen order. |
 | `BitwardenShared/Core/Platform/Services/EventService.swift` | Remembers when an item is opened, copied or filled, for "Recently used". |
 | `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. A screen acts for the account chosen on it, if it has "Save to account". |
@@ -174,7 +175,8 @@ To change the artwork, edit `multiwarden/branding/generate-ios-assets.mjs` (or
 
 Multiwarden's own texts are in `MultiwardenStrings.swift`, in English, with the browser
 extension's keys. Their translations come from
-[multiwarden/clients](https://github.com/multiwarden/clients) `multiwarden/locales/`. After
+[multiwarden/clients](https://github.com/multiwarden/clients) `multiwarden/locales/`. A key after
+`bitwarden:` is one of the extension's own texts, which Bitwarden translates. After
 changing a text there or using another one here, run
 
 ```sh

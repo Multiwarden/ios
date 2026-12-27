@@ -4,7 +4,8 @@
  * desktop app, so every platform says the same thing in every language.
  *
  * The source is multiwarden/locales/<locale>.json in a checkout of multiwarden/clients. The keys
- * are the ones used in MultiwardenStrings.swift; this script checks that its English is the
+ * are the ones used in MultiwardenStrings.swift. A key written as "bitwarden:key" is one of
+ * Bitwarden's own extension strings, whose translations come from the extension. This script checks that its English is the
  * extension's and writes BitwardenResources/Localizations/<language>.lproj/Multiwarden.strings.
  *
  * Usage: node multiwarden/scripts/import-translations.mjs <path to multiwarden/clients>
@@ -27,7 +28,7 @@ const swift = readFileSync(
 
 // text("multiwardenKey", "English"), where long English is split over lines joined with +.
 const shared = [
-  ...swift.matchAll(/text\(\s*"(multiwarden\w+)",\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)/g),
+  ...swift.matchAll(/text\(\s*"(multiwarden\w+|bitwarden:\w+)",\s*((?:"(?:[^"\\]|\\.)*"\s*\+?\s*)+)/g),
 ].map(([, key, literals]) => ({
   key,
   english: [...literals.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(([, part]) => JSON.parse(`"${part}"`)).join(""),
@@ -49,7 +50,15 @@ function escape(text) {
   return text.replace(/\\/g, "\\\\").replace(/"/g, '\\"').replace(/\n/g, "\\n");
 }
 
-const source = JSON.parse(readFileSync(join(clients, "apps/browser/src/_locales/en/messages.json"), "utf8"));
+/** The extension's own texts in a locale, also with the keys that Bitwarden's have in Swift. */
+function extensionMessages(locale) {
+  const file = join(clients, "apps/browser/src/_locales", locale, "messages.json");
+  const messages = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
+  const bitwarden = Object.entries(messages).map(([key, value]) => [`bitwarden:${key}`, value]);
+  return { ...messages, ...Object.fromEntries(bitwarden) };
+}
+
+const source = extensionMessages("en");
 const wrong = shared.filter(({ key, english }) => !source[key] || text(source[key]) !== english);
 if (wrong.length > 0) {
   for (const { key, english } of wrong) {
@@ -71,7 +80,10 @@ for (const file of readdirSync(locales).filter((f) => f.endsWith(".json")).sort(
     console.log(`Skipped ${locale}: Bitwarden's iOS app does not have this language.`);
     continue;
   }
-  const messages = JSON.parse(readFileSync(join(locales, file), "utf8"));
+  const messages = {
+    ...extensionMessages(locale),
+    ...JSON.parse(readFileSync(join(locales, file), "utf8")),
+  };
   const lines = shared
     .filter(({ key }) => messages[key]?.message)
     .map(({ key }) => `"${key}" = "${escape(text(messages[key]))}";`);

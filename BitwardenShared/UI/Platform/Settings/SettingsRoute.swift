@@ -65,6 +65,12 @@ public enum SettingsRoute: Equatable, Hashable {
     ///
     case loginRequest(_ loginRequest: LoginRequest)
 
+    /// Multiwarden: a route to Health, or to one of its lists.
+    case multiwardenHealth(MultiwardenHealthSection?)
+
+    /// Multiwarden: a route to an item of the account in scope.
+    case multiwardenItem(id: String)
+
     /// Multiwarden: a route to the Multiwarden settings page.
     case multiwardenSettings
 

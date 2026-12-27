@@ -411,6 +411,36 @@ final class MultiwardenAccountVaults {
         return identities
     }
 
+    /// Tells when the items of accounts change, and once at the start.
+    ///
+    /// - Parameter userIds: The accounts.
+    ///
+    func itemChanges(userIds: [String]) -> AnyPublisher<Void, Never> {
+        Publishers.MergeMany(userIds.map { userId in
+            cipherDataStore.cipherPublisher(userId: userId)
+                .map { _ in () }
+                .replaceError(with: ())
+        })
+        .prepend(())
+        .eraseToAnyPublisher()
+    }
+
+    /// An unlocked account's logins, without those that can't be decrypted or are in the trash.
+    ///
+    /// - Parameters:
+    ///   - includesArchived: Whether archived logins are included.
+    ///   - userId: The account's user ID.
+    ///
+    func decryptedLogins(includesArchived: Bool = false, userId: String) async -> [CipherView] {
+        guard let ciphersClient = try? await clientService.vault(for: userId).ciphers() else { return [] }
+        var ciphers = [CipherView]()
+        for login in await logins(includesArchived: includesArchived, userId: userId) {
+            guard let cipher = try? await ciphersClient.decrypt(cipher: login) else { continue }
+            ciphers.append(cipher)
+        }
+        return ciphers
+    }
+
     // MARK: Private Methods
 
     /// Whether the AutoFill extension can unlock an account. An account with the vault timeout
@@ -425,28 +455,20 @@ final class MultiwardenAccountVaults {
         return true
     }
 
-    /// An account's encrypted logins.
+    /// An account's encrypted logins that are not in the trash.
     ///
-    private func logins(userId: String) async -> [Cipher] {
+    private func logins(includesArchived: Bool = false, userId: String) async -> [Cipher] {
         do {
             return try await cipherDataStore.fetchAllCiphers(userId: userId)
-                .filter { $0.type == .login && !$0.isHidden }
+                .filter { cipher in
+                    cipher.type == .login
+                        && cipher.deletedDate == nil
+                        && (includesArchived || cipher.archivedDate == nil)
+                }
         } catch {
             errorReporter.log(error: error)
             return []
         }
-    }
-
-    /// An unlocked account's logins, without those that can't be decrypted.
-    ///
-    private func decryptedLogins(userId: String) async -> [CipherView] {
-        guard let ciphersClient = try? await clientService.vault(for: userId).ciphers() else { return [] }
-        var ciphers = [CipherView]()
-        for login in await logins(userId: userId) {
-            guard let cipher = try? await ciphersClient.decrypt(cipher: login) else { continue }
-            ciphers.append(cipher)
-        }
-        return ciphers
     }
 
     /// The identities that the QuickType bar has now, if this iOS version tells.

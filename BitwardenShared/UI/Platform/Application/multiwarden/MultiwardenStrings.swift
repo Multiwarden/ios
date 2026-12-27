@@ -7,7 +7,8 @@ import Foundation
 ///
 /// Each text has the key and the English of the browser extension
 /// (`apps/browser/src/_locales/en/messages.json` in multiwarden/clients), so that every platform
-/// says the same thing. The translations are imported from that repository's
+/// says the same thing. A key after "bitwarden:" is one of the extension's own texts, translated
+/// by Bitwarden. The other translations are imported from that repository's
 /// `multiwarden/locales/` into `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` by
 /// `multiwarden/scripts/import-translations.mjs`, which also checks the English. There is no
 /// English file: SwiftGen would rename all of Bitwarden's `Localizations` for a second table.
@@ -24,6 +25,72 @@ enum MultiwardenStrings {
     static var combinedDescription: String { text("multiwardenCombinedDesc", "All unlocked accounts together") }
     static var saveToAccount: String { text("multiwardenSaveToAccount", "Save to account") }
     static var vault: String { text("multiwardenVault", "Vault:") }
+
+    // MARK: Health
+
+    static var checkByHand: String { text("multiwardenCheckByHand", "Check by hand") }
+    static var cleanUp: String { text("multiwardenCleanUp", "Clean-up") }
+    static var duplicates: String { text("multiwardenDuplicates", "Duplicates") }
+    static var duplicatesDescription: String { text("multiwardenDuplicatesDesc", "Same website and username") }
+    static var duplicatesHint: String {
+        text(
+            "multiwardenDuplicatesHint",
+            "Logins for the same website and username. Merge keeps the newest copy, adds the other "
+                + "copies' websites to it and moves the other copies in the same account to the trash.",
+        )
+    }
+
+    static var exposedPasswords: String { text("bitwarden:exposedPasswordsTitle", "Exposed passwords") }
+    static var exposedPasswordsDescription: String {
+        text(
+            "bitwarden:exposedPasswordsDescription",
+            "Passwords for these logins were exposed in data breaches. Change them immediately to "
+                + "protect your accounts.",
+        )
+    }
+
+    static var exposedPasswordsNone: String {
+        text("bitwarden:exposedPasswordsNoneDesc", "None of your passwords were found in data breaches")
+    }
+
+    static var health: String { text("bitwarden:health", "Health") }
+    static var healthScanFailed: String { text("bitwarden:healthScanFailed", "Something went wrong") }
+    static var healthScanFailedDescription: String {
+        text("bitwarden:healthScanFailedDescription", "Your vault scan didn't complete due to an unexpected error.")
+    }
+
+    static var keep: String { text("multiwardenKeep", "Keep") }
+    static var merge: String { text("multiwardenMerge", "Merge") }
+    static var mergeTitle: String { text("multiwardenMergeTitle", "Merge duplicates?") }
+    static var noDuplicates: String { text("multiwardenNoDuplicates", "No duplicate logins found") }
+    static var noDuplicatesDescription: String { text("multiwardenNoDuplicatesDesc", "Every login is saved once") }
+    static var readyToMerge: String { text("multiwardenReadyToMerge", "Ready to merge") }
+    static var reusedPasswords: String { text("bitwarden:reusedPasswordsTitle", "Reused passwords") }
+    static var reusedPasswordsDescription: String {
+        text(
+            "bitwarden:reusedPasswordsDescription",
+            "These logins have a reused password. Create a unique password for each account to prevent "
+                + "someone accessing multiple accounts with one password.",
+        )
+    }
+
+    static var reusedPasswordsNone: String {
+        text("bitwarden:reusedPasswordsNoneDesc", "All your passwords are unique")
+    }
+
+    static var scanningVault: String { text("bitwarden:scanningYourVault", "Scanning your vault") }
+    static var toTrash: String { text("multiwardenToTrash", "To trash") }
+    static var vaultIsHealthy: String { text("bitwarden:yourVaultIsHealthy", "Your vault is healthy") }
+    static var weakPasswords: String { text("bitwarden:weakPasswordsTitle", "Weak passwords") }
+    static var weakPasswordsDescription: String {
+        text(
+            "bitwarden:weakPasswordsDescription",
+            "These passwords can be easily guessed because they are too short or simple. Strengthen them "
+                + "by making them more complex.",
+        )
+    }
+
+    static var weakPasswordsNone: String { text("bitwarden:weakPasswordsNoneDesc", "All your passwords are strong") }
 
     // MARK: Sorting
 
@@ -69,6 +136,68 @@ enum MultiwardenStrings {
 
     /// The name of the settings page. A name, so it is not translated.
     static let settingsTitle = "Multiwarden"
+
+    // MARK: Texts With Values
+
+    static func changed(_ date: String) -> String {
+        text("multiwardenChanged", "Changed %1$@", date)
+    }
+
+    static func copies(_ count: Int) -> String {
+        text("multiwardenCopies", "%1$@ copies", "\(count)")
+    }
+
+    static func healthAccounts(_ count: Int) -> String {
+        text("multiwardenHealthAccounts", "Across your %1$@ unlocked accounts", "\(count)")
+    }
+
+    static func mergeAll(_ count: Int) -> String {
+        text("multiwardenMergeAll", "Merge all (%1$@)", "\(count)")
+    }
+
+    static func mergeAllConfirm(_ count: Int) -> String {
+        text(
+            "multiwardenMergeAllConfirm",
+            "The newest copy of each login is kept, with every website. %1$@ other copies move to the trash, "
+                + "where you can restore them for 30 days.",
+            "\(count)",
+        )
+    }
+
+    static func mergeConfirm(name: String, count: Int) -> String {
+        text(
+            "multiwardenMergeConfirm",
+            "\"%1$@\" is kept, with every website. %2$@ other copies move to the trash, "
+                + "where you can restore them for 30 days.",
+            name,
+            "\(count)",
+        )
+    }
+
+    static func merged(_ count: Int) -> String {
+        text("multiwardenMerged", "Merged. %1$@ copies moved to the trash.", "\(count)")
+    }
+
+    static func passwordChanged(_ date: String) -> String {
+        text("multiwardenPasswordChanged", "Password changed %1$@", date)
+    }
+
+    static func passwordsNeedFixing(_ count: Int, of totalCount: Int) -> String {
+        text("bitwarden:passwordsNeedFixing", "%1$@ of %2$@ passwords need fixing", "\(count)", "\(totalCount)")
+    }
+
+    static func reason(_ reason: MultiwardenManualReason) -> String {
+        switch reason {
+        case .accounts:
+            text("multiwardenReasonAccounts", "Saved in different accounts")
+        case .details:
+            text("multiwardenReasonDetails", "A copy has details the others don't have")
+        case .organization:
+            text("multiwardenReasonOrganization", "A copy belongs to an organization")
+        case .password:
+            text("multiwardenReasonPassword", "The copies have different passwords")
+        }
+    }
 
     // MARK: Private Methods
 
