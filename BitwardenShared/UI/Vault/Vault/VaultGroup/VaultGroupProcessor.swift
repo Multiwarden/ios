@@ -240,6 +240,8 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
     ///
     private func loadHasPremiumAccount() async {
         state.hasPremium = await services.stateService.doesActiveAccountHavePremium()
+        // Multiwarden: the archive also shows the other accounts' items.
+        state.multiwardenHasPremiumAccount = await MultiwardenCombinedVault.hasPremiumAccount()
     }
 
     /// Checks available item types user can create.

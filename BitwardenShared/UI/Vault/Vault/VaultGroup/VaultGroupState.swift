@@ -148,7 +148,8 @@ struct VaultGroupState: Equatable, Sendable {
 
     /// Whether the archive Premium subscription ended card should be shown.
     var showArchivePremiumSubscriptionEndedCard: Bool {
-        !hasPremium && group == .archive
+        // Multiwarden: not while another account in the list has Premium.
+        !hasPremium && !multiwardenHasPremiumAccount && group == .archive
     }
 
     /// Whether to show the special web icons.
@@ -156,6 +157,9 @@ struct VaultGroupState: Equatable, Sendable {
 
     /// A toast message to show in the view.
     var toast: Toast?
+
+    /// Multiwarden: whether any account in Combined has Premium.
+    var multiwardenHasPremiumAccount = false
 
     /// Multiwarden: the order of the items.
     var multiwardenItemSort = MultiwardenItemSort.name

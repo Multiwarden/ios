@@ -142,6 +142,16 @@ extension MultiwardenCombinedVault {
             .eraseToAnyPublisher()
     }
 
+    // MARK: Premium
+
+    /// Whether any combined account has Premium: enough for what the accounts share, such as the
+    /// archive. It is `false` when only one account is shown, which leaves it to Bitwarden's code.
+    ///
+    static func hasPremiumAccount() async -> Bool {
+        guard let combined = sharedOutsideScope else { return false }
+        return await combined.updateAccounts().contains { $0.hasPremium }
+    }
+
     // MARK: Items
 
     /// Asks which account something new goes into, if several accounts are shown.

@@ -452,7 +452,8 @@ extension VaultListProcessor {
                 navigateToViewItem(cipherListView: cipherListView, id: item.id)
             }
         case let .group(group, count):
-            if !state.hasPremium, group == .archive, count == 0 {
+            // Multiwarden: in Combined, the item knows whether any of the accounts has Premium.
+            if !state.hasPremium, !item.hasPremium, group == .archive, count == 0 {
                 let isInAppUpgradeAvailable = await services.billingRepository.isInAppUpgradeAvailable()
                 coordinator.showAlert(
                     Alert.archiveUnavailable(
