@@ -18,10 +18,17 @@ struct ProfileSwitcherAccountsView: View {
                     await store.perform(.multiwardenCombinedPressed)
                 }
             }
-            ForEachIndexed(store.state.alternateAccounts, id: \.self) { _, account in
-                profileSwitcherRow(accountProfile: account)
+            // Multiwarden: while Combined is on, one list whose order doesn't follow the active account.
+            if let combinedAccounts = store.state.multiwardenCombinedAccounts {
+                ForEachIndexed(combinedAccounts, id: \.self) { index, account in
+                    profileSwitcherRow(accountProfile: account, showDivider: index < combinedAccounts.count - 1)
+                }
+            } else {
+                ForEachIndexed(store.state.alternateAccounts, id: \.self) { _, account in
+                    profileSwitcherRow(accountProfile: account)
+                }
+                selectedProfileSwitcherRow
             }
-            selectedProfileSwitcherRow
         }
     }
 
