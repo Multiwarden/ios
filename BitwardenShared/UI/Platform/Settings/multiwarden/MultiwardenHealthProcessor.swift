@@ -1,5 +1,6 @@
 import BitwardenKit
 import BitwardenResources
+import BitwardenSdk
 import Combine
 import Foundation
 
@@ -34,6 +35,9 @@ final class MultiwardenHealthProcessor: StateProcessor<
     /// Opens lists and items, and shows questions.
     private let coordinator: AnyCoordinator<SettingsRoute, SettingsEvent>
 
+    /// Reads an item of the account in scope from the server.
+    private let fetchItem: @MainActor (String) async throws -> CipherView
+
     /// Whether a merge is running, which changes the vault many times.
     private var isMerging = false
 
@@ -54,6 +58,8 @@ final class MultiwardenHealthProcessor: StateProcessor<
     ///   - checker: Checks the passwords, or `nil` for the one that every page uses.
     ///   - combinedVault: The unlocked accounts.
     ///   - coordinator: Opens lists and items, and shows questions.
+    ///   - fetchItem: Reads an item of the account in scope from the server, or `nil` for the app's
+    ///     own way.
     ///   - section: The list to show, or `nil` for the overview.
     ///   - services: The services used by this processor.
     ///
@@ -61,12 +67,19 @@ final class MultiwardenHealthProcessor: StateProcessor<
         checker: MultiwardenHealthChecker? = nil,
         combinedVault: MultiwardenCombinedVault? = .shared,
         coordinator: AnyCoordinator<SettingsRoute, SettingsEvent>,
+        fetchItem: (@MainActor (String) async throws -> CipherView)? = nil,
         section: MultiwardenHealthSection? = nil,
         services: Services,
     ) {
         self.checker = checker ?? .shared
         self.combinedVault = combinedVault
         self.coordinator = coordinator
+        self.fetchItem = fetchItem ?? { id in
+            guard let transfer = MultiwardenTransfer.shared else {
+                throw MultiwardenHealthVault.MergeError.notAvailable
+            }
+            return try await transfer.fetch(id)
+        }
         self.services = services
         super.init(state: MultiwardenHealthState(section: section))
     }
@@ -232,7 +245,11 @@ final class MultiwardenHealthProcessor: StateProcessor<
     /// Reads and merges logins.
     ///
     private func healthVault(_ combinedVault: MultiwardenCombinedVault) -> MultiwardenHealthVault {
-        MultiwardenHealthVault(combinedVault: combinedVault, vaultRepository: services.vaultRepository)
+        MultiwardenHealthVault(
+            combinedVault: combinedVault,
+            fetchItem: fetchItem,
+            vaultRepository: services.vaultRepository,
+        )
     }
 
     /// Merges, and says how many copies moved to the trash.

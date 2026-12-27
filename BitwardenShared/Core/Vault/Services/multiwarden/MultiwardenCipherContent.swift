@@ -27,6 +27,56 @@ extension CipherView {
         multiwardenContent == other.multiwardenContent
     }
 
+    /// Returns this item with what a merge can change.
+    ///
+    /// - Parameters:
+    ///   - favorite: Whether it is a favorite.
+    ///   - folderId: The folder it is in.
+    ///   - reprompt: Whether it asks for the master password.
+    ///   - uris: The websites.
+    ///
+    func multiwardenUpdate(
+        favorite: Bool,
+        folderId: String?,
+        reprompt: BitwardenSdk.CipherRepromptType,
+        uris: [LoginUriView],
+    ) -> CipherView {
+        CipherView(
+            id: id,
+            organizationId: organizationId,
+            folderId: folderId,
+            collectionIds: collectionIds,
+            key: key,
+            name: name,
+            notes: notes,
+            type: type,
+            login: login?.multiwardenUpdate(uris: uris),
+            identity: identity,
+            card: card,
+            secureNote: secureNote,
+            sshKey: sshKey,
+            bankAccount: bankAccount,
+            driversLicense: driversLicense,
+            passport: passport,
+            favorite: favorite,
+            reprompt: reprompt,
+            organizationUseTotp: organizationUseTotp,
+            edit: edit,
+            permissions: permissions,
+            viewPassword: viewPassword,
+            localData: localData,
+            attachments: attachments,
+            attachmentDecryptionFailures: attachmentDecryptionFailures,
+            fields: fields,
+            passwordHistory: passwordHistory,
+            creationDate: creationDate,
+            deletedDate: deletedDate,
+            revisionDate: revisionDate,
+            archivedDate: archivedDate,
+            partial: partial,
+        )
+    }
+
     // MARK: Private
 
     /// The data in this item, without differences between how servers return what is empty.
@@ -93,6 +143,20 @@ extension CipherView {
 // MARK: - LoginView
 
 private extension BitwardenSdk.LoginView {
+    /// Returns this login with other websites.
+    ///
+    func multiwardenUpdate(uris: [LoginUriView]) -> BitwardenSdk.LoginView {
+        BitwardenSdk.LoginView(
+            username: username,
+            password: password,
+            passwordRevisionDate: passwordRevisionDate,
+            uris: uris,
+            totp: totp,
+            autofillOnPageLoad: autofillOnPageLoad,
+            fido2Credentials: fido2Credentials,
+        )
+    }
+
     /// The data in this login, without differences between how servers return what is empty.
     var multiwardenContent: BitwardenSdk.LoginView {
         BitwardenSdk.LoginView(
