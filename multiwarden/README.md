@@ -123,6 +123,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
 | `multiwarden/Multiwarden.xcconfig` | Bundle ID `com.multiwarden.ios`, app group, app name, no development team, and the version. |
 | `multiwarden/ios/` | Multiwarden's icons and logos, at the same paths as the Bitwarden files they replace. |
+| `BitwardenResources/Icons.xcassets/multiwarden24.imageset`, `health24.imageset` | The icons of the Multiwarden and Health rows in Settings, the same drawings as the other apps. |
 | `multiwarden/branding/` | The Multiwarden artwork and `generate-ios-assets.mjs`, which draws `multiwarden/ios/`. |
 | `multiwarden/scripts/apply-branding.py` | Copies `multiwarden/ios/` over Bitwarden's files and recolours the colour sets, Icon Composer icons and PDF illustrations (see [Branding](#branding-and-theme)). |
 | `multiwarden/`                    | Version, sync bookkeeping, hook list and scripts. |

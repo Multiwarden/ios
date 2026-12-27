@@ -135,7 +135,7 @@ struct SettingsView: View {
 
     /// Multiwarden: the Health row.
     private var multiwardenHealthRow: some View {
-        SettingsListItem(MultiwardenStrings.health, icon: SharedAsset.Icons.shield24) {
+        SettingsListItem(MultiwardenStrings.health, icon: SharedAsset.Icons.health24) {
             store.send(.multiwardenHealthPressed)
         } trailingContent: {
             chevron
@@ -145,7 +145,7 @@ struct SettingsView: View {
 
     /// Multiwarden: the Multiwarden settings row.
     private var multiwardenRow: some View {
-        SettingsListItem(MultiwardenStrings.settingsTitle, icon: SharedAsset.Icons.puzzle24) {
+        SettingsListItem(MultiwardenStrings.settingsTitle, icon: SharedAsset.Icons.multiwarden24) {
             store.send(.multiwardenPressed)
         } trailingContent: {
             chevron
