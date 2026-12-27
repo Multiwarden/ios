@@ -14,6 +14,9 @@ enum VaultItemManagementMenuAction: Equatable {
     /// The move to organization option was tapped.
     case moveToOrganization
 
+    /// Multiwarden: the copy or move to account option was tapped.
+    case multiwardenTransfer
+
     /// The restore option was tapped.
     case restore
 }

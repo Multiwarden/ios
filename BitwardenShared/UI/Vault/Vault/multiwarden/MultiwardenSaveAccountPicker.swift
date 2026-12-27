@@ -107,11 +107,12 @@ extension MultiwardenCombinedVault {
         return MultiwardenSaveAccountPicker(accounts: accounts, scope: scope)
     }
 
-    /// Remembers that something new was saved in the account the code acts for.
+    /// Remembers that the account the code acts for was used on a website, to save something new or to
+    /// fill something in.
     ///
     /// - Parameter uri: The website, if there is one.
     ///
-    static func rememberSaveAccount(uri: String?) async {
+    static func rememberAccount(uri: String?) async {
         guard let shared,
               let userId = try? await shared.stateService.getActiveAccountId(),
               let accounts = try? await shared.stateService.getAccounts() else {

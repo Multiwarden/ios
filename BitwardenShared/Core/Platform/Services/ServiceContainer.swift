@@ -1089,13 +1089,21 @@ public class ServiceContainer: Services { // swiftlint:disable:this type_body_le
             vaultTimeoutService: vaultTimeoutService,
         )
         MultiwardenAccountVaults.shared = multiwardenAccountVaults
-        MultiwardenCombinedVault.shared = MultiwardenCombinedVault(
+        let multiwardenCombinedVault = MultiwardenCombinedVault(
             accountVaults: multiwardenAccountVaults,
             errorReporter: errorReporter,
             isAlwaysOn: appContext == .appExtension,
             lockStatusPublisher: vaultTimeoutService.multiwardenLockStatusPublisher,
             organizationService: organizationService,
             stateService: stateService,
+        )
+        MultiwardenCombinedVault.shared = multiwardenCombinedVault
+        MultiwardenTransfer.shared = MultiwardenTransfer(
+            cipherService: cipherService,
+            combinedVault: multiwardenCombinedVault,
+            errorReporter: errorReporter,
+            policyService: policyService,
+            vaultRepository: vaultRepository,
         )
         let autofillCredentialService = DefaultAutofillCredentialService(
             appContextHelper: appContextHelper,

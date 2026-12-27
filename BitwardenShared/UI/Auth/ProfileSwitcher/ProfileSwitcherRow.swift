@@ -130,7 +130,7 @@ struct ProfileSwitcherRow: View {
         switch store.state.rowType {
         case let .active(account),
              let .alternate(account):
-            account.email
+            account.multiwardenLabel // Multiwarden: the user's own name for it, if there is one.
         case .addAccount:
             Localizations.addAccount
         }

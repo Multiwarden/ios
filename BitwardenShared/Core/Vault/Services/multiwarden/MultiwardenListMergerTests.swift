@@ -43,6 +43,22 @@ class MultiwardenListMergerTests: BitwardenTestCase {
         XCTAssertEqual(sections.last?.items.first?.multiwardenAccount, other)
     }
 
+    /// `autofillLists(_:firstUserId:)` puts the account last used on the website first.
+    func test_autofillLists_firstUserId() {
+        func list(_ id: String) -> VaultListData {
+            VaultListData(sections: [
+                VaultListSection(id: "Passwords", items: [.fixture(cipherListView: .fixture(id: id))], name: ""),
+            ])
+        }
+        let lists = [(account: active, list: list("1")), (account: other, list: list("2"))]
+
+        var sections = MultiwardenListMerger.autofillLists(lists, firstUserId: "2").sections
+        XCTAssertEqual(sections.map(\.name), ["other@example.com", "active@example.com"])
+
+        sections = MultiwardenListMerger.autofillLists(lists, firstUserId: "gone").sections
+        XCTAssertEqual(sections.map(\.name), ["active@example.com", "other@example.com"])
+    }
+
     /// `organizations(_:)` lists an organization both accounts are in once, sorted by name.
     func test_organizations() {
         let shared = Organization.fixture(id: "shared", name: "Shared")

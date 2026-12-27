@@ -13,7 +13,11 @@ struct MultiwardenSettingsView: View {
     @Environment(\.openURL) private var openURL
 
     /// The `Store` for this view.
-    @ObservedObject var store: Store<MultiwardenSettingsState, MultiwardenSettingsAction, Void>
+    @ObservedObject var store: Store<
+        MultiwardenSettingsState,
+        MultiwardenSettingsAction,
+        MultiwardenSettingsEffect,
+    >
 
     // MARK: View
 
@@ -27,6 +31,8 @@ struct MultiwardenSettingsView: View {
         }
         .scrollView()
         .navigationBar(title: MultiwardenStrings.settingsTitle, titleDisplayMode: .inline)
+        .task { await store.perform(.appeared) }
+        .onDisappear { store.send(.disappeared) }
         .onChange(of: store.state.url) { newValue in
             guard let url = newValue else { return }
             openURL(url)
@@ -80,6 +86,21 @@ struct MultiwardenSettingsView: View {
                 accessibilityIdentifier: "MultiwardenRememberSaveAccountSwitch",
             )
             .contentBlock()
+
+            BitwardenToggle(
+                MultiwardenStrings.preferLastAccount,
+                footer: MultiwardenStrings.preferLastAccountHint,
+                isOn: store.binding(
+                    get: \.isPreferLastUsedAccountOn,
+                    send: MultiwardenSettingsAction.preferLastUsedAccountChanged,
+                ),
+                accessibilityIdentifier: "MultiwardenPreferLastAccountSwitch",
+            )
+            .contentBlock()
+
+            ForEach(store.state.accounts) { account in
+                accountBlock(account)
+            }
         }
     }
 
@@ -102,6 +123,44 @@ struct MultiwardenSettingsView: View {
     }
 
     // MARK: Private Methods
+
+    /// What the user can choose for one account: its own name, and whether AutoFill suggests its
+    /// items.
+    ///
+    /// - Parameter account: The account.
+    /// - Returns: The block.
+    ///
+    private func accountBlock(_ account: MultiwardenSettingsState.Account) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(account.email)
+                .styleGuide(.subheadlineSemibold)
+                .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
+                .padding(.horizontal, 12)
+                .padding(.top, 8)
+
+            ContentBlock {
+                BitwardenTextField(
+                    title: MultiwardenStrings.accountName,
+                    text: Binding(
+                        get: { account.name },
+                        set: { store.send(.accountNameChanged($0, userId: account.id)) },
+                    ),
+                    footer: MultiwardenStrings.accountNameHint,
+                    accessibilityIdentifier: "MultiwardenAccountNameEntry",
+                )
+
+                BitwardenToggle(
+                    MultiwardenStrings.accountAutofill,
+                    footer: MultiwardenStrings.accountAutofillHint,
+                    isOn: Binding(
+                        get: { account.isSuggested },
+                        set: { store.send(.accountSuggestedChanged($0, userId: account.id)) },
+                    ),
+                    accessibilityIdentifier: "MultiwardenAccountAutofillSwitch",
+                )
+            }
+        }
+    }
 
     /// A row that opens a web page.
     ///
@@ -142,6 +201,7 @@ struct MultiwardenSettingsView: View {
 #Preview {
     NavigationView {
         MultiwardenSettingsView(store: Store(processor: StateProcessor(state: MultiwardenSettingsState(
+            accounts: [.init(email: "user@example.com", id: "1", name: "Work")],
             bitwardenVersion: "2026.12.0",
             version: "2026.12.0.1",
         ))))

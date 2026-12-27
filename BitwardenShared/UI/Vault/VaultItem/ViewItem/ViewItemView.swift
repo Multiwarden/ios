@@ -91,6 +91,7 @@ struct ViewItemView: View {
                     isCollectionsEnabled: isCollectionsEnabled,
                     isDeleteEnabled: isDeleteEnabled,
                     isMoveToOrganizationEnabled: isMoveToOrganizationEnabled,
+                    isMultiwardenTransferEnabled: store.state.isMultiwardenTransferOffered,
                     isRestoreEnabled: isRestoredEnabled,
                     isUnarchiveEnabled: isUnarchiveEnabled,
                     isVfo1FoundationFeatureFlagEnabled: isVfo1FoundationFeatureFlagEnabled,

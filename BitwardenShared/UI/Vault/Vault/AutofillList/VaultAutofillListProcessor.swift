@@ -151,7 +151,10 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             }
         case let .vaultItemTapped(vaultItem):
             // Multiwarden: acts for the item's own account.
-            await MultiwardenAccountScope.run(vaultItem.multiwardenScope) { await vaultItemTapped(vaultItem) }
+            await MultiwardenAccountScope.run(vaultItem.multiwardenScope) {
+                await MultiwardenCombinedVault.rememberAccount(uri: appExtensionDelegate?.uri)
+                await vaultItemTapped(vaultItem)
+            }
         case .initFido2:
             if #available(iOSApplicationExtension 17.0, *) {
                 await initFido2State()
@@ -480,7 +483,7 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             let group = state.group
             let rpID = credentialProviderExtensionDelegate?.rpID
             MultiwardenAccountVaults.shared?.passkeyRequest = multiwardenPasskeyRequest
-            for try await vaultListData in try await MultiwardenCombinedVault.autofillList(mode: mode, { [uri] in
+            for try await vaultListData in try await MultiwardenCombinedVault.autofillList(mode: mode, uri: uri, { [uri] in
                 try await self.services.vaultRepository.ciphersAutofillPublisher(
                     availableFido2CredentialsPublisher: self.services
                         .fido2UserInterfaceHelper
@@ -789,7 +792,7 @@ extension VaultAutofillListProcessor {
 
             // Multiwarden: the next new passkey or login starts at this account.
             if !state.multiwardenSaveAccounts.accounts.isEmpty {
-                await MultiwardenCombinedVault.rememberSaveAccount(uri: credentialIdentity.relyingPartyIdentifier)
+                await MultiwardenCombinedVault.rememberAccount(uri: credentialIdentity.relyingPartyIdentifier)
             }
 
             credentialProviderExtensionDelegate.completeRegistrationRequest(

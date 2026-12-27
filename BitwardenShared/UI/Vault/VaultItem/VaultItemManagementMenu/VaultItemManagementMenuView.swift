@@ -24,6 +24,9 @@ struct VaultItemManagementMenuView: View {
     /// The flag for whether to show the move to organization options.
     let isMoveToOrganizationEnabled: Bool
 
+    /// Multiwarden: whether to show the copy or move to account option.
+    var isMultiwardenTransferEnabled = false
+
     /// The flag for whether to show the restore option.
     let isRestoreEnabled: Bool
 
@@ -65,6 +68,14 @@ struct VaultItemManagementMenuView: View {
                 Button(isVfo1FoundationFeatureFlagEnabled ? Localizations.move : Localizations.moveToOrganization) {
                     store.send(.moveToOrganization)
                 }
+            }
+
+            // Multiwarden: to another unlocked account.
+            if isMultiwardenTransferEnabled {
+                Button(MultiwardenStrings.transfer) {
+                    store.send(.multiwardenTransfer)
+                }
+                .accessibilityIdentifier("MultiwardenTransferButton")
             }
 
             if isArchiveEnabled {

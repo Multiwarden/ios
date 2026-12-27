@@ -4,8 +4,9 @@ import Foundation
 
 // MARK: - MultiwardenSaveAccounts
 
-/// Multiwarden: remembers which account a new login or passkey for a website was last saved in, so
-/// that the next one starts there. Does nothing while "Remember which account to save to" is off.
+/// Multiwarden: remembers which account was last used on a website, to save or to fill in a login or
+/// passkey. New ones start in that account ("Remember which account to save to") and AutoFill lists
+/// its items first ("Suggest the last used account first"). Nothing is remembered while both are off.
 ///
 /// Websites are stored as SHA-256 hashes, so there is no readable list of the ones you use.
 ///
@@ -22,14 +23,22 @@ struct MultiwardenSaveAccounts {
 
     // MARK: Methods
 
-    /// The account last used on a website.
+    /// The account whose items AutoFill lists first on a website.
+    ///
+    /// - Parameter uri: The website.
+    /// - Returns: The account's user ID, or `nil` if there is none.
+    ///
+    func suggestedUserId(for uri: String?) -> String? {
+        settings.preferLastUsedAccount ? lastUserId(for: uri) : nil
+    }
+
+    /// The account a new login or passkey for a website starts in.
     ///
     /// - Parameter uri: The website.
     /// - Returns: The account's user ID, or `nil` if there is none.
     ///
     func userId(for uri: String?) -> String? {
-        guard settings.rememberSaveAccount, let site = Self.siteKey(uri) else { return nil }
-        return settings.saveAccounts.last { $0.count == 2 && $0[0] == site }?[1]
+        settings.rememberSaveAccount ? lastUserId(for: uri) : nil
     }
 
     /// Remembers which account was used on a website.
@@ -40,7 +49,8 @@ struct MultiwardenSaveAccounts {
     ///   - knownUserIds: The accounts on this device. What is remembered for others is dropped.
     ///
     func remember(userId: String, for uri: String?, knownUserIds: Set<String>) {
-        guard settings.rememberSaveAccount, let site = Self.siteKey(uri) else { return }
+        guard settings.rememberSaveAccount || settings.preferLastUsedAccount,
+              let site = Self.siteKey(uri) else { return }
         let others = settings.saveAccounts.filter { entry in
             entry.count == 2 && entry[0] != site && knownUserIds.contains(entry[1])
         }
@@ -48,6 +58,13 @@ struct MultiwardenSaveAccounts {
     }
 
     // MARK: Private Methods
+
+    /// The account last used on a website.
+    ///
+    private func lastUserId(for uri: String?) -> String? {
+        guard let site = Self.siteKey(uri) else { return nil }
+        return settings.saveAccounts.last { $0.count == 2 && $0[0] == site }?[1]
+    }
 
     /// The hash a website is stored under: that of its domain, or of its host if it has none.
     ///

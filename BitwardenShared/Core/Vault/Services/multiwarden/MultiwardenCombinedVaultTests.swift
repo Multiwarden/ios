@@ -176,6 +176,18 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         XCTAssertEqual(synced, ["2"])
     }
 
+    /// `unlockedAccounts()` has the user's own names, with the email address when two are the same.
+    func test_unlockedAccounts_ownNames() async {
+        settings.setAccountOptions(MultiwardenAccountOptions(name: "Work"), userId: "2")
+        var accounts = await subject.unlockedAccounts()
+        XCTAssertEqual(accounts.map(\.scope.name), ["active@example.com", "Work"])
+        XCTAssertEqual(accounts.last?.initials, "WO")
+
+        settings.setAccountOptions(MultiwardenAccountOptions(name: "Work"), userId: "1")
+        accounts = await subject.unlockedAccounts()
+        XCTAssertEqual(accounts.map(\.scope.name), ["Work (active@example.com)", "Work (other@example.com)"])
+    }
+
     /// `unlockedAccounts()` names the server too when two accounts have the same email address.
     func test_unlockedAccounts_sameEmail() async {
         stateService.accounts = [

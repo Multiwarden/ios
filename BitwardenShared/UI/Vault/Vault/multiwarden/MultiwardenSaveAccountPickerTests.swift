@@ -54,6 +54,7 @@ class MultiwardenSaveAccountPickerTests: BitwardenTestCase {
                 isInExtension: true,
                 keychainRepository: MockKeychainRepository(),
                 organizationService: organizationService,
+                settings: settings,
                 stateService: stateService,
                 vaultTimeoutService: vaultTimeoutService,
             ),
@@ -81,6 +82,7 @@ class MultiwardenSaveAccountPickerTests: BitwardenTestCase {
     override func tearDown() async throws {
         try await super.tearDown()
 
+        MultiwardenAccountVaults.shared = nil
         MultiwardenCombinedVault.shared = nil
         appExtensionDelegate = nil
         settings = nil
@@ -135,6 +137,36 @@ class MultiwardenSaveAccountPickerTests: BitwardenTestCase {
         XCTAssertFalse(asks)
     }
 
+    /// The AutoFill list leaves out an account the user left out, and starts with the last used one.
+    func test_autofillList() async throws {
+        func shownAccounts() async throws -> [String] {
+            let list = try await MultiwardenCombinedVault.autofillList(mode: .passwords, uri: "https://example.com") {
+                Just(VaultListData(sections: [VaultListSection(
+                    id: "Passwords",
+                    items: [.fixture(cipherListView: .fixture(id: MultiwardenAccountScope.current?.userId))],
+                    name: "",
+                )]))
+                .setFailureType(to: Error.self)
+                .eraseToAnyPublisher()
+                .values
+            }
+            for try await data in list {
+                return data.sections.map(\.name)
+            }
+            return []
+        }
+        MultiwardenSaveAccounts(settings: settings)
+            .remember(userId: "2", for: "https://example.com", knownUserIds: ["1", "2"])
+
+        var accounts = try await shownAccounts()
+        XCTAssertEqual(accounts, ["other@example.com", "active@example.com"])
+
+        settings.setAccountOptions(MultiwardenAccountOptions(isSuggested: false), userId: "1")
+        MultiwardenAccountVaults.shared = MultiwardenCombinedVault.shared?.accountVaults
+        accounts = try await shownAccounts()
+        XCTAssertEqual(accounts, ["other@example.com"])
+    }
+
     /// `isInOtherAccount(_:)` looks in the accounts other than the active one.
     func test_isInOtherAccount() async {
         var checked = [String?]()
@@ -168,7 +200,7 @@ class MultiwardenSaveAccountPickerTests: BitwardenTestCase {
 
     /// The account in scope is remembered for the website.
     func test_rememberSaveAccount() async {
-        await MultiwardenCombinedVault.rememberSaveAccount(uri: "https://example.com")
+        await MultiwardenCombinedVault.rememberAccount(uri: "https://example.com")
 
         XCTAssertEqual(MultiwardenSaveAccounts(settings: settings).userId(for: "https://example.com"), "1")
     }

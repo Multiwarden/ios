@@ -502,7 +502,7 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
     /// Multiwarden: shows the Multiwarden settings page.
     ///
     private func showMultiwardenSettings() {
-        let view = MultiwardenSettingsView(store: Store(processor: MultiwardenSettingsProcessor()))
+        let view = MultiwardenSettingsView(store: Store(processor: MultiwardenSettingsProcessor(services: services)))
         let viewController = UIHostingController(rootView: view)
         viewController.navigationItem.largeTitleDisplayMode = .never
         stackNavigator?.push(viewController, navigationTitle: MultiwardenStrings.settingsTitle)

@@ -11,10 +11,12 @@ final class MultiwardenSettings {
 
     /// The keys the settings are stored under.
     private enum Key {
+        static let accountOptions = "multiwarden_account_options"
         static let combinedVault = "multiwarden_combined_vault"
         static let hidePremiumNotices = "multiwarden_hide_premium_notices"
         static let itemSort = "multiwarden_item_sort"
         static let lastUsed = "multiwarden_last_used"
+        static let preferLastUsedAccount = "multiwarden_prefer_last_used_account"
         static let rememberSaveAccount = "multiwarden_remember_save_account"
         static let saveAccounts = "multiwarden_last_account_by_site"
     }
@@ -30,6 +32,15 @@ final class MultiwardenSettings {
 
     /// Where the settings are stored.
     private let userDefaults: UserDefaults
+
+    /// What the user chose for each account, by its user ID. Accounts with the defaults are not in it.
+    private(set) var accountOptions: [String: MultiwardenAccountOptions] {
+        get {
+            userDefaults.data(forKey: Key.accountOptions)
+                .flatMap { try? JSONDecoder().decode([String: MultiwardenAccountOptions].self, from: $0) } ?? [:]
+        }
+        set { userDefaults.set(try? JSONEncoder().encode(newValue), forKey: Key.accountOptions) }
+    }
 
     /// Whether the vault shows every unlocked account's items together. It is chosen in the account
     /// switcher, not on the settings page. Off by default.
@@ -56,6 +67,13 @@ final class MultiwardenSettings {
         set { userDefaults.set(newValue, forKey: Key.lastUsed) }
     }
 
+    /// Whether AutoFill lists the items of the account that was used last on a website first. On by
+    /// default.
+    var preferLastUsedAccount: Bool {
+        get { userDefaults.object(forKey: Key.preferLastUsedAccount) as? Bool ?? true }
+        set { userDefaults.set(newValue, forKey: Key.preferLastUsedAccount) }
+    }
+
     /// Whether a new login starts at the account that was used last on its website. On by default.
     var rememberSaveAccount: Bool {
         get { userDefaults.object(forKey: Key.rememberSaveAccount) as? Bool ?? true }
@@ -76,5 +94,26 @@ final class MultiwardenSettings {
     ///
     init(userDefaults: UserDefaults) {
         self.userDefaults = userDefaults
+    }
+
+    // MARK: Methods
+
+    /// Whether AutoFill suggests the items of an account. It does, unless the user left it out.
+    ///
+    /// - Parameter userId: The account's user ID, or `nil` if it isn't known.
+    ///
+    func isSuggested(userId: String?) -> Bool {
+        userId.flatMap { accountOptions[$0] }?.isSuggested != false
+    }
+
+    /// Changes what is chosen for an account.
+    ///
+    /// - Parameters:
+    ///   - options: The choices.
+    ///   - userId: The account's user ID.
+    ///
+    func setAccountOptions(_ options: MultiwardenAccountOptions, userId: String) {
+        let options = options.normalized
+        accountOptions[userId] = options == MultiwardenAccountOptions() ? nil : options
     }
 }
