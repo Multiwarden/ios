@@ -111,6 +111,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | ---- | ---- |
 | `Configs/Common-bwpm.xcconfig` | Includes `multiwarden/Multiwarden.xcconfig` at the end, so every Password Manager target gets Multiwarden's bundle IDs, name and version. |
 | `Bitwarden/Application/Support/Info.plist`, `BitwardenAutoFillExtension/Application/Support/Info.plist`, `BitwardenWatchApp/Info.plist` | The app name comes from `BMPW_BUNDLE_DISPLAY_NAME` instead of a fixed "Bitwarden". |
+| `BitwardenShared/Core/Platform/Utilities/Constants.swift` | No limit on the number of accounts (upstream: five). |
 | `Bitwarden/Application/Services/ErrorReporter/ErrorReporterFactory.swift` | Release builds log errors on the device instead of sending them to Bitwarden's Crashlytics. |
 | `BitwardenWatchApp/ExtensionDelegate.swift` | Firebase (Bitwarden's Crashlytics project) is not started. |
 | `BitwardenShared/Core/Platform/Services/ServiceContainer.swift` | Creates `MultiwardenAccountVaults.shared` and `MultiwardenCombinedVault.shared` (always on in the extensions), and keeps the QuickType bar up to date with the other accounts. In tests they are `nil` (`ServiceContainerTests.swift` puts that back), so upstream's tests see Bitwarden's behaviour. |

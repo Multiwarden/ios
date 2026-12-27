@@ -57,7 +57,8 @@ extension Constants {
     static let loginRequestTimeoutMinutes = 15
 
     /// The maximum number of accounts permitted for a user.
-    static let maxAccounts = 5
+    /// Multiwarden: no limit (upstream 5).
+    static let maxAccounts = Int.max
 
     /// The maximum amount of KDF memory that can be used to unlock the user's vault in an app
     /// extension before the app should warn the user that the extension may hit its memory limit.
