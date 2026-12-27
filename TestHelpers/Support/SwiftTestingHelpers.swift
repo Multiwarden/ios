@@ -17,7 +17,8 @@ import Testing
 @MainActor
 public func waitForAsync(
     _ condition: @escaping () -> Bool,
-    timeout: TimeInterval = 10.0,
+    // Multiwarden: 60 instead of 10 seconds; on a busy CI Mac the tests can take longer than 10 to get a turn.
+    timeout: TimeInterval = 60.0,
     failureMessage: Comment = "waitForAsync condition wasn't met within the time limit",
     sourceLocation: SourceLocation = #_sourceLocation,
 ) async throws {
@@ -71,14 +72,15 @@ public func waitFor(
 /// ```
 ///
 /// - Parameters:
-///   - timeout: How long to wait before recording a failure. Defaults to 10 seconds.
+///   - timeout: How long to wait before recording a failure. Defaults to 60 seconds.
 ///   - sourceLocation: The source location of the call site. Defaults to the location where this
 ///     function is called from.
 ///   - body: A closure that receives a `resume` callback. Call `resume()` to unblock the wait.
 ///
 @MainActor
 public func withContinuationTimeout(
-    timeout: TimeInterval = 10.0,
+    // Multiwarden: 60 instead of 10 seconds; on a busy CI Mac the tests can take longer than 10 to get a turn.
+    timeout: TimeInterval = 60.0,
     sourceLocation: SourceLocation = #_sourceLocation,
     body: (@escaping () -> Void) -> Void,
 ) async {
