@@ -79,10 +79,16 @@ struct MultiwardenHealthView: View {
     /// What the password check found.
     private var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(summaryTitle)
-                .styleGuide(.title3, weight: .semibold)
-                .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
-                .accessibilityIdentifier("MultiwardenHealthSummary")
+            HStack(spacing: 12) {
+                if store.state.passwords == .checking {
+                    ProgressView()
+                        .accessibilityHidden(true)
+                }
+                Text(summaryTitle)
+                    .styleGuide(.title3, weight: .semibold)
+                    .foregroundColor(SharedAsset.Colors.textPrimary.swiftUIColor)
+                    .accessibilityIdentifier("MultiwardenHealthSummary")
+            }
 
             if store.state.passwords == .failed {
                 hint(MultiwardenStrings.healthScanFailedDescription)
