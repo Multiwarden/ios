@@ -80,10 +80,11 @@ class ProfileSwitcherSheetTests: BitwardenTestCase {
         XCTAssertFalse(subject.store.state.showsAddAccount)
     }
 
-    /// Tests the add account visibility at the maximum account limit
+    /// Tests the add account visibility at upstream's maximum account limit.
+    /// Multiwarden: there is no limit, so the row stays.
     @MainActor
     func test_addAccountRow_maximumAccounts() throws {
         processor.state = ProfileSwitcherState.maximumAccounts
-        XCTAssertFalse(subject.store.state.showsAddAccount)
+        XCTAssertTrue(subject.store.state.showsAddAccount)
     }
 }
