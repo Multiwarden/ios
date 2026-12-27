@@ -441,7 +441,12 @@ final class MultiwardenAccountVaults {
     ///
     private func decryptedLogins(userId: String) async -> [CipherView] {
         guard let ciphersClient = try? await clientService.vault(for: userId).ciphers() else { return [] }
-        return await logins(userId: userId).compactMap { try? ciphersClient.decrypt(cipher: $0) }
+        var ciphers = [CipherView]()
+        for login in await logins(userId: userId) {
+            guard let cipher = try? await ciphersClient.decrypt(cipher: login) else { continue }
+            ciphers.append(cipher)
+        }
+        return ciphers
     }
 
     /// The identities that the QuickType bar has now, if this iOS version tells.
