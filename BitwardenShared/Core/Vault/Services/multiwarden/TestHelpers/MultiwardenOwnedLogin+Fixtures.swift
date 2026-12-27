@@ -16,7 +16,7 @@ extension MultiwardenOwnedLogin {
         fido2Credentials: [Fido2CredentialView]? = nil,
         fields: [FieldView]? = nil,
         folderId: String? = nil,
-        match: UriMatchType? = nil,
+        match: BitwardenSdk.UriMatchType? = nil,
         notes: String? = nil,
         organizationId: String? = nil,
         password: String? = "password",
