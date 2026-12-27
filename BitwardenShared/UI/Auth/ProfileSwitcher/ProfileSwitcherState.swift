@@ -41,6 +41,13 @@ struct ProfileSwitcherState: Equatable {
     /// Multiwarden: whether Combined is on, or `nil` where the switcher doesn't offer it.
     var multiwardenIsCombined: Bool?
 
+    /// Multiwarden: every account in a fixed order while Combined is on, otherwise `nil`. The active
+    /// account is then only the one whose item was used last.
+    var multiwardenCombinedAccounts: [ProfileSwitcherItem]? {
+        guard multiwardenIsCombined == true else { return nil }
+        return accounts.sorted { ($0.email, $0.userId) < ($1.email, $1.userId) }
+    }
+
     /// A flag to indicate if an add account row should be visible.
     private let shouldAlwaysHideAddAccount: Bool
 
