@@ -29,8 +29,10 @@ on:
         default: false
 
 concurrency:
-  group: multiwarden-ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  # Releases and syncs (workflow_dispatch) get their own group, so they never wait for or lose to
+  # a push. A newer commit replaces the run of an older one, on pull requests and on main.
+  group: multiwarden-ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'workflow_dispatch' }}
 
 permissions:
   contents: write
@@ -139,7 +141,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [simulator, unsigned-ipa]
+        # GitHub runs only a few Macs at a time, so pull requests and main each build one kind (the
+        # unit tests build the app for the simulator too). Releases and syncs build both.
+        kind: >-
+          ${{ fromJSON(
+            github.event_name == 'pull_request' && '["unsigned-ipa"]' ||
+            github.ref == 'refs/heads/main' && github.event_name == 'push' && '["simulator"]' ||
+            '["simulator", "unsigned-ipa"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
