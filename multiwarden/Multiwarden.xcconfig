@@ -20,4 +20,4 @@ DEVELOPMENT_TEAM =
 // build number, so Settings -> About shows "2026.12.0 (1)" for Multiwarden 2026.12.0.1.
 // The upstream sync workflow updates both lines together with multiwarden/version.json.
 MARKETING_VERSION = 2026.12.0
-CURRENT_PROJECT_VERSION = 1
+CURRENT_PROJECT_VERSION = 2
