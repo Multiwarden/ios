@@ -15,6 +15,7 @@ class ServiceContainerTests: BitwardenTestCase {
 
         MultiwardenAccountVaults.shared = nil
         MultiwardenCombinedVault.shared = nil
+        MultiwardenTransfer.shared = nil
     }
 
     // MARK: Tests

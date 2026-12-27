@@ -31,6 +31,9 @@ struct ViewItemState: Equatable, Sendable {
     /// A flag indicating if the user has Premium features.
     var hasPremiumFeatures = false
 
+    /// Multiwarden: whether the item can go to another unlocked account.
+    var isMultiwardenTransferOffered = false
+
     /// The view's navigation title.
     var navigationTitle: String {
         guard let item = loadingState.data else { return "" }

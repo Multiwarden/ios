@@ -141,7 +141,8 @@ extension Alert {
         }
 
         return Alert(
-            title: [item.email, item.webVault].joined(separator: "\n"),
+            // Multiwarden: the user's own name for it, if there is one.
+            title: [item.multiwardenLabel, item.webVault].joined(separator: "\n"),
             message: nil,
             preferredStyle: .actionSheet,
             alertActions: alertActions + [AlertAction(title: Localizations.cancel, style: .cancel)],
@@ -236,7 +237,8 @@ extension Alert {
         Alert(
             title: Localizations.logOut,
             message: Localizations.logoutConfirmation + "\n\n"
-                + [profile.email, profile.webVault].joined(separator: "\n"),
+                // Multiwarden: the user's own name for it, if there is one.
+                + [profile.multiwardenLabel, profile.webVault].joined(separator: "\n"),
             alertActions: [
                 AlertAction(title: Localizations.yes, style: .default) { _ in await action() },
                 AlertAction(title: Localizations.cancel, style: .cancel),
@@ -311,7 +313,8 @@ extension Alert {
         Alert(
             title: Localizations.removeAccount,
             message: Localizations.removeAccountConfirmation + "\n\n"
-                + [profile.email, profile.webVault].joined(separator: "\n"),
+                // Multiwarden: the user's own name for it, if there is one.
+                + [profile.multiwardenLabel, profile.webVault].joined(separator: "\n"),
             alertActions: [
                 AlertAction(title: Localizations.yes, style: .default) { _ in await action() },
                 AlertAction(title: Localizations.cancel, style: .cancel),

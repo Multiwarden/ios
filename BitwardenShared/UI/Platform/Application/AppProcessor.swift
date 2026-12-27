@@ -255,6 +255,8 @@ public class AppProcessor {
                 try await provideCredential(for: id, repromptPasswordValidated: repromptPasswordValidated)
             }
         }
+        // Multiwarden: AutoFill lists this account first the next time.
+        await MultiwardenCombinedVault.rememberAccount(uri: appExtensionDelegate?.multiwardenSuggestionURI)
         return try await services.autofillCredentialService.provideCredential(
             for: id,
             autofillCredentialServiceDelegate: self,
@@ -280,6 +282,8 @@ public class AppProcessor {
                 try await provideOTPCredential(for: id, repromptPasswordValidated: repromptPasswordValidated)
             }
         }
+        // Multiwarden: AutoFill lists this account first the next time.
+        await MultiwardenCombinedVault.rememberAccount(uri: appExtensionDelegate?.multiwardenSuggestionURI)
         return try await services.autofillCredentialService.provideOTPCredential(
             for: id,
             autofillCredentialServiceDelegate: self,
@@ -874,6 +878,8 @@ public extension AppProcessor {
                 return try await provideFido2Credential(for: passkeyRequest)
             }
         }
+        // Multiwarden: AutoFill lists this account first the next time.
+        await MultiwardenCombinedVault.rememberAccount(uri: appExtensionDelegate?.multiwardenSuggestionURI)
         return try await services.autofillCredentialService.provideFido2Credential(
             for: passkeyRequest,
             autofillCredentialServiceDelegate: self,

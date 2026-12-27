@@ -39,6 +39,26 @@ struct MultiwardenSettingsTests {
 
     // MARK: Tests
 
+    /// What is chosen for an account is stored, with a name that can be shown.
+    @Test
+    func accountOptions() {
+        #expect(settings.isSuggested(userId: "1"))
+        #expect(settings.isSuggested(userId: nil))
+
+        settings.setAccountOptions(MultiwardenAccountOptions(isSuggested: false, name: "  My work "), userId: "1")
+
+        #expect(!settings.isSuggested(userId: "1"))
+        #expect(settings.isSuggested(userId: "2"))
+        #expect(settings.accountOptions["1"]?.name == "My work")
+        #expect(settings.accountOptions["1"]?.initials == "MW")
+
+        settings.setAccountOptions(MultiwardenAccountOptions(name: String(repeating: "a", count: 50)), userId: "1")
+        #expect(settings.accountOptions["1"]?.name?.count == MultiwardenAccountOptions.maxNameLength)
+
+        settings.setAccountOptions(MultiwardenAccountOptions(name: " "), userId: "1")
+        #expect(settings.accountOptions.isEmpty)
+    }
+
     /// Premium notices are shown until the user hides them, and the choice is stored.
     @Test
     func hidePremiumNotices_isStored() throws {

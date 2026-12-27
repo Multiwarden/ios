@@ -24,18 +24,25 @@ extension MultiwardenAccount {
     /// - Parameters:
     ///   - account: The account.
     ///   - isActiveAccount: Whether it is Bitwarden's active account.
-    ///   - showsServer: Whether its name includes the server, because another account has the same
-    ///     email address.
+    ///   - isNameShared: Whether another account has the same name, so that more is needed to tell
+    ///     them apart: the email address with the user's own name, or else the server.
+    ///   - settings: The user's own names for accounts.
     ///
-    init(account: Account, isActiveAccount: Bool, showsServer: Bool = false) {
+    init(
+        account: Account,
+        isActiveAccount: Bool,
+        isNameShared: Bool = false,
+        settings: MultiwardenSettings = .shared,
+    ) {
         let urls = account.settings.environmentUrls ?? .defaultUS
-        var name = account.profile.email
-        if showsServer, let host = urls.webVaultHost {
-            name += " (\(host))"
+        let options = settings.accountOptions[account.profile.userId]
+        var name = options?.name ?? account.profile.email
+        if isNameShared, let detail = options?.name == nil ? urls.webVaultHost : account.profile.email {
+            name += " (\(detail))"
         }
         self.init(
             color: account.profile.avatarColor.map { Color(hex: $0) } ?? account.profile.userId.hashColor,
-            initials: account.initials(),
+            initials: options?.initials ?? account.initials(),
             scope: MultiwardenAccountScope(
                 environmentURLs: urls,
                 isActiveAccount: isActiveAccount,

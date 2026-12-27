@@ -354,8 +354,10 @@ class DefaultAutofillCredentialService {
         do {
             await flightRecorder.log("[AutofillCredentialService] Replacing all credential identities")
 
+            // Multiwarden: nothing of the active account if the user left it out of AutoFill.
+            let multiwardenIsSuggested = await MultiwardenAccountVaults.isSuggested(stateService: stateService)
             let decryptedCiphers = try await cipherService.fetchAllCiphers()
-                .filter { $0.type == .login && !$0.isHidden }
+                .filter { $0.type == .login && !$0.isHidden && multiwardenIsSuggested }
                 .asyncMap { cipher in
                     try await self.clientService.vault().ciphers().decrypt(cipher: cipher)
                 }
@@ -377,6 +379,7 @@ class DefaultAutofillCredentialService {
                         credentialStore: fido2CredentialStore,
                     )
                     .credentialsForAutofill()
+                    .filter { _ in multiwardenIsSuggested } // Multiwarden: see above.
                     .compactMap { $0.toFido2CredentialIdentity() }
                 identities.append(contentsOf: fido2Identities)
 
@@ -793,6 +796,8 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
 
         do {
+            // Multiwarden: not for an account that the user left out of AutoFill.
+            guard await MultiwardenAccountVaults.isSuggested(stateService: stateService) else { return }
             let identities = try await getCredentialIdentities(from: cipher)
             try await identityStore.saveCredentialIdentities(identities)
 

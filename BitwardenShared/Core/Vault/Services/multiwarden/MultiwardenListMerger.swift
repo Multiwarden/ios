@@ -24,10 +24,17 @@ enum MultiwardenListMerger {
     /// Puts the accounts' AutoFill lists below each other, each section named with its account. An
     /// organization's item that several accounts can see is listed once.
     ///
-    /// - Parameter lists: Each account's list, the active account's first.
+    /// - Parameters:
+    ///   - lists: Each account's list, the active account's first.
+    ///   - firstUserId: The account to put before the others, if any.
     /// - Returns: The list to show.
     ///
-    static func autofillLists(_ lists: AccountLists<VaultListData>) -> VaultListData {
+    static func autofillLists(
+        _ lists: AccountLists<VaultListData>,
+        firstUserId: String? = nil,
+    ) -> VaultListData {
+        let lists = lists.filter { $0.account.scope.userId == firstUserId }
+            + lists.filter { $0.account.scope.userId != firstUserId }
         var seen = Set<String>()
         var sections = [VaultListSection]()
         for (account, list) in lists {

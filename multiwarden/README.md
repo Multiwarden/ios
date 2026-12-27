@@ -37,6 +37,10 @@ What the user sees:
   account that owns it. If that account never locks, this also works while the active account is
   locked. Otherwise the active account is unlocked first, and Face ID is asked for the item's
   account only if that didn't unlock it too. iOS decides what a suggestion looks like, so it can't name the account.
+- **Leave an account out.** Settings → Multiwarden can leave an account out of AutoFill. Its items are
+  not in the list or the QuickType bar then, but searching the list still finds them.
+- **Last used account first.** On each website, the list starts with the account last used there, to
+  fill in or to save (`MultiwardenSaveAccounts`). iOS chooses the order in the QuickType bar.
 - The QuickType bar follows another account when it is unlocked, and when the active account's items
   change. A locked account keeps its suggestions, as the active account does in Bitwarden.
 
@@ -65,6 +69,22 @@ publishers keep the scope they were made in. Pressing an item in Combined runs B
 the item's scope, and everything that follows from it (viewing, editing, moving, deleting) stays in
 that account. No account is switched.
 
+### Copying and moving items between accounts
+
+"Copy or move to account" in the menu of an item's screen (`MultiwardenTransferFlow`,
+`MultiwardenTransfer`) decrypts the item and encrypts it again with the other account's key, so it also
+works between servers. Passkeys, attachments and earlier passwords go along; the folder doesn't. The
+copy is read back from the server and compared with the original, files included, and removed again
+when something differs. A move puts the original in the trash after that, unless it was changed in the
+meantime. An organization's item can only be copied, by someone who manages its collection, and an
+account whose organization doesn't allow personal items isn't offered.
+
+### The user's own names for accounts
+
+`MultiwardenAccountOptions` has a name for each account, chosen in Settings → Multiwarden. It is stored
+on the device only and replaces the email address wherever Multiwarden or the account switcher names an
+account. The unlock screen keeps the email address.
+
 Known limits: a client certificate (mTLS) is only sent for the active account, and Premium and
 "new item type" checks in the lists are the active account's.
 
@@ -91,7 +111,10 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenCombinedVault.swift`, `MultiwardenListMerger.swift`, `MultiwardenAccount.swift` | Combined: which accounts, their lists, merging them, and the label of an account. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/` | What the vault and Send screens call for Combined, the account avatar, the Combined row and the banner on an item's screen. |
 | `BitwardenShared/Core/Platform/multiwarden/MultiwardenSettings.swift` | The settings that only exist in Multiwarden: device-wide, in the app group's user defaults so the extensions read them too. |
-| `BitwardenShared/Core/Platform/multiwarden/MultiwardenSaveAccounts.swift` | The account last used for a new login or passkey on each website, with hashed keys. |
+| `BitwardenShared/Core/Platform/multiwarden/MultiwardenAccountOptions.swift` | The user's own name for each account, and whether AutoFill suggests its items. |
+| `BitwardenShared/Core/Platform/multiwarden/MultiwardenSaveAccounts.swift` | The account last used on each website, to save or to fill in, with hashed keys. |
+| `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenTransfer.swift`, `MultiwardenCipherContent.swift`, `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenTransferFlow.swift` | Copying and moving items between accounts (see above), and its questions. |
+| `BitwardenShared/UI/Autofill/Application/multiwarden/MultiwardenSuggestionURI.swift` | The website of a picked QuickType suggestion. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenSaveAccountPicker.swift`, `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountChoosing.swift` | "Save to account" in the AutoFill extension. |
 | `BitwardenShared/UI/Vault/Vault/multiwarden/MultiwardenItemSort.swift`, `BitwardenShared/Core/Platform/multiwarden/MultiwardenLastUsed.swift` | The order of the vault's items, and when each was last used on this device. |
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenHealthReport.swift`, `MultiwardenDuplicateGroup.swift`, `MultiwardenHealthVault.swift` | Health: checks the passwords, and finds and merges duplicate logins, across the unlocked accounts. |
@@ -121,10 +144,12 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Platform/Application/AppProcessor.swift` (`registerExistingPasswordCredential`, `savePasswordCredential`) | A login iOS offers to save is looked for in every unlocked account, and is only saved without asking when one account is unlocked. |
 | `BitwardenShared/Core/Vault/Helpers/VaultListDirectors/CombinedMultipleAutofillVaultListDirectorStrategy.swift` | Another account's passkeys in the AutoFill list come from its own vault. |
 | `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift`, `BitwardenKit/Core/Platform/Services/KeychainServiceFacade.swift` | In the AutoFill extension, one Face ID prompt unlocks every account that uses it. |
-| `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other accounts' logins, passkeys and verification codes. Passkey sign-in answers the SDK for the passkey's account. |
+| `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other accounts' logins, passkeys and verification codes, and not those of an account that is left out. Passkey sign-in answers the SDK for the passkey's account. |
 | `BitwardenShared/Core/Billing/Services/BillingService.swift` | "Hide Premium notices": the "Upgrade to Premium" and "Upgraded to Premium" cards are not offered. The card about a problem with an existing subscription still is. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Health and Multiwarden pages. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Health and Multiwarden rows below About, their pages and the items opened from Health. |
+| `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift` (`profileItem`), `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherItem.swift`, `ProfileSwitcherRow.swift`), `BitwardenShared/UI/Auth/Extensions/Alert+Auth.swift` | The user's own name for an account in the account switcher, and when locking, logging out or removing it. |
+| `BitwardenShared/UI/Vault/VaultItem/VaultItemManagementMenu/` (`VaultItemManagementMenuView.swift`, `VaultItemManagementMenuAction.swift`), `ViewItem/` (`ViewItemProcessor.swift`, `ViewItemState.swift`, `ViewItemView.swift`), `AddEditItem/AddEditItemProcessor.swift` | "Copy or move to account" in the menu of an item's screen. |
 | `BitwardenShared/UI/Vault/Vault/VaultList/` (`VaultListProcessor.swift`, `VaultListView.swift`, `VaultListAction.swift`, `VaultListState.swift`), `../VaultGroup/` (the same four) | The sort button, and the lists and search results in the chosen order. |
 | `BitwardenShared/Core/Platform/Services/EventService.swift` | Remembers when an item is opened, copied or filled, for "Recently used". |
 | `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. A screen acts for the account chosen on it, if it has "Save to account". |

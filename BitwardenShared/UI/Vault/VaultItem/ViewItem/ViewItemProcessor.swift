@@ -533,6 +533,10 @@ private extension ViewItemProcessor {
             coordinator.navigate(to: .editCollections(cipher), context: self)
         case .moveToOrganization:
             coordinator.navigate(to: .moveToOrganization(cipher), context: self)
+        case .multiwardenTransfer: // Multiwarden: copies or moves it to another account.
+            Task {
+                await MultiwardenTransferFlow(coordinator: coordinator).start(with: cipher)
+            }
         case .restore:
             showRestoreItemConfirmation()
         }
@@ -708,6 +712,9 @@ private extension ViewItemProcessor {
 
                     newState.loadingState = .data(itemState)
                 }
+
+                // Multiwarden: whether it can go to another account.
+                newState.isMultiwardenTransferOffered = await MultiwardenTransfer.isOffered(for: cipher)
 
                 // Carry over any toast, so that a toast shown in response to saving the item isn't
                 // cleared out from under the user by the cipher update that the save triggers.

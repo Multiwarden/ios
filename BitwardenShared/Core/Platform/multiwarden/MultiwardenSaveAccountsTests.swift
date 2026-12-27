@@ -56,10 +56,27 @@ struct MultiwardenSaveAccountsTests {
         #expect(subject.userId(for: "https://example.com") == "2")
     }
 
-    /// Nothing is remembered or offered while the setting is off.
+    /// The account is used to fill in and to save, each with its own setting.
+    @Test
+    func suggestedUserId() {
+        settings.rememberSaveAccount = false
+        subject.remember(userId: "1", for: "https://example.com", knownUserIds: ["1"])
+
+        #expect(subject.suggestedUserId(for: "https://example.com") == "1")
+        #expect(subject.userId(for: "https://example.com") == nil)
+
+        settings.preferLastUsedAccount = false
+        settings.rememberSaveAccount = true
+
+        #expect(subject.suggestedUserId(for: "https://example.com") == nil)
+        #expect(subject.userId(for: "https://example.com") == "1")
+    }
+
+    /// Nothing is remembered or offered while the settings are off.
     @Test
     func rememberSaveAccount_off() {
         subject.remember(userId: "1", for: "https://example.com", knownUserIds: ["1"])
+        settings.preferLastUsedAccount = false
         settings.rememberSaveAccount = false
 
         subject.remember(userId: "1", for: "https://bitwarden.com", knownUserIds: ["1"])

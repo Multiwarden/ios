@@ -1292,6 +1292,8 @@ extension DefaultAuthRepository: AuthRepository {
         }
 
         let canBeLocked = await canBeLocked(userId: account.profile.userId)
+        // Multiwarden: the user's own name for the account.
+        let multiwardenOptions = MultiwardenSettings.shared.accountOptions[account.profile.userId]
 
         return ProfileSwitcherItem(
             canBeLocked: canBeLocked,
@@ -1299,8 +1301,9 @@ extension DefaultAuthRepository: AuthRepository {
             email: account.profile.email,
             isLoggedOut: !isAuthenticated,
             isUnlocked: displayAsUnlocked,
+            multiwardenName: multiwardenOptions?.name,
             userId: account.profile.userId,
-            userInitials: account.initials(),
+            userInitials: multiwardenOptions?.initials ?? account.initials(),
             webVault: account.settings.environmentUrls?.webVaultHost ?? "",
         )
     }

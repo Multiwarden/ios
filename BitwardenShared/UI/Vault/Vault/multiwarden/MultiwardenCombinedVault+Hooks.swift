@@ -39,19 +39,32 @@ extension MultiwardenCombinedVault {
         return combined.combine(makeList, merge: MultiwardenListMerger.vaultLists)
     }
 
-    /// The AutoFill list.
+    /// The AutoFill list, without the accounts the user left out. The account last used on the
+    /// website comes first.
     ///
     /// - Parameters:
     ///   - mode: What the list is for.
+    ///   - uri: The website.
     ///   - makeList: Makes the list with Bitwarden's code.
     /// - Returns: The list to show.
     ///
     static func autofillList(
         mode: AutofillListMode,
+        uri: String?,
         _ makeList: @escaping @MainActor () async throws -> ListPublisher<VaultListData>,
     ) async throws -> ListPublisher<VaultListData> {
         guard let combined = sharedOutsideScope, mode.multiwardenIsCombined else { return try await makeList() }
-        return combined.combine(makeList, merge: MultiwardenListMerger.autofillLists)
+        return combined.combine {
+            guard await MultiwardenAccountVaults.isSuggested(stateService: combined.stateService) else {
+                return Just(VaultListData()).setFailureType(to: Error.self).eraseToAnyPublisher().values
+            }
+            return try await makeList()
+        } merge: { lists in
+            MultiwardenListMerger.autofillLists(
+                lists,
+                firstUserId: combined.saveAccounts.suggestedUserId(for: uri),
+            )
+        }
     }
 
     /// The organizations to filter the vault by.

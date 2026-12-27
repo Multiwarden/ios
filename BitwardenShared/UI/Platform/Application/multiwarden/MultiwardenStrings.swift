@@ -16,6 +16,19 @@ import Foundation
 enum MultiwardenStrings {
     // MARK: Accounts
 
+    static var accountAutofill: String {
+        text("multiwardenAccountAutofill", "Suggest this account's items on websites")
+    }
+
+    static var accountAutofillHint: String {
+        text("multiwardenAccountAutofillHint", "When off, you can still find its items in the vault.")
+    }
+
+    static var accountName: String { text("multiwardenAccountName", "Your name for this account") }
+    static var accountNameHint: String {
+        text("multiwardenAccountNameHint", "Shown instead of the email address, only on this device.")
+    }
+
     static var chooseVault: String { text("multiwardenChooseVault", "Save to which vault?") }
     static var chooseVaultDescription: String {
         text("multiwardenChooseVaultDesc", "Choose the account this item is saved in.")
@@ -23,7 +36,39 @@ enum MultiwardenStrings {
 
     static var combined: String { text("multiwardenCombined", "Combined") }
     static var combinedDescription: String { text("multiwardenCombinedDesc", "All unlocked accounts together") }
+    static var preferLastAccount: String {
+        text("multiwardenPreferLastAccount", "Suggest the last used account first")
+    }
+
+    static var preferLastAccountHint: String {
+        text(
+            "multiwardenPreferLastAccountHint",
+            "On each website, items from the account you last used there come first.",
+        )
+    }
+
     static var saveToAccount: String { text("multiwardenSaveToAccount", "Save to account") }
+    static var transfer: String { text("multiwardenTransfer", "Copy or move to account") }
+    static var transferBusy: String { text("multiwardenTransferBusy", "Keep this window open until it's done.") }
+    static var transferCopyOnly: String {
+        text(
+            "multiwardenTransferCopyOnly",
+            "This item belongs to an organization, so it can only be copied. Passkeys and attachments go along.",
+        )
+    }
+
+    static var transferDescription: String {
+        text(
+            "multiwardenTransferDesc",
+            "Passkeys and attachments go along, folders don't. When you move an item, the original goes to the "
+                + "trash once the copy is complete.",
+        )
+    }
+
+    static var transferNotAllowed: String {
+        text("multiwardenTransferNotAllowed", "An organization's rules don't allow copying this item.")
+    }
+
     static var vault: String { text("multiwardenVault", "Vault:") }
 
     // MARK: Health
@@ -196,6 +241,29 @@ enum MultiwardenStrings {
             text("multiwardenReasonOrganization", "A copy belongs to an organization")
         case .password:
             text("multiwardenReasonPassword", "The copies have different passwords")
+        }
+    }
+
+    static func transferResult(_ result: MultiwardenTransfer.Result, account: String) -> String {
+        switch result {
+        case .copied:
+            text("multiwardenTransferCopied", "Item copied to %1$@", account)
+        case .failed:
+            text("multiwardenTransferFailed", "The item could not be copied. The original has not changed.")
+        case .failedWithLeftover:
+            text(
+                "multiwardenTransferLeftover",
+                "The copy in %1$@ is incomplete, so delete it. The original has not changed.",
+                account,
+            )
+        case .moved:
+            text("multiwardenTransferMoved", "Item moved to %1$@", account)
+        case .originalKept:
+            text(
+                "multiwardenTransferOriginalKept",
+                "Item copied to %1$@, but the original is still in its account.",
+                account,
+            )
         }
     }
 

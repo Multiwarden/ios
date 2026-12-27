@@ -37,13 +37,15 @@ final class MultiwardenCombinedVault {
     /// Remembers which account something new was last saved in.
     let saveAccounts: MultiwardenSaveAccounts
 
+    /// The user's choices.
+    let settings: MultiwardenSettings
+
     /// The accounts.
     let stateService: StateService
 
     private let errorReporter: ErrorReporter
     private let isAlwaysOn: Bool
     private let organizationService: OrganizationService
-    private let settings: MultiwardenSettings
 
     /// Reads the accounts' items.
     let accountVaults: MultiwardenAccountVaults
@@ -120,12 +122,14 @@ final class MultiwardenCombinedVault {
             let otherIds = await accountVaults.otherUnlockedAccounts().map(\.userId)
             let others = allAccounts.filter { otherIds.contains($0.profile.userId) }
             let unlocked = [activeAccount] + others
-            return unlocked.map { account in
-                let isEmailShared = unlocked.filter { $0.profile.email == account.profile.email }.count > 1
-                return MultiwardenAccount(
+            let options = settings.accountOptions
+            let names = unlocked.map { options[$0.profile.userId]?.name ?? $0.profile.email }
+            return zip(unlocked, names).map { account, name in
+                MultiwardenAccount(
                     account: account,
                     isActiveAccount: account.profile.userId == activeAccount.profile.userId,
-                    showsServer: isEmailShared,
+                    isNameShared: names.count(where: { $0 == name }) > 1,
+                    settings: settings,
                 )
             }
         }
@@ -142,6 +146,12 @@ final class MultiwardenCombinedVault {
         let unlocked = await unlockedAccounts()
         accounts = isOn && unlocked.count > 1 ? unlocked : []
         return accounts
+    }
+
+    /// Shows the accounts' names again after the user changed one.
+    ///
+    func accountNamesChanged() {
+        settingSubject.send(())
     }
 
     /// Whether the account switcher offers Combined: `nil` if it doesn't, otherwise whether it is on.

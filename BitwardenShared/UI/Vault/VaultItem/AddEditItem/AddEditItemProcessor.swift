@@ -553,6 +553,9 @@ final class AddEditItemProcessor: StateProcessor<// swiftlint:disable:this type_
             coordinator.navigate(to: .editCollections(state.cipher), context: self)
         case .moveToOrganization:
             coordinator.navigate(to: .moveToOrganization(state.cipher), context: self)
+        case .multiwardenTransfer:
+            // Multiwarden: only shown when viewing an item.
+            break
         case .restore:
             // No-op: the restore button isn't shown when editing an item.
             break
@@ -1328,7 +1331,7 @@ extension AddEditItemProcessor: MultiwardenAccountChoosing {
     ///
     private func rememberMultiwardenSaveAccount() async {
         guard !state.multiwardenSaveAccounts.accounts.isEmpty else { return }
-        await MultiwardenCombinedVault.rememberSaveAccount(uri: multiwardenSite)
+        await MultiwardenCombinedVault.rememberAccount(uri: multiwardenSite)
     }
 }
 

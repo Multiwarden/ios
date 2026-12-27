@@ -21,6 +21,9 @@ struct ProfileSwitcherItem: Equatable, Hashable {
     /// The the locked state of an account profile.
     var isUnlocked: Bool
 
+    /// Multiwarden: the user's own name for the account.
+    var multiwardenName: String?
+
     /// The color to use for the profile icon text.
     var profileIconTextColor: Color {
         color.isLight() ? .black : .white

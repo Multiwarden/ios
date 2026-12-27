@@ -53,6 +53,7 @@ final class MultiwardenAccountVaults {
     private let isInExtension: Bool
     private let keychainRepository: KeychainRepository
     private let organizationService: OrganizationService
+    private let settings: MultiwardenSettings
     private let stateService: StateService
     private let vaultTimeoutService: VaultTimeoutService
 
@@ -73,6 +74,7 @@ final class MultiwardenAccountVaults {
     ///   - isInExtension: Whether this runs in one of the app's extensions.
     ///   - keychainRepository: Holds each never-lock account's key.
     ///   - organizationService: Each account's organizations, for their keys.
+    ///   - settings: Which accounts are left out of AutoFill, and the user's own names for them.
     ///   - stateService: The accounts.
     ///   - vaultTimeoutService: Which accounts are unlocked.
     ///
@@ -86,6 +88,7 @@ final class MultiwardenAccountVaults {
         isInExtension: Bool,
         keychainRepository: KeychainRepository,
         organizationService: OrganizationService,
+        settings: MultiwardenSettings = .shared,
         stateService: StateService,
         vaultTimeoutService: VaultTimeoutService,
     ) {
@@ -98,6 +101,7 @@ final class MultiwardenAccountVaults {
         self.isInExtension = isInExtension
         self.keychainRepository = keychainRepository
         self.organizationService = organizationService
+        self.settings = settings
         self.stateService = stateService
         self.vaultTimeoutService = vaultTimeoutService
     }
@@ -159,6 +163,12 @@ final class MultiwardenAccountVaults {
             errorReporter.log(error: error)
             return false
         }
+    }
+
+    /// Acts for an account other than the active one.
+    ///
+    private func scope(of account: Account) -> MultiwardenAccountScope {
+        MultiwardenAccount(account: account, isActiveAccount: false, settings: settings).scope
     }
 
     /// Whether an account's vault timeout is "Never".
@@ -231,7 +241,7 @@ final class MultiwardenAccountVaults {
                await (try? vaultTimeoutService.hasPassedSessionTimeout(userId: userId)) != false {
                 continue
             }
-            scopes.append(MultiwardenAccount(account: account, isActiveAccount: false).scope)
+            scopes.append(scope(of: account))
         }
         return scopes
     }
@@ -268,7 +278,7 @@ final class MultiwardenAccountVaults {
         }
         for account in await otherAccounts() {
             guard await hasItem(id: id, userId: account.profile.userId) else { continue }
-            return MultiwardenAccount(account: account, isActiveAccount: false).scope
+            return scope(of: account)
         }
         return nil
     }
@@ -305,6 +315,16 @@ final class MultiwardenAccountVaults {
 
     // MARK: QuickType bar
 
+    /// Whether AutoFill suggests the items of the account the code acts for.
+    ///
+    /// - Parameter stateService: The accounts.
+    ///
+    static func isSuggested(stateService: StateService) async -> Bool {
+        guard let shared else { return true }
+        let userId = try? await stateService.getActiveAccountId()
+        return shared.settings.isSuggested(userId: userId)
+    }
+
     /// Updates the QuickType bar whenever another account is unlocked or logged out while the
     /// active account is unlocked. Bitwarden itself updates it for the active account.
     ///
@@ -336,8 +356,9 @@ final class MultiwardenAccountVaults {
     }
 
     /// The other accounts' credential identities for the QuickType bar: logins, passkeys and
-    /// verification codes. Only accounts that the AutoFill extension can unlock take part. A locked
-    /// account keeps the ones it has, as Bitwarden's active account does.
+    /// verification codes. Only accounts that the AutoFill extension can unlock take part, and not
+    /// those the user left out. A locked account keeps the ones it has, as Bitwarden's active account
+    /// does.
     ///
     /// - Parameters:
     ///   - activeItemIds: The active account's items, which are registered already.
@@ -354,8 +375,8 @@ final class MultiwardenAccountVaults {
         var identities = [ASCredentialIdentity]()
         var seenItemIds = activeItemIds
         for account in await otherAccounts() {
-            guard await canBeUnlockedInExtension(account) else { continue }
-            let scope = MultiwardenAccount(account: account, isActiveAccount: false).scope
+            guard await takesPartInQuickType(account) else { continue }
+            let scope = scope(of: account)
             var accountIdentities = [ASCredentialIdentity]()
             if await vaultTimeoutService.isLocked(userId: scope.userId) {
                 let itemIds = await Set(logins(userId: scope.userId).compactMap(\.id))
@@ -397,7 +418,7 @@ final class MultiwardenAccountVaults {
     func passwordCredentialIdentities(excluding activeItemIds: Set<String>) async -> [ASPasswordCredentialIdentity] {
         var identities = [ASPasswordCredentialIdentity]()
         for account in await otherAccounts() {
-            guard await canBeUnlockedInExtension(account) else { continue }
+            guard await takesPartInQuickType(account) else { continue }
             let userId = account.profile.userId
             guard await !vaultTimeoutService.isLocked(userId: userId) else { continue }
             for login in await decryptedLogins(userId: userId) {
@@ -442,6 +463,14 @@ final class MultiwardenAccountVaults {
     }
 
     // MARK: Private Methods
+
+    /// Whether an account takes part in the QuickType bar: the user didn't leave it out, and the
+    /// AutoFill extension can unlock it.
+    ///
+    private func takesPartInQuickType(_ account: Account) async -> Bool {
+        guard settings.isSuggested(userId: account.profile.userId) else { return false }
+        return await canBeUnlockedInExtension(account)
+    }
 
     /// Whether the AutoFill extension can unlock an account. An account with the vault timeout
     /// "Never" is unlocked here if it wasn't yet.

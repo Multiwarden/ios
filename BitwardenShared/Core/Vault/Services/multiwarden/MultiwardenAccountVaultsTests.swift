@@ -28,6 +28,7 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
     var fido2CredentialStore: MockFido2CredentialStore!
     var keychainRepository: MockKeychainRepository!
     var organizationService: MockOrganizationService!
+    var settings: MultiwardenSettings!
     var stateService: MockStateService!
     var subject: MultiwardenAccountVaults!
     var vaultTimeoutService: MockVaultTimeoutService!
@@ -50,6 +51,7 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         fido2CredentialStore = MockFido2CredentialStore()
         keychainRepository = MockKeychainRepository()
         organizationService = MockOrganizationService()
+        settings = .fixture()
         stateService = MockStateService()
         vaultTimeoutService = MockVaultTimeoutService()
 
@@ -67,6 +69,7 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
             isInExtension: true,
             keychainRepository: keychainRepository,
             organizationService: organizationService,
+            settings: settings,
             stateService: stateService,
             vaultTimeoutService: vaultTimeoutService,
         )
@@ -85,6 +88,7 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         fido2CredentialStore = nil
         keychainRepository = nil
         organizationService = nil
+        settings = nil
         stateService = nil
         subject = nil
         vaultTimeoutService = nil
@@ -224,6 +228,42 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         )
 
         XCTAssertTrue(identities.isEmpty)
+    }
+
+    /// `credentialIdentities(excluding:registered:passkeys:)` leaves out an account that the user left
+    /// out of AutoFill, also what is registered for it.
+    @available(iOS 17.0, *)
+    func test_credentialIdentities_notSuggested() async {
+        settings.setAccountOptions(MultiwardenAccountOptions(isSuggested: false), userId: "2")
+        cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
+        credentialIdentityFactory.createCredentialIdentitiesMocker.withResult { cipher in
+            [.password(PasswordCredentialIdentity(id: cipher.id ?? "", uri: "example.com", username: "user"))]
+        }
+
+        for isLocked in [true, false] {
+            vaultTimeoutService.isClientLocked["2"] = isLocked
+            let identities = await subject.credentialIdentities(
+                excluding: [],
+                registered: { [self.identity(id: "login-1")] },
+                passkeys: { [] },
+            )
+            XCTAssertTrue(identities.isEmpty)
+        }
+    }
+
+    /// `isSuggested(stateService:)` is about the account in scope.
+    func test_isSuggested() async {
+        settings.setAccountOptions(MultiwardenAccountOptions(isSuggested: false), userId: "1")
+        var isSuggested = await MultiwardenAccountVaults.isSuggested(stateService: stateService)
+        XCTAssertTrue(isSuggested)
+
+        MultiwardenAccountVaults.shared = subject
+        isSuggested = await MultiwardenAccountVaults.isSuggested(stateService: stateService)
+        XCTAssertFalse(isSuggested)
+
+        stateService.activeAccount = otherAccount
+        isSuggested = await MultiwardenAccountVaults.isSuggested(stateService: stateService)
+        XCTAssertTrue(isSuggested)
     }
 
     /// `owner(ofItem:)` finds the other account that has an item.
