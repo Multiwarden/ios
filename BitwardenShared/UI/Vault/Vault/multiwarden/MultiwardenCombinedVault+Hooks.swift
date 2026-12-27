@@ -154,16 +154,21 @@ extension MultiwardenCombinedVault {
 
     // MARK: Items
 
-    /// Asks which account something new goes into, if several accounts are shown.
+    /// Asks which account something is for, if several accounts are shown: a new item, unless
+    /// another title is given.
     ///
     /// - Parameters:
+    ///   - title: The question's title.
+    ///   - message: What the question is about.
     ///   - organizationId: The organization it goes into, if the vault is filtered by one: only its
     ///     members' accounts are offered.
     ///   - showAlert: Shows the question.
-    ///   - action: Makes the new item, for the chosen account.
+    ///   - action: Makes the new item, or does what was asked, for the chosen account.
     /// - Returns: Whether it asks. If not, `action` isn't called and Bitwarden's code goes on.
     ///
     static func chooseAccount(
+        title: String = MultiwardenStrings.chooseVault,
+        message: String? = MultiwardenStrings.chooseVaultDescription,
         organizationId: String? = nil,
         showAlert: @escaping @MainActor (Alert) -> Void,
         action: @escaping @MainActor () async -> Void,
@@ -180,8 +185,8 @@ extension MultiwardenCombinedVault {
                 }
             }
             showAlert(Alert(
-                title: MultiwardenStrings.chooseVault,
-                message: MultiwardenStrings.chooseVaultDescription,
+                title: title,
+                message: message,
                 preferredStyle: .actionSheet,
                 alertActions: buttons + [AlertAction(title: Localizations.cancel, style: .cancel)],
             ))

@@ -230,6 +230,10 @@ class MultiwardenHealthProcessorTests: BitwardenTestCase {
             checker: MultiwardenHealthChecker(),
             combinedVault: combinedVault,
             coordinator: coordinator.asAnyCoordinator(),
+            fetchItem: { [cipherDataStore] id in
+                let ciphers = try XCTUnwrap(cipherDataStore).fetchAllCiphersResult.get()
+                return try CipherView(cipher: XCTUnwrap(ciphers.first { $0.id == id }))
+            },
             services: ServiceContainer.withMocks(
                 authRepository: authRepository,
                 httpClient: client,

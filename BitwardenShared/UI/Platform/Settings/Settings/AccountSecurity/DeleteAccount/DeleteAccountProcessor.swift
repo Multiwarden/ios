@@ -119,7 +119,10 @@ final class DeleteAccountProcessor: StateProcessor<DeleteAccountState, DeleteAcc
     ///
     private func navigatePostDeletion() {
         Task {
-            await coordinator.handleEvent(.didDeleteAccount)
+            // Multiwarden: goes on with the active account, which may be another one than was deleted.
+            await MultiwardenAccountScope.run(nil) {
+                await coordinator.handleEvent(.didDeleteAccount)
+            }
         }
     }
 
