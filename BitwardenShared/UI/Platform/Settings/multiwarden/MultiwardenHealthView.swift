@@ -374,11 +374,11 @@ private extension MultiwardenPasswordRisk {
     var icon: SharedImageAsset {
         switch self {
         case .exposed:
-            SharedAsset.Icons.warning24
+            SharedAsset.Icons.circleX24
         case .reused:
             SharedAsset.Icons.arrowSync24
         case .weak:
-            SharedAsset.Icons.unlocked24
+            SharedAsset.Icons.warning24
         }
     }
 
