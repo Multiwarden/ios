@@ -356,7 +356,7 @@ class AccountCipherDataStore: MockCipherDataStore {
     /// The items' IDs by user ID.
     var itemIds = [String: Set<String>]()
 
-    override func fetchCipher(withId id: String, userId: String) async throws -> Cipher? {
+    override func fetchCipher(withId id: String, userId: String) async -> Cipher? {
         itemIds[userId]?.contains(id) == true ? .fixture(id: id) : nil
     }
 }
