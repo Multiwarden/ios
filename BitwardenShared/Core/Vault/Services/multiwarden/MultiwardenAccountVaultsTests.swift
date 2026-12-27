@@ -4,6 +4,7 @@ import BitwardenKitMocks
 import BitwardenSdk
 import BitwardenSdkMocks
 import Combine
+import TestHelpers
 import XCTest
 
 @testable import BitwardenShared

@@ -1,6 +1,7 @@
 import BitwardenKit
 import BitwardenSdk
 import BitwardenSdkMocks
+import TestHelpers
 import XCTest
 
 @testable import BitwardenShared
