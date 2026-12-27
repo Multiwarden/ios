@@ -149,6 +149,24 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         XCTAssertFalse(subject.isCombining)
     }
 
+    /// `hasPremiumAccount()` tells whether any combined account has Premium, and leaves it to
+    /// Bitwarden's code while Combined is off.
+    func test_hasPremiumAccount() async {
+        MultiwardenCombinedVault.shared = subject
+        stateService.doesAccountHavePremiumByUserId = ["1": false, "2": true]
+        var hasPremium = await MultiwardenCombinedVault.hasPremiumAccount()
+        XCTAssertFalse(hasPremium)
+
+        subject.isOn = true
+        hasPremium = await MultiwardenCombinedVault.hasPremiumAccount()
+        XCTAssertTrue(hasPremium)
+        XCTAssertEqual(subject.accounts.map(\.hasPremium), [false, true])
+
+        stateService.doesAccountHavePremiumByUserId = ["1": false, "2": false]
+        hasPremium = await MultiwardenCombinedVault.hasPremiumAccount()
+        XCTAssertFalse(hasPremium)
+    }
+
     /// `switcherState()` offers Combined with more than one unlocked account.
     func test_switcherState() async {
         var state = await subject.switcherState()

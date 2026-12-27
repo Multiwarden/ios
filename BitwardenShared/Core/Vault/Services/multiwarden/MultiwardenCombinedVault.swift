@@ -124,14 +124,18 @@ final class MultiwardenCombinedVault {
             let unlocked = [activeAccount] + others
             let options = settings.accountOptions
             let names = unlocked.map { options[$0.profile.userId]?.name ?? $0.profile.email }
-            return zip(unlocked, names).map { account, name in
-                MultiwardenAccount(
+            var accounts = [MultiwardenAccount]()
+            for (account, name) in zip(unlocked, names) {
+                var labelled = MultiwardenAccount(
                     account: account,
                     isActiveAccount: account.profile.userId == activeAccount.profile.userId,
                     isNameShared: names.count(where: { $0 == name }) > 1,
                     settings: settings,
                 )
+                labelled.hasPremium = await stateService.doesAccountHavePremium(userId: account.profile.userId)
+                accounts.append(labelled)
             }
+            return accounts
         }
     }
 

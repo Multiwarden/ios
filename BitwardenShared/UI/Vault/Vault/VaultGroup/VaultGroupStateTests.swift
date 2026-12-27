@@ -187,6 +187,11 @@ class VaultGroupStateTests: BitwardenTestCase {
         )
         XCTAssertFalse(subjectHasPremiumArchive.showArchivePremiumSubscriptionEndedCard)
 
+        // Multiwarden: another account in Combined has Premium.
+        var subjectCombinedArchive = subjectNoPremiumArchive
+        subjectCombinedArchive.multiwardenHasPremiumAccount = true
+        XCTAssertFalse(subjectCombinedArchive.showArchivePremiumSubscriptionEndedCard)
+
         let subjectNoPremiumLogin = VaultGroupState(
             group: .login,
             hasPremium: false,

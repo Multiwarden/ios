@@ -127,7 +127,10 @@ struct VaultListItemRowView: View {
               !store.state.isFromExtension, !cipherItem.isDecryptionFailure else {
             return []
         }
-        return cipherItem.applicableMoreOptionsActionKinds(hasPremium: store.state.hasPremium)
+        // Multiwarden: in Combined, the item's own account decides.
+        return cipherItem.applicableMoreOptionsActionKinds(
+            hasPremium: store.state.item.multiwardenAccount?.hasPremium ?? store.state.hasPremium,
+        )
     }
 
     // MARK: - Private Views
