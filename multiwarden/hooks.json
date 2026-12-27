@@ -306,5 +306,9 @@
   "NOTICE": {
     "markers": 2,
     "references": 12
+  },
+  "TestHelpers/Support/SwiftTestingHelpers.swift": {
+    "markers": 2,
+    "references": 2
   }
 }
