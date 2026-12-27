@@ -11,6 +11,9 @@ struct MultiwardenAccount: Equatable, Sendable {
     /// The avatar's colour, the same as in the account switcher.
     let color: Color
 
+    /// Whether the account has Premium, its own or an organization's.
+    var hasPremium = false
+
     /// The avatar's initials.
     let initials: String?
 

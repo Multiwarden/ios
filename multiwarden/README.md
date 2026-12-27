@@ -85,8 +85,8 @@ account whose organization doesn't allow personal items isn't offered.
 on the device only and replaces the email address wherever Multiwarden or the account switcher names an
 account. The unlock screen keeps the email address.
 
-Known limits: a client certificate (mTLS) is only sent for the active account, and Premium and
-"new item type" checks in the lists are the active account's.
+Known limits: a client certificate (mTLS) is only sent for the active account, and the "new
+item type" check in the lists is the active account's.
 
 ## Design rule: hooks, not rewrites
 
@@ -159,6 +159,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/Core/Vault/Services/VaultTimeoutService.swift` | Tells when any account is locked or unlocked. |
 | `BitwardenShared/Core/Vault/Repositories/VaultRepository.swift` (`refreshTOTPCodes`) | Codes are made by, and labelled with, the item's own account. |
 | `BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift`, `VaultListState.swift`, `VaultListItem.swift`, `../VaultGroup/VaultGroupProcessor.swift`, `BitwardenShared/UI/Vault/Utilities/SearchProcessorMediator.swift` | Combined: lists, organizations and search cover every account, an item's actions run in its own account, and something new asks which account it goes into. |
+| `BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift`, `../VaultGroup/VaultGroupProcessor.swift`, `VaultGroupState.swift`, `BitwardenShared/UI/Vault/Views/VaultListItemRow/VaultListItemRowView.swift` | Premium in Combined: the archive opens when any account has it, and the VoiceOver action to copy a verification code follows the item's own account. |
 | `BitwardenShared/UI/Vault/Views/VaultListItemRow/VaultListItemRowView.swift`, `BitwardenShared/UI/Tools/Send/Send/SendList/SendListItemRowView.swift` | The account's avatar on each row in Combined. |
 | `BitwardenShared/UI/Tools/Send/Send/SendList/SendListProcessor.swift` | Combined for Sends. |
 | `BitwardenShared/UI/Vault/VaultItem/ViewItem/ViewItemView.swift`, `AddEditItem/AddEditItemView.swift`, `BitwardenShared/UI/Tools/Send/SendItem/` (`ViewSendItemView.swift`, `AddEditSendItemView.swift`) | The account at the top of an item opened from Combined. |
