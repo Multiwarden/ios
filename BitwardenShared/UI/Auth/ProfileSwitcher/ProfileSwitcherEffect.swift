@@ -26,6 +26,9 @@ enum ProfileSwitcherEffect: Equatable {
     /// The add account row was pressed.
     case addAccountPressed
 
+    /// Multiwarden: the Combined row was pressed.
+    case multiwardenCombinedPressed
+
     /// The sheet needs to refresh account profiles.
     case refreshAccountProfiles
 

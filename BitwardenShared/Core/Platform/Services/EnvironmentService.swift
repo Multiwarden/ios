@@ -27,13 +27,25 @@ class DefaultEnvironmentService: EnvironmentService {
 
     /// The SHA-256 fingerprint of the client certificate for the current environment.
     private var currentClientCertificateFingerprint: String? {
-        get { lock.withLock { _currentClientCertificateFingerprint } }
+        get {
+            // Multiwarden: the servers of the account to act for.
+            if let scope = MultiwardenAccountScope.current {
+                return scope.environmentURLs.clientCertificateFingerprint
+            }
+            return lock.withLock { _currentClientCertificateFingerprint }
+        }
         set { lock.withLock { _currentClientCertificateFingerprint = newValue } }
     }
 
     /// The app's current environment URLs.
     private var environmentURLs: EnvironmentURLs {
-        get { lock.withLock { _environmentURLs } }
+        get {
+            // Multiwarden: the servers of the account to act for.
+            if let scope = MultiwardenAccountScope.current {
+                return EnvironmentURLs(environmentURLData: scope.environmentURLs)
+            }
+            return lock.withLock { _environmentURLs }
+        }
         set { lock.withLock { _environmentURLs = newValue } }
     }
 

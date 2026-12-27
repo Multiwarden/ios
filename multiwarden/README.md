@@ -27,7 +27,28 @@ account, so:
 - Accounts with another timeout take part once iOS allows the extension to unlock them; for now,
   set the timeout of every account you want in autofill to Never.
 
-Other accounts' vaults are as fresh as their last sync (Bitwarden syncs the active account).
+Other accounts' vaults are as fresh as their last sync. Bitwarden syncs the active account; while
+Combined is on, Multiwarden syncs the others along with it.
+
+### Combined, and acting for another account
+
+**Combined** in the vault's account switcher shows every unlocked account's items, folders,
+collections and Sends as one list. Bitwarden's own code makes each account's list;
+`MultiwardenCombinedVault` runs it once per account and `MultiwardenListMerger` merges the results.
+An organization's item that two accounts can see is listed once, but counts for both in the
+numbers behind the item types.
+
+Bitwarden's code asks `StateService` for the active account all over the place.
+`MultiwardenAccountScope` answers that question with another account, for the code that runs inside
+it: `StateService` returns that account, `EnvironmentService` its servers, and
+`AccountTokenProvider` keeps its token refreshes apart. It is a task-local value, so it follows
+`async` calls and tasks; screens (`Store`), alert buttons, dismiss actions and `asyncMap`
+publishers keep the scope they were made in. Pressing an item in Combined runs Bitwarden's code in
+the item's scope, and everything that follows from it (viewing, editing, moving, deleting) stays in
+that account. No account is switched.
+
+Known limits: a client certificate (mTLS) is only sent for the active account, and Premium and
+"new item type" checks in the lists are the active account's.
 
 ## Design rule: hooks, not rewrites
 
@@ -46,6 +67,13 @@ fewer. After adding, moving or removing a hook on purpose, run
 | File | What it does |
 | ---- | ------------ |
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenAccountVaults.swift` | Lists the other unlocked accounts (unlocking never-lock ones), finds and decrypts their items, matches them to the page being filled and makes their QuickType identities. Tests next to it. |
+| `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountScope.swift` | Acting for another unlocked account without switching (see above). |
+| `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenCombinedVault.swift`, `MultiwardenListMerger.swift`, `MultiwardenAccount.swift` | Combined: which accounts, their lists, merging them, and the label of an account. |
+| `BitwardenShared/UI/Vault/Vault/multiwarden/` | What the vault and Send screens call for Combined, the account avatar, the Combined row and the banner on an item's screen. |
+| `BitwardenShared/Core/Platform/multiwarden/MultiwardenSettings.swift` | The settings that only exist in Multiwarden: device-wide, in the app group's user defaults so the extensions read them too. |
+| `BitwardenShared/UI/Platform/Settings/multiwarden/` | The Multiwarden page in Settings: the options and About Multiwarden. |
+| `BitwardenShared/UI/Platform/Application/multiwarden/MultiwardenStrings.swift` | Multiwarden's own texts (see [Translations](#translations)). |
+| `BitwardenResources/Localizations/*.lproj/Multiwarden.strings` | Their translations, generated. |
 | `multiwarden/Multiwarden.xcconfig` | Bundle ID `com.multiwarden.ios`, app group, app name, no development team, and the version. |
 | `multiwarden/ios/` | Multiwarden's icons and logos, at the same paths as the Bitwarden files they replace. |
 | `multiwarden/branding/` | The Multiwarden artwork and `generate-ios-assets.mjs`, which draws `multiwarden/ios/`. |
@@ -62,10 +90,24 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `Bitwarden/Application/Support/Info.plist`, `BitwardenAutoFillExtension/Application/Support/Info.plist`, `BitwardenWatchApp/Info.plist` | The app name comes from `BMPW_BUNDLE_DISPLAY_NAME` instead of a fixed "Bitwarden". |
 | `Bitwarden/Application/Services/ErrorReporter/ErrorReporterFactory.swift` | Release builds log errors on the device instead of sending them to Bitwarden's Crashlytics. |
 | `BitwardenWatchApp/ExtensionDelegate.swift` | Firebase (Bitwarden's Crashlytics project) is not started. |
-| `BitwardenShared/Core/Platform/Services/ServiceContainer.swift` | Creates `MultiwardenAccountVaults.shared`. In tests it is `nil`, so upstream's tests keep testing upstream's behaviour. |
+| `BitwardenShared/Core/Platform/Services/ServiceContainer.swift` | Creates `MultiwardenAccountVaults.shared` and, in the app itself, `MultiwardenCombinedVault.shared`. In tests they are `nil` (`ServiceContainerTests.swift` puts that back), so upstream's tests keep testing upstream's behaviour. |
 | `BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift` | Adds a section per other unlocked account to the AutoFill list. |
 | `BitwardenShared/Core/Vault/Repositories/VaultRepository.swift` | `fetchCipher(withId:)` falls back to the other unlocked account that owns the item (picking one in the AutoFill list). |
 | `BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift` | QuickType identities include the other never-lock accounts' logins, and filling one decrypts it with the account that owns it. |
+| `BitwardenShared/Core/Billing/Services/BillingService.swift` | "Hide Premium notices": the "Upgrade to Premium" and "Upgraded to Premium" cards are not offered. The card about a problem with an existing subscription still is. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Multiwarden page. |
+| `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Multiwarden row below About, and its page. |
+
+| `BitwardenKit/UI/Platform/Application/Utilities/Store.swift`, `Alert/AlertAction.swift`, `BitwardenKit/Core/Platform/Extensions/Publisher+Async.swift`, `BitwardenShared/UI/Vault/VaultItem/VaultItemRoute.swift` | Screens, alert buttons, publishers and dismiss actions keep the account they were made for. |
+| `BitwardenShared/Core/Platform/Services/StateService.swift`, `EnvironmentService.swift`, `API/AccountTokenProvider.swift` | The active account, its servers and its tokens are those of the account in scope. |
+| `BitwardenShared/Core/Vault/Services/SyncService.swift`, `BitwardenShared/UI/Platform/Application/AppProcessor.swift` | Syncing another account doesn't ask the user anything, and an account that is no longer signed in is logged out without touching the active one. |
+| `BitwardenShared/Core/Vault/Services/VaultTimeoutService.swift` | Tells when any account is locked or unlocked. |
+| `BitwardenShared/Core/Vault/Repositories/VaultRepository.swift` (`refreshTOTPCodes`) | Codes are made by, and labelled with, the item's own account. |
+| `BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift`, `VaultListState.swift`, `VaultListItem.swift`, `../VaultGroup/VaultGroupProcessor.swift`, `BitwardenShared/UI/Vault/Utilities/SearchProcessorMediator.swift` | Combined: lists, organizations and search cover every account, an item's actions run in its own account, and something new asks which account it goes into. |
+| `BitwardenShared/UI/Vault/Views/VaultListItemRow/VaultListItemRowView.swift`, `BitwardenShared/UI/Tools/Send/Send/SendList/SendListItemRowView.swift` | The account's avatar on each row in Combined. |
+| `BitwardenShared/UI/Tools/Send/Send/SendList/SendListProcessor.swift` | Combined for Sends. |
+| `BitwardenShared/UI/Vault/VaultItem/ViewItem/ViewItemView.swift`, `AddEditItem/AddEditItemView.swift`, `BitwardenShared/UI/Tools/Send/SendItem/` (`ViewSendItemView.swift`, `AddEditSendItemView.swift`) | The account at the top of an item opened from Combined. |
+| `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherAccountsView.swift`, `ProfileSwitcherEffect.swift`, `ProfileSwitcherHandler.swift`, `ProfileSwitcherState.swift`) | Combined at the top of the vault's account switcher. Picking an account ends it. |
 
 ### Upstream files Multiwarden leaves out
 
@@ -98,6 +140,21 @@ conflicted sync by hand, run `python3 multiwarden/scripts/apply-branding.py` and
 To change the artwork, edit `multiwarden/branding/generate-ios-assets.mjs` (or
 `wordmark-source.svg`, the same logo as the browser extension), run it, then run
 `apply-branding.py`.
+
+## Translations
+
+Multiwarden's own texts are in `MultiwardenStrings.swift`, in English, with the browser
+extension's keys. Their translations come from
+[multiwarden/clients](https://github.com/multiwarden/clients) `multiwarden/locales/`. After
+changing a text there or using another one here, run
+
+```sh
+node multiwarden/scripts/import-translations.mjs <path to a multiwarden/clients checkout>
+```
+
+It checks that the English is the extension's and writes
+`BitwardenResources/Localizations/*.lproj/Multiwarden.strings`. There is no English file: with a
+second table in `en.lproj`, SwiftGen would rename all of Bitwarden's `Localizations`.
 
 ## Builds and versions
 
@@ -198,8 +255,9 @@ their `main` branch.
 | Area | Status |
 | ---- | ------ |
 | Branding, theme, own bundle ID | Done. |
+| Settings page, Hide Premium notices, About | Done. |
 | Autofill (credential provider extension, QuickType bar) | Done: logins from every unlocked never-lock account, in a section per account. |
 | Other timeouts in autofill | Next: unlock the other accounts in the AutoFill extension with Face ID or PIN as well. |
 | Passkeys and the save prompt | Next: other accounts' passkeys; choosing which account a new login is saved to. |
-| Vault screen | Next: "Combined" shows every unlocked vault, labelled. |
+| Vault and Send screens | Done: "Combined" shows every unlocked vault, labelled. |
 | Signed builds | Later, when there is an Apple developer account (probably AltStore PAL in the EU). |

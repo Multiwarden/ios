@@ -39,7 +39,8 @@ public class AlertAction {
         self.title = title
         self.shouldEnableAction = shouldEnableAction
         self.style = style
-        self.handler = handler
+        // Multiwarden: the button acts for the account the alert was made for.
+        self.handler = MultiwardenAccountScope.keeping(handler)
     }
 
     /// Initializes an `AlertAction` with a title, style and optional handler.
@@ -60,7 +61,8 @@ public class AlertAction {
         self.title = title
         self.shouldEnableAction = shouldEnableAction
         self.style = style
-        self.handler = { action, _ in
+        // Multiwarden: the button acts for the account the alert was made for.
+        self.handler = MultiwardenAccountScope.keeping { action, _ in
             await handler(action)
         }
     }

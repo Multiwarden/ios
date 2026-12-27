@@ -1,3 +1,4 @@
+import BitwardenKit
 import BitwardenSdk
 import SwiftUI
 
@@ -126,6 +127,17 @@ public struct DismissAction {
 
     /// The action to perform on dismiss.
     var action: () -> Void
+
+    // MARK: Initialization
+
+    /// Initializes a `DismissAction`.
+    ///
+    /// - Parameter action: The action to perform on dismiss.
+    ///
+    init(action: @escaping () -> Void) {
+        // Multiwarden: the action acts for the account it was made for.
+        self.action = MultiwardenAccountScope.keeping(action)
+    }
 }
 
 extension DismissAction: Equatable {

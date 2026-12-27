@@ -123,6 +123,10 @@ extension ProfileSwitcherHandler {
                 profileServices.errorReporter.log(error: error)
             }
             showAddAccount()
+        case .multiwardenCombinedPressed:
+            // Multiwarden: shows every unlocked account's vault together.
+            hideProfileSwitcher()
+            MultiwardenCombinedVault.shared?.isOn = true
         case .refreshAccountProfiles:
             await refreshProfileState()
         case let .requestedProfileSwitcher(isVisible):
@@ -141,12 +145,15 @@ extension ProfileSwitcherHandler {
     }
 
     func refreshProfileState() async {
-        profileSwitcherState = await profileServices.authRepository.getProfilesState(
+        var newState = await profileServices.authRepository.getProfilesState(
             allowLockAndLogout: allowLockAndLogout,
             isVisible: profileSwitcherState.isVisible,
             shouldAlwaysHideAddAccount: shouldHideAddAccount,
             showPlaceholderToolbarIcon: showPlaceholderToolbarIcon,
         )
+        // Multiwarden: whether the switcher offers Combined.
+        newState.multiwardenIsCombined = await MultiwardenCombinedVault.switcherState(for: self)
+        profileSwitcherState = newState
     }
 }
 
@@ -326,6 +333,10 @@ private extension ProfileSwitcherHandler {
             // the profile switcher on the screen.
             // Making sure we do the dismiss *first* solves the problem.
             dismissProfileSwitcher()
+        }
+        // Multiwarden: picking an account ends Combined.
+        if profileSwitcherState.multiwardenIsCombined == true {
+            MultiwardenCombinedVault.shared?.isOn = false
         }
         guard account.userId != profileSwitcherState.activeAccountId || showPlaceholderToolbarIcon else {
             return

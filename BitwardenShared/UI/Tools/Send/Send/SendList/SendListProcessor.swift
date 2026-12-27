@@ -57,8 +57,17 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     // MARK: Methods
 
     override func perform(_ effect: SendListEffect) async {
+        // Multiwarden: acts for the Send's own account.
+        if let scope = effect.multiwardenScope {
+            return await MultiwardenAccountScope.run(scope) { await perform(effect) }
+        }
         switch effect {
         case let .addItemPressed(sendType):
+            // Multiwarden: Combined asks which account it goes into.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { await self.addNewSend(sendType: sendType) },
+            ) else { return }
             await addNewSend(sendType: sendType)
         case .appeared:
             state.shouldShowUpgradedToPremiumActionCard = await services.billingService
@@ -101,6 +110,10 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     }
 
     override func receive(_ action: SendListAction) {
+        // Multiwarden: acts for the Send's own account.
+        if let scope = action.multiwardenScope {
+            return MultiwardenAccountScope.perform(scope) { receive(action) }
+        }
         switch action {
         case .clearInfoUrl:
             state.infoUrl = nil
@@ -173,6 +186,10 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     private func refresh() async {
         do {
             try await services.sendRepository.fetchSync(forceSync: false, isPeriodic: false)
+            // Multiwarden: Combined also refreshes the other accounts.
+            await MultiwardenCombinedVault.syncOtherAccounts {
+                try await services.sendRepository.fetchSync(forceSync: false, isPeriodic: false)
+            }
         } catch {
             await coordinator.showErrorAlert(error: error) {
                 await self.refresh()
@@ -229,7 +246,10 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     private func streamSendList() async {
         do {
             if let type = state.type {
-                for try await sends in try await services.sendRepository.sendTypeListPublisher(type: type) {
+                // Multiwarden: with every unlocked account's Sends in Combined.
+                for try await sends in try await MultiwardenCombinedVault.sends({
+                    try await self.services.sendRepository.sendTypeListPublisher(type: type)
+                }) {
                     if sends.isEmpty {
                         state.loadingState = .data([])
                     } else {
@@ -243,9 +263,13 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
                     }
                 }
             } else {
-                for try await sections in try await services.sendRepository.sendListPublisher(
-                    includeTypesSection: state.restrictedSendType == nil,
-                ) {
+                // Multiwarden: with every unlocked account's Sends in Combined.
+                let includeTypesSection = state.restrictedSendType == nil
+                for try await sections in try await MultiwardenCombinedVault.sendSections({
+                    try await self.services.sendRepository.sendListPublisher(
+                        includeTypesSection: includeTypesSection,
+                    )
+                }) {
                     let needsSync = try await services.vaultRepository.needsSync()
 
                     if needsSync, sections.isEmpty {
@@ -278,10 +302,11 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
         }
 
         do {
-            let result = try await services.sendRepository.searchSendPublisher(
-                searchText: searchText,
-                type: state.type,
-            )
+            // Multiwarden: Combined searches every account.
+            let type = state.type
+            let result = try await MultiwardenCombinedVault.sends {
+                try await self.services.sendRepository.searchSendPublisher(searchText: searchText, type: type)
+            }
             for try await sends in result {
                 state.searchResults = sends
             }

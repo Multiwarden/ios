@@ -200,6 +200,8 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
             showImportLogins()
         case let .loginRequest(loginRequest):
             showLoginRequest(loginRequest, delegate: context as? LoginRequestDelegate)
+        case .multiwardenSettings:
+            showMultiwardenSettings()
         case .other:
             showOtherScreen()
         case .passwordAutoFill:
@@ -463,6 +465,15 @@ final class SettingsCoordinator: Coordinator, HasStackNavigator { // swiftlint:d
         coordinator.start()
         coordinator.navigate(to: .loginRequest(loginRequest), context: delegate)
         stackNavigator?.present(navigationController)
+    }
+
+    /// Multiwarden: shows the Multiwarden settings page.
+    ///
+    private func showMultiwardenSettings() {
+        let view = MultiwardenSettingsView(store: Store(processor: MultiwardenSettingsProcessor()))
+        let viewController = UIHostingController(rootView: view)
+        viewController.navigationItem.largeTitleDisplayMode = .never
+        stackNavigator?.push(viewController, navigationTitle: MultiwardenStrings.settingsTitle)
     }
 
     /// Shows the other settings screen.

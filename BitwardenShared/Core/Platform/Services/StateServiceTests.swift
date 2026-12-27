@@ -629,6 +629,32 @@ class StateServiceTests: BitwardenTestCase { // swiftlint:disable:this type_body
         }
     }
 
+    /// Multiwarden: in another account's scope, that account stands in for the active one.
+    func test_getActiveAccount_multiwardenScope() async throws {
+        let account = Account.fixture(profile: .fixture(userId: "2"))
+        appSettingsStore.state = State.fixture(
+            accounts: ["1": Account.fixture(profile: .fixture(userId: "1")), "2": account],
+            activeUserId: "1",
+        )
+        let scope = MultiwardenAccountScope(
+            environmentURLs: .defaultUS,
+            isActiveAccount: false,
+            name: "other@example.com",
+            userId: "2",
+        )
+
+        try await MultiwardenAccountScope.run(scope) {
+            let activeAccount = try await subject.getActiveAccount()
+            XCTAssertEqual(activeAccount, account)
+            let userId = try await subject.getActiveAccountId()
+            XCTAssertEqual(userId, "2")
+            let didSwitch = try await subject.didAccountSwitchInExtension()
+            XCTAssertFalse(didSwitch)
+        }
+        let activeUserId = try await subject.getActiveAccountId()
+        XCTAssertEqual(activeUserId, "1")
+    }
+
     /// `getActiveAccount()` returns the active account when there's a single account.
     func test_getActiveAccount_singleAccount() async throws {
         let account = Account.fixture(profile: Account.AccountProfile.fixture(userId: "1"))

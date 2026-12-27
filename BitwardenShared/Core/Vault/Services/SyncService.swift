@@ -453,7 +453,10 @@ extension DefaultSyncService {
                 )
             }
             try await organizationService.replaceOrganizations(effectiveOrganizations, userId: userId)
-            try await checkTdeUserNeedsToSetPassword(account, effectiveOrganizations)
+            // Multiwarden: the prompts below are only for the active account.
+            if !MultiwardenAccountScope.isOtherAccount {
+                try await checkTdeUserNeedsToSetPassword(account, effectiveOrganizations)
+            }
         }
 
         if let profile = response.profile {
@@ -473,6 +476,9 @@ extension DefaultSyncService {
         try await stateService.setLastSyncTime(timeProvider.presentTime, userId: userId)
         try await stateService.setLastSyncMonotonicTime(timeProvider.monotonicTime, userId: userId)
         try await checkVaultTimeoutPolicy()
+        // Multiwarden: another account's sync ends here. What follows asks the user something about
+        // the active account.
+        guard !MultiwardenAccountScope.isOtherAccount else { return syncCompleteSubject.send(()) }
         try await checkUserNeedsVaultMigration()
 
         if try await keyConnectorService.userNeedsMigration(),

@@ -30,6 +30,11 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
         & HasStorefrontService
         & HasVaultRepository
 
+    // MARK: Properties
+
+    /// Multiwarden: whether Premium notices, here the Plan row, are hidden.
+    var multiwardenSettings = MultiwardenSettings.shared
+
     // MARK: Private Properties
 
     /// The task used to update the tab's badge count.
@@ -131,6 +136,8 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
             state.url = ExternalLinksConstants.learnMoreAboutPremium
             state.shouldShowUpgradedToPremiumActionCard = false
             Task { await services.billingService.setUpgradedToPremiumActionCardDismissed() }
+        case .multiwardenPressed: // Multiwarden: the Multiwarden settings page.
+            coordinator.navigate(to: .multiwardenSettings)
         case .otherPressed:
             coordinator.navigate(to: .other)
         case .vaultPressed:
@@ -147,6 +154,8 @@ final class SettingsProcessor: StateProcessor<SettingsState, SettingsAction, Set
     ///   self-hosted, and the App Store storefront is in the US.
     ///
     private func isPlanRowAvailable() async -> Bool {
+        // Multiwarden: "Hide Premium notices".
+        guard !multiwardenSettings.hidePremiumNotices else { return false }
         guard await services.configService.getFeatureFlag(.premiumUpgradePath, defaultValue: false),
               await !services.billingService.isSelfHosted()
         else {

@@ -38,6 +38,9 @@ struct ProfileSwitcherState: Equatable {
     /// A flag for view visibility.
     var isVisible: Bool
 
+    /// Multiwarden: whether Combined is on, or `nil` where the switcher doesn't offer it.
+    var multiwardenIsCombined: Bool?
+
     /// A flag to indicate if an add account row should be visible.
     private let shouldAlwaysHideAddAccount: Bool
 

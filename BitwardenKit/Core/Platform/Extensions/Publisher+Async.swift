@@ -27,10 +27,12 @@ public extension Publisher {
         maxPublishers: Subscribers.Demand = .max(1),
         _ transform: @escaping (Output) async -> T,
     ) -> Publishers.FlatMap<Future<T, Never>, Self> {
-        flatMap(maxPublishers: maxPublishers) { value in
+        // Multiwarden: the publisher keeps working for the account it was made for.
+        let scope = MultiwardenAccountScope.current
+        return flatMap(maxPublishers: maxPublishers) { value in
             Future { promise in
                 Task {
-                    let output = await transform(value)
+                    let output = await MultiwardenAccountScope.run(scope) { await transform(value) }
                     promise(.success(output))
                 }
             }
@@ -50,9 +52,11 @@ public extension Publisher where Failure == Error {
         maxPublishers: Subscribers.Demand = .max(1),
         _ transform: @escaping (Output) async throws -> T,
     ) -> Publishers.FlatMap<Future<T, Failure>, Self> {
-        flatMap(maxPublishers: maxPublishers) { value in
+        // Multiwarden: the publisher keeps working for the account it was made for.
+        let scope = MultiwardenAccountScope.current
+        return flatMap(maxPublishers: maxPublishers) { value in
             Future {
-                try await transform(value)
+                try await MultiwardenAccountScope.run(scope) { try await transform(value) }
             }
         }
     }

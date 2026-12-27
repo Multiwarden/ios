@@ -28,6 +28,7 @@ function isMultiwardenFile(path) {
     path.startsWith("multiwarden/") ||
     path.includes("/multiwarden/") ||
     path.startsWith(".github/") ||
+    path.endsWith("/Multiwarden.strings") ||
     path === "README.md"
   );
 }

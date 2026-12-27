@@ -1672,6 +1672,8 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     }
 
     func didAccountSwitchInExtension() async throws -> Bool {
+        // Multiwarden: acting for another account is not a switch.
+        guard MultiwardenAccountScope.current == nil else { return false }
         do {
             return try getActiveAccountUserId() != appSettingsStore.cachedActiveUserId
         } catch StateServiceError.noActiveAccount {
@@ -1762,6 +1764,10 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     }
 
     func getActiveAccount() throws -> Account {
+        // Multiwarden: the account to act for, if it isn't Bitwarden's active one.
+        if let scope = MultiwardenAccountScope.current {
+            return try getAccount(userId: scope.userId)
+        }
         guard let activeAccount = appSettingsStore.state?.activeAccount else {
             throw StateServiceError.noActiveAccount
         }
@@ -2510,6 +2516,10 @@ actor DefaultStateService: StateService, ActiveAccountStateProvider, ConfigState
     /// - Returns: The user ID for the active account.
     ///
     private func getActiveAccountUserId() throws -> String {
+        // Multiwarden: the account to act for, if it isn't Bitwarden's active one.
+        if let scope = MultiwardenAccountScope.current {
+            return scope.userId
+        }
         guard let activeUserId = appSettingsStore.state?.activeUserId else {
             throw StateServiceError.noActiveAccount
         }

@@ -40,6 +40,8 @@ struct AddEditItemView: View {
             store.send(.clearUrl)
         }
         .navigationTitle(store.state.navigationTitle)
+        // Multiwarden: whose item it is, when opened from Combined.
+        .multiwardenAccountBanner(store.multiwardenScope) { store.send(.dismissPressed) }
         .task { await store.perform(.appeared) }
         .task { await store.perform(.fetchCipherOptions) }
         .task { await store.perform(.streamCipherDetails) }

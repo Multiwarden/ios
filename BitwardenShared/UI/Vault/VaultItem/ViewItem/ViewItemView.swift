@@ -68,6 +68,8 @@ struct ViewItemView: View {
         .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor.ignoresSafeArea())
         .navigationTitle(store.state.navigationTitle)
         .navigationBarTitleDisplayMode(.inline)
+        // Multiwarden: whose item it is, when opened from Combined.
+        .multiwardenAccountBanner(store.multiwardenScope) { store.send(.dismissPressed) }
         .toast(
             store.binding(
                 get: \.toast,

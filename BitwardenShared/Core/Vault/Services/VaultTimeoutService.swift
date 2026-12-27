@@ -150,6 +150,11 @@ class DefaultVaultTimeoutService: VaultTimeoutService {
     /// A subject containing the user's vault locked status mapped to their user ID.
     private let vaultLockStatusSubject = CurrentValueSubject<[String: Bool], Never>([:])
 
+    /// Multiwarden: which accounts are locked, for every account.
+    var multiwardenLockStatusPublisher: AnyPublisher<[String: Bool], Never> {
+        vaultLockStatusSubject.eraseToAnyPublisher()
+    }
+
     // MARK: Initialization
 
     /// Creates a new `DefaultVaultTimeoutService`.

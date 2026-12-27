@@ -70,13 +70,17 @@ class DefaultSearchProcessorMediator: SearchProcessorMediator {
 
     func startSearching(mode: AutofillListMode?, onNewSearchResults: @escaping (VaultListData) async -> Void) {
         vaultSearchListSubscriptionTask?.cancel()
+        // Multiwarden: Combined searches every account.
+        let vaultListFilterPublisher = MultiwardenCombinedVault.searchFilters(self.vaultListFilterPublisher)
         vaultSearchListSubscriptionTask = Task { [weak self, vaultListFilterPublisher] in
             do {
-                let publisher = try await self?.vaultRepository.vaultSearchListPublisher(
-                    mode: mode,
-                    filterPublisher: vaultListFilterPublisher,
-                )
-                guard let publisher else { return }
+                guard let vaultRepository = self?.vaultRepository else { return }
+                let publisher = try await MultiwardenCombinedVault.searchResults {
+                    try await vaultRepository.vaultSearchListPublisher(
+                        mode: mode,
+                        filterPublisher: vaultListFilterPublisher,
+                    )
+                }
 
                 for try await vaultListData in publisher {
                     guard !Task.isCancelled else { break }

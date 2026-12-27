@@ -805,7 +805,8 @@ extension AppProcessor: SyncServiceDelegate {
 
     func securityStampChanged(userId: String) async {
         // Log the user out if their security stamp changes.
-        await logOutAutomatically(userId: userId)
+        // Multiwarden: the account may be another one than the active account.
+        await MultiwardenAccountScope.run(nil) { await logOutAutomatically(userId: userId) }
     }
 
     func setMasterPassword(orgIdentifier: String) async {
@@ -843,10 +844,14 @@ public extension AppProcessor {
 
 extension AppProcessor: AccountTokenProviderDelegate {
     func onRefreshTokenError(error: any Error) async throws {
-        if case IdentityTokenRefreshRequestError.invalidGrant = error {
-            await logOutAutomatically()
-        } else if let error = error as? ResponseValidationError, [401, 403].contains(error.response.statusCode) {
-            await logOutAutomatically()
+        // Multiwarden: only the account whose token can't be refreshed is logged out.
+        let userId = MultiwardenAccountScope.isOtherAccount ? MultiwardenAccountScope.current?.userId : nil
+        await MultiwardenAccountScope.run(nil) {
+            if case IdentityTokenRefreshRequestError.invalidGrant = error {
+                await logOutAutomatically(userId: userId)
+            } else if let error = error as? ResponseValidationError, [401, 403].contains(error.response.statusCode) {
+                await logOutAutomatically(userId: userId)
+            }
         }
     }
 }
