@@ -146,6 +146,9 @@ class DefaultAutofillCredentialService {
     /// The last user ID that had their identities synced.
     private(set) var lastSyncedUserId: String?
 
+    /// Multiwarden: the tasks used to track the other accounts' cipher changes.
+    private var multiwardenChangesTasks = [Task<Void, Never>]()
+
     /// The service used to subscribe to notification center events.
     private let notificationCenterService: NotificationCenterService
 
@@ -258,6 +261,7 @@ class DefaultAutofillCredentialService {
     deinit {
         cipherChangesSubscriptionTask?.cancel()
         cipherChangesSubscriptionTask = nil
+        multiwardenChangesTasks.forEach { $0.cancel() }
     }
 
     // MARK: Private Methods
@@ -270,27 +274,39 @@ class DefaultAutofillCredentialService {
                 return
             }
 
-            do {
-                let publisher = try await cipherService.cipherChangesPublisher()
-                hasCipherChangesSubscription = true
-                for try await cipherChange in publisher.values {
-                    await flightRecorder.log(
-                        "[AutofillCredentialService] Received cipher change \(cipherChange.debugDescription)",
-                    )
-                    switch cipherChange {
-                    case let .deleted(cipher):
-                        await removeCredentialsInStore(for: cipher)
-                    case let .upserted(cipher):
-                        await upsertCredentialsInStore(for: cipher)
-                    case .replacedAll:
-                        // NOTE: [PM-28855] Since the cipher changes subscription is only used in the
-                        // extension, don't replace all credentials since it can be memory intensive.
-                        break
-                    }
-                }
-            } catch {
-                errorReporter.log(error: error)
+            // Multiwarden: a login or passkey can be saved in another account too.
+            for scope in await MultiwardenAccountVaults.shared?.otherAccountScopes() ?? [] {
+                multiwardenChangesTasks.append(Task { [weak self] in
+                    await MultiwardenAccountScope.run(scope) { await self?.followCipherChanges() }
+                })
             }
+            await followCipherChanges()
+        }
+    }
+
+    /// Updates the internal `ASCredentialIdentityStore` with each cipher change.
+    @available(iOS 17.0, *)
+    private func followCipherChanges() async {
+        do {
+            let publisher = try await cipherService.cipherChangesPublisher()
+            hasCipherChangesSubscription = true
+            for try await cipherChange in publisher.values {
+                await flightRecorder.log(
+                    "[AutofillCredentialService] Received cipher change \(cipherChange.debugDescription)",
+                )
+                switch cipherChange {
+                case let .deleted(cipher):
+                    await removeCredentialsInStore(for: cipher)
+                case let .upserted(cipher):
+                    await upsertCredentialsInStore(for: cipher)
+                case .replacedAll:
+                    // NOTE: [PM-28855] Since the cipher changes subscription is only used in the
+                    // extension, don't replace all credentials since it can be memory intensive.
+                    break
+                }
+            }
+        } catch {
+            errorReporter.log(error: error)
         }
     }
 
@@ -324,10 +340,48 @@ class DefaultAutofillCredentialService {
                     errorReporter.log(error: error)
                 }
             } else if shouldRemoveAllIdentities(vaultLockStatus: vaultLockStatus) {
+                // Multiwarden: the suggestions of the other accounts, and of this one, still work.
+                if let userId = vaultLockStatus?.userId, await multiwardenKeepIdentities() {
+                    lastSyncedUserId = userId
+                    return
+                }
                 await removeAllIdentities()
                 lastSyncedUserId = nil
             }
         }
+    }
+
+    /// Multiwarden: while the active account is locked, registers what the other accounts have and
+    /// keeps what is registered for the active one.
+    ///
+    /// - Returns: Whether that worked. If not, nothing should stay registered.
+    ///
+    private func multiwardenKeepIdentities() async -> Bool {
+        guard #available(iOS 17, *),
+              let accountVaults = MultiwardenAccountVaults.shared,
+              await identityStore.state().isEnabled else {
+            return false
+        }
+        do {
+            let identities = await accountVaults.credentialIdentitiesWhileLocked(passkeys: multiwardenPasskeys)
+            try await identityStore.replaceCredentialIdentities(identities)
+            return true
+        } catch {
+            errorReporter.log(error: error)
+            return false
+        }
+    }
+
+    /// Multiwarden: the passkeys of the account in scope.
+    ///
+    @available(iOS 17.0, *)
+    private func multiwardenPasskeys() async throws -> [Fido2CredentialAutofillView] {
+        try await clientService.platform().fido2()
+            .vaultAuthenticator(
+                userInterface: MultiwardenPasskeys.userInterface(fido2UserInterfaceHelper),
+                credentialStore: MultiwardenPasskeys.credentialStore(fido2CredentialStore),
+            )
+            .credentialsForAutofill()
     }
 
     /// Removes all credential identities from the identity store.
@@ -386,14 +440,7 @@ class DefaultAutofillCredentialService {
                 // Multiwarden: the other accounts' logins, passkeys and verification codes too.
                 if let multiwardenIdentities = await MultiwardenAccountVaults.shared?.credentialIdentities(
                     excluding: Set(decryptedCiphers.compactMap(\.id)),
-                    passkeys: {
-                        try await self.clientService.platform().fido2()
-                            .vaultAuthenticator(
-                                userInterface: MultiwardenPasskeys.userInterface(self.fido2UserInterfaceHelper),
-                                credentialStore: MultiwardenPasskeys.credentialStore(self.fido2CredentialStore),
-                            )
-                            .credentialsForAutofill()
-                    },
+                    passkeys: multiwardenPasskeys,
                 ) {
                     identities.append(contentsOf: multiwardenIdentities)
                 }
@@ -692,12 +739,8 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         )
         identities.append(contentsOf: newIdentities)
 
-        let fido2Identities = try await clientService.platform().fido2()
-            .vaultAuthenticator(
-                userInterface: fido2UserInterfaceHelper,
-                credentialStore: fido2CredentialStore,
-            )
-            .credentialsForAutofill()
+        // Multiwarden: the passkeys of the account in scope.
+        let fido2Identities = try await multiwardenPasskeys()
             .filter { $0.cipherId == cipher.id }
             .compactMap { $0.toFido2CredentialIdentity() }
         identities.append(contentsOf: fido2Identities)
@@ -796,8 +839,8 @@ extension DefaultAutofillCredentialService: AutofillCredentialService {
         }
 
         do {
-            // Multiwarden: not for an account that the user left out of AutoFill.
-            guard await MultiwardenAccountVaults.isSuggested(stateService: stateService) else { return }
+            // Multiwarden: not for an account that the user left out of AutoFill or that can't be unlocked in it.
+            guard await MultiwardenAccountVaults.takesPartInQuickType(stateService: stateService) else { return }
             let identities = try await getCredentialIdentities(from: cipher)
             try await identityStore.saveCredentialIdentities(identities)
 

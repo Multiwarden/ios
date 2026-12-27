@@ -3,6 +3,7 @@ import BitwardenKitMocks
 import BitwardenResources
 import BitwardenSdkMocks
 import Combine
+import TestHelpers
 import XCTest
 
 @testable import BitwardenShared
@@ -136,6 +137,57 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         ))
     }
 
+    /// "Lock now" and "Log out" ask which account, and act for the chosen one.
+    func test_chooseAccount_lockAndLogout() async throws {
+        MultiwardenCombinedVault.shared = subject
+        subject.isOn = true
+        await subject.updateAccounts()
+        let coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
+        let processor = AccountSecurityProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            services: ServiceContainer.withMocks(stateService: stateService),
+            state: AccountSecurityState(),
+            vaultUnlockSetupHelper: MockVaultUnlockSetupHelper(),
+        )
+
+        await processor.perform(.lockVault)
+        try await waitForAsync { coordinator.alertShown.count == 1 }
+        XCTAssertTrue(coordinator.events.isEmpty)
+        try await coordinator.alertShown[0].tapAction(title: "other@example.com")
+        XCTAssertEqual(coordinator.events.last, .authAction(.lockVault(userId: "2", isManuallyLocking: true)))
+
+        try await coordinator.alertShown[0].tapAction(title: "active@example.com")
+        XCTAssertEqual(coordinator.events.last, .authAction(.lockVault(userId: nil, isManuallyLocking: true)))
+
+        processor.receive(.logout)
+        try await waitForAsync { coordinator.alertShown.count == 2 }
+        try await coordinator.alertShown[1].tapAction(title: "other@example.com")
+        let confirmation = try XCTUnwrap(coordinator.alertShown.last)
+        XCTAssertEqual(confirmation.message, Localizations.logoutConfirmation + "\n\nother@example.com")
+        try await confirmation.tapAction(title: Localizations.yes)
+        XCTAssertEqual(coordinator.events.last, .authAction(.logout(userId: "2", userInitiated: true)))
+    }
+
+    /// "Export vault" asks which account.
+    func test_chooseAccount_export() async throws {
+        MultiwardenCombinedVault.shared = subject
+        subject.isOn = true
+        await subject.updateAccounts()
+        let coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
+        let processor = VaultSettingsProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            services: ServiceContainer.withMocks(stateService: stateService),
+            state: VaultSettingsState(),
+        )
+
+        processor.receive(.exportVaultTapped)
+        try await waitForAsync { !coordinator.alertShown.isEmpty }
+        XCTAssertTrue(coordinator.routes.isEmpty)
+
+        try await coordinator.alertShown[0].tapAction(title: "other@example.com")
+        XCTAssertEqual(coordinator.routes.last, .exportVault)
+    }
+
     /// `combine(_:merge:)` publishes the active account's list, or every account's while Combined
     /// is on, and changes along with the setting and the locked accounts.
     func test_combine() async throws {
@@ -213,6 +265,65 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         XCTAssertEqual(synced, ["2"])
     }
 
+    /// The vault also syncs the other accounts when the active account's server doesn't answer.
+    func test_syncOtherAccounts_activeAccountFails() async {
+        MultiwardenCombinedVault.shared = subject
+        subject.isOn = true
+        let vaultRepository = FailingVaultRepository()
+        let processor = VaultListProcessor(
+            coordinator: MockCoordinator<VaultRoute, AuthAction>().asAnyCoordinator(),
+            masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper(),
+            services: ServiceContainer.withMocks(
+                errorReporter: errorReporter,
+                stateService: stateService,
+                vaultRepository: vaultRepository,
+            ),
+            state: VaultListState(),
+            vaultItemMoreOptionsHelper: MockVaultItemMoreOptionsHelper(),
+        )
+
+        await processor.perform(.refreshVault)
+
+        XCTAssertEqual(vaultRepository.syncedUserIds, [nil, "2"])
+    }
+
+    /// A folder of one account goes back to the vault when that account is locked.
+    func test_group_accountLocked() {
+        let coordinator = MockCoordinator<VaultRoute, AuthAction>()
+        let processor = VaultGroupProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            masterPasswordRepromptHelper: MockMasterPasswordRepromptHelper(),
+            services: ServiceContainer.withMocks(stateService: stateService),
+            state: VaultGroupState(
+                loadingState: .data([VaultListSection(id: "1", items: [.fixture()], name: "Section")]),
+                searchVaultFilterType: .allVaults,
+                vaultFilterType: .allVaults,
+            ),
+            vaultItemMoreOptionsHelper: MockVaultItemMoreOptionsHelper(),
+        )
+
+        processor.receive(.multiwardenAccountLocked)
+
+        XCTAssertEqual(processor.state.loadingState, .data([]))
+        XCTAssertEqual(coordinator.routes.last, .list)
+    }
+
+    /// `multiwardenIconsURL` is the server of the item's own account, unless that is the active one.
+    func test_multiwardenIconsURL() throws {
+        var item = VaultListItem.fixture()
+        XCTAssertNil(item.multiwardenIconsURL)
+
+        item.multiwardenAccount = .fixture()
+        XCTAssertNil(item.multiwardenIconsURL)
+
+        let server = try XCTUnwrap(URL(string: "https://vault.example.com"))
+        item.multiwardenAccount = MultiwardenAccount(
+            account: .fixture(settings: .fixture(environmentURLs: EnvironmentURLData(base: server))),
+            isActiveAccount: false,
+        )
+        XCTAssertEqual(item.multiwardenIconsURL, server.appendingPathComponent("icons"))
+    }
+
     /// `unlockedAccounts()` has the user's own names, with the email address when two are the same.
     func test_unlockedAccounts_ownNames() async {
         settings.setAccountOptions(MultiwardenAccountOptions(name: "Work"), userId: "2")
@@ -236,5 +347,20 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
 
         XCTAssertEqual(names.count, 2)
         XCTAssertTrue(names.allSatisfy { $0.hasPrefix("active@example.com (") })
+    }
+}
+
+// MARK: - FailingVaultRepository
+
+/// A vault whose active account's server doesn't answer.
+///
+private class FailingVaultRepository: MockVaultRepository {
+    /// The accounts that were synced: `nil` for the active one.
+    var syncedUserIds = [String?]()
+
+    override func fetchSync(forceSync: Bool, isPeriodic: Bool) async throws {
+        let userId = MultiwardenAccountScope.current?.userId
+        syncedUserIds.append(userId)
+        if userId == nil { throw BitwardenTestError.example }
     }
 }

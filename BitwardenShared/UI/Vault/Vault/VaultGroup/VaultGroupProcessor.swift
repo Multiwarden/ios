@@ -207,6 +207,10 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 }
             }
             state.isSearching = isSearching
+        case .multiwardenAccountLocked: // Multiwarden: back to the vault, which shows the other accounts.
+            state.loadingState = .data([])
+            state.searchResults = []
+            MultiwardenAccountScope.perform(nil) { coordinator.navigate(to: .list) }
         case let .multiwardenItemSortChanged(itemSort): // Multiwarden: another order.
             MultiwardenSettings.shared.itemSort = itemSort
             state.multiwardenItemSort = itemSort
@@ -381,13 +385,13 @@ final class VaultGroupProcessor: StateProcessor<// swiftlint:disable:this type_b
                 forceSync: true,
                 isPeriodic: false,
             )
-            // Multiwarden: Combined also refreshes the other accounts.
-            await MultiwardenCombinedVault.syncOtherAccounts {
-                try await services.vaultRepository.fetchSync(forceSync: true, isPeriodic: false)
-            }
         } catch {
             await coordinator.showErrorAlert(error: error)
             services.errorReporter.log(error: error)
+        }
+        // Multiwarden: Combined also refreshes the other accounts, whose server may still answer.
+        await MultiwardenCombinedVault.syncOtherAccounts {
+            try await services.vaultRepository.fetchSync(forceSync: true, isPeriodic: false)
         }
     }
 

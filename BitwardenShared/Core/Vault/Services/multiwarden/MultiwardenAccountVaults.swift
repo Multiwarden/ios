@@ -60,6 +60,9 @@ final class MultiwardenAccountVaults {
     /// Keeps the QuickType bar up to date while other accounts are unlocked and logged out.
     private var identityUpdateTask: Task<Void, Never>?
 
+    /// Keeps the QuickType bar up to date while other accounts' items change.
+    private var itemChangeTask: Task<Void, Never>?
+
     // MARK: Initialization
 
     /// Creates the other accounts' vault reader.
@@ -108,6 +111,7 @@ final class MultiwardenAccountVaults {
 
     deinit {
         identityUpdateTask?.cancel()
+        itemChangeTask?.cancel()
     }
 
     // MARK: Accounts
@@ -312,9 +316,11 @@ final class MultiwardenAccountVaults {
             return []
         }
     }
+}
 
-    // MARK: QuickType bar
+// MARK: - QuickType bar
 
+extension MultiwardenAccountVaults {
     /// Whether AutoFill suggests the items of the account the code acts for.
     ///
     /// - Parameter stateService: The accounts.
@@ -328,17 +334,42 @@ final class MultiwardenAccountVaults {
         return shared.settings.isSuggested(userId: userId)
     }
 
-    /// Updates the QuickType bar whenever another account is unlocked or logged out while the
-    /// active account is unlocked. Bitwarden itself updates it for the active account.
+    /// Whether the QuickType bar has the items of the account the code acts for: the user didn't
+    /// leave it out, and the AutoFill extension can unlock it.
+    ///
+    /// - Parameter stateService: The accounts.
+    ///
+    static func takesPartInQuickType(stateService: StateService) async -> Bool {
+        guard await isSuggested(stateService: stateService) else { return false }
+        guard let shared, MultiwardenAccountScope.isOtherAccount,
+              let userId = MultiwardenAccountScope.current?.userId else {
+            return true
+        }
+        if await shared.isNeverLock(userId: userId) { return true }
+        return await shared.usesBiometrics(userId: userId)
+    }
+
+    /// Acts for each account other than the active one, unlocked or not.
+    ///
+    func otherAccountScopes() async -> [MultiwardenAccountScope] {
+        await otherAccounts().map(scope(of:))
+    }
+
+    /// Updates the QuickType bar whenever another account is unlocked or logged out, or its items
+    /// change, while the active account is unlocked. Bitwarden itself updates it for the active
+    /// account.
     ///
     /// - Parameters:
     ///   - lockStatusPublisher: Which accounts are locked, for every account.
+    ///   - itemChangeDelay: How long to wait for more changes, in seconds.
     ///   - update: Registers every account's items again.
     ///
     func updateIdentities(
         on lockStatusPublisher: AnyPublisher<[String: Bool], Never>,
+        itemChangeDelay: Double = 2,
         update: @escaping () async -> Void,
     ) {
+        updateIdentitiesOnItemChanges(on: lockStatusPublisher, delay: itemChangeDelay, update: update)
         identityUpdateTask?.cancel()
         identityUpdateTask = Task { [stateService] in
             var previous = [String: Bool]()
@@ -356,6 +387,69 @@ final class MultiwardenAccountVaults {
                 }
             }
         }
+    }
+
+    /// Updates the QuickType bar whenever an item of another unlocked account changes.
+    ///
+    private func updateIdentitiesOnItemChanges(
+        on lockStatusPublisher: AnyPublisher<[String: Bool], Never>,
+        delay: Double,
+        update: @escaping () async -> Void,
+    ) {
+        let changedUserIds = lockStatusPublisher
+            .map { $0.keys.sorted() }
+            .removeDuplicates()
+            .map { [cipherDataStore] userIds in
+                Publishers.MergeMany(userIds.map { userId in
+                    cipherDataStore.cipherPublisher(userId: userId)
+                        .dropFirst() // What the account has now.
+                        .map { _ in userId }
+                        .catch { _ in Empty<String, Never>() }
+                        .debounce(for: .seconds(delay), scheduler: DispatchQueue.main)
+                })
+            }
+            .switchToLatest()
+            .buffer(size: 10, prefetch: .byRequest, whenFull: .dropOldest)
+            .eraseToAnyPublisher()
+
+        itemChangeTask?.cancel()
+        itemChangeTask = Task { [stateService, vaultTimeoutService] in
+            for await userId in changedUserIds.values {
+                guard let activeUserId = try? await stateService.getActiveAccountId(),
+                      userId != activeUserId,
+                      await !vaultTimeoutService.isLocked(userId: activeUserId),
+                      await !vaultTimeoutService.isLocked(userId: userId) else {
+                    continue
+                }
+                await update()
+            }
+        }
+    }
+
+    /// The credential identities for the QuickType bar while the active account is locked: the other
+    /// accounts', and those that are registered for the active account already.
+    ///
+    /// - Parameters:
+    ///   - registered: The identities that are registered now.
+    ///   - passkeys: Lists the passkeys of the account in scope.
+    /// - Returns: The identities to register.
+    ///
+    @available(iOS 17.0, *)
+    func credentialIdentitiesWhileLocked(
+        registered: () async -> [ASCredentialIdentity] = MultiwardenAccountVaults.registeredIdentities,
+        passkeys: () async throws -> [Fido2CredentialAutofillView],
+    ) async -> [ASCredentialIdentity] {
+        var identities = [ASCredentialIdentity]()
+        if let userId = try? await stateService.getActiveAccountId(), settings.isSuggested(userId: userId) {
+            let itemIds = await Set(logins(userId: userId).compactMap(\.id))
+            identities = await registered().filter { $0.recordIdentifier.map(itemIds.contains) == true }
+        }
+        let others = await credentialIdentities(
+            excluding: Set(identities.compactMap(\.recordIdentifier)),
+            registered: registered,
+            passkeys: passkeys,
+        )
+        return identities + others
     }
 
     /// The other accounts' credential identities for the QuickType bar: logins, passkeys and

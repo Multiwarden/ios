@@ -28,6 +28,8 @@ struct ExportVaultView: View {
         .disabled(store.state.disableIndividualVaultExport)
         .scrollView()
         .navigationBar(title: Localizations.exportVault, titleDisplayMode: .inline)
+        // Multiwarden: says which account is exported.
+        .multiwardenAccountBanner(store.multiwardenScope) {}
         .task {
             await store.perform(.loadData)
         }

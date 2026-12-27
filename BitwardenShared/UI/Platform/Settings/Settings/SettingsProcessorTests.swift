@@ -64,6 +64,8 @@ class SettingsProcessorTests: BitwardenTestCase {
     /// count when it changes.
     @MainActor
     func test_init_subscribesToBadgePublisher() async throws {
+        // Multiwarden: the task from `setUp()` reads the active account, which is set below.
+        await subject.badgeUpdateTask?.value
         stateService.activeAccount = .fixture()
         setUpSubject()
         XCTAssertNotNil(subject.badgeUpdateTask)

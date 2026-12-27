@@ -35,6 +35,8 @@ struct VaultGroupView: View {
             .navigationTitle(store.state.group.navigationTitle)
             .navigationBarTitleDisplayMode(.inline)
             .background(SharedAsset.Colors.backgroundPrimary.swiftUIColor.ignoresSafeArea())
+            // Multiwarden: a folder of one account closes when that account is locked.
+            .multiwardenAccountBanner(store.multiwardenScope) { store.send(.multiwardenAccountLocked) }
             // Multiwarden: the order of the items.
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {

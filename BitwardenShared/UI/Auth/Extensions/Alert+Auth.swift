@@ -207,15 +207,20 @@ extension Alert {
 
     /// An alert that is displayed to confirm the user wants to log out of the account.
     ///
-    /// - Parameter action: An action to perform when the user taps `Yes`, to confirm logout.
+    /// - Parameters:
+    ///   - multiwardenAccountName: Multiwarden: the account's name, if the user chose one of several.
+    ///   - action: An action to perform when the user taps `Yes`, to confirm logout.
     /// - Returns: An alert that is displayed to confirm the user wants to log out of the account.
     ///
     static func logoutConfirmation(
+        multiwardenAccountName: String? = nil,
         action: @escaping () async -> Void,
     ) -> Alert {
         Alert(
             title: Localizations.logOut,
-            message: Localizations.logoutConfirmation,
+            message: [Localizations.logoutConfirmation, multiwardenAccountName]
+                .compactMap(\.self)
+                .joined(separator: "\n\n"),
             alertActions: [
                 AlertAction(title: Localizations.yes, style: .default) { _ in await action() },
                 AlertAction(title: Localizations.cancel, style: .cancel),
