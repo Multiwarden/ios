@@ -55,6 +55,10 @@
     "markers": 1,
     "references": 4
   },
+  "BitwardenShared/Core/Platform/Utilities/Constants.swift": {
+    "markers": 1,
+    "references": 1
+  },
   "BitwardenShared/Core/Vault/Repositories/VaultRepository.swift": {
     "markers": 3,
     "references": 8
@@ -79,9 +83,17 @@
     "markers": 3,
     "references": 9
   },
+  "BitwardenShared/UI/Auth/ProfileSwitcher/ProfileSwitcherSheetTests.swift": {
+    "markers": 1,
+    "references": 1
+  },
   "BitwardenShared/UI/Auth/ProfileSwitcher/ProfileSwitcherState.swift": {
     "markers": 1,
     "references": 2
+  },
+  "BitwardenShared/UI/Auth/ProfileSwitcher/ProfileSwitcherViewTests.swift": {
+    "markers": 1,
+    "references": 1
   },
   "BitwardenShared/UI/Platform/Application/AppProcessor.swift": {
     "markers": 2,
