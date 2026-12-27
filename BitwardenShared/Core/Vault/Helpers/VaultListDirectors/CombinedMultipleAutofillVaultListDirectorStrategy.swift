@@ -22,11 +22,13 @@ struct CombinedMultipleAutofillVaultListDirectorStrategy: VaultListDirectorStrat
     func build(
         filter: VaultListFilter,
     ) async throws -> AsyncThrowingPublisher<AnyPublisher<VaultListData, Error>> {
-        try await Publishers.CombineLatest(
+        // Multiwarden: another account's passkeys come from its own vault.
+        let otherAccountCredentials = MultiwardenPasskeys.availableCredentials(rpID: filter.rpID)
+        let activeAccountCredentials = await fido2UserInterfaceHelper.availableCredentialsForAuthenticationPublisher()
+
+        return try await Publishers.CombineLatest(
             cipherService.ciphersPublisher(),
-            // Multiwarden: another account's passkeys come from its own vault.
-            MultiwardenPasskeys.availableCredentials(rpID: filter.rpID)
-                ?? fido2UserInterfaceHelper.availableCredentialsForAuthenticationPublisher(),
+            otherAccountCredentials ?? activeAccountCredentials,
         )
         .asyncTryMap { ciphers, availableFido2Credentials in
             try await build(
