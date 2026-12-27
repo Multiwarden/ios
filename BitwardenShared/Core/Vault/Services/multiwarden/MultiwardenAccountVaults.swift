@@ -321,6 +321,9 @@ final class MultiwardenAccountVaults {
     ///
     static func isSuggested(stateService: StateService) async -> Bool {
         guard let shared else { return true }
+        if let scope = MultiwardenAccountScope.current {
+            return shared.settings.isSuggested(userId: scope.userId)
+        }
         let userId = try? await stateService.getActiveAccountId()
         return shared.settings.isSuggested(userId: userId)
     }
