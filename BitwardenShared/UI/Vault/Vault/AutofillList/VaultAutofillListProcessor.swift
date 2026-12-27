@@ -76,6 +76,17 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
         appExtensionDelegate as? CredentialProviderExtensionDelegate
     }
 
+    /// Multiwarden: whether the list was opened again for another account, which ends its passkey.
+    private var multiwardenIsReplaced = false
+
+    /// Multiwarden: the passkey sign-in the list was opened for.
+    private var multiwardenPasskeyRequest: PasskeyCredentialRequestParameters? {
+        guard case let .autofillFido2VaultList(_, request) = credentialProviderExtensionDelegate?.extensionMode else {
+            return nil
+        }
+        return request
+    }
+
     var vaultRepository: VaultRepository {
         services.vaultRepository
     }
@@ -139,17 +150,20 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 await updateExcludedCredentialSection(from: cipherIdFound)
             }
         case let .vaultItemTapped(vaultItem):
-            await vaultItemTapped(vaultItem)
+            // Multiwarden: acts for the item's own account.
+            await MultiwardenAccountScope.run(vaultItem.multiwardenScope) { await vaultItemTapped(vaultItem) }
         case .initFido2:
             if #available(iOSApplicationExtension 17.0, *) {
                 await initFido2State()
             }
         case .loadData:
             await loadFeatureFlags()
-            await refreshProfileState()
+            // Multiwarden: the account switcher is about the active account.
+            await MultiwardenAccountScope.run(nil) { await refreshProfileState() }
             await fetchInitialSyncIfNecessary()
         case let .profileSwitcher(profileEffect):
-            await handle(profileEffect)
+            // Multiwarden: the account switcher is about the active account.
+            await MultiwardenAccountScope.run(nil) { await handle(profileEffect) }
         case let .search(text):
             await searchVault(for: text)
         case .streamAutofillItems:
@@ -179,8 +193,11 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
             }
         case .cancelTapped:
             cancelExtensionFlow()
+        case let .multiwardenSaveAccountChanged(option): // Multiwarden: another account.
+            openMultiwardenList(for: state.multiwardenSaveAccounts.scope(of: option))
         case let .profileSwitcher(action):
-            handle(action)
+            // Multiwarden: the account switcher is about the active account.
+            MultiwardenAccountScope.perform(nil) { handle(action) }
         case let .searchStateChanged(isSearching: isSearching):
             // Any focus change resets the request to clear focus, so a later item tap clears it again.
             state.shouldClearFocus = false
@@ -188,8 +205,11 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 searchProcessorMediator.stopSearching()
                 return
             }
-            searchProcessorMediator.startSearching(mode: autofillListMode) { [weak self] data in
-                self?.searchResultsReceived(data: data)
+            // Multiwarden: searches every unlocked account.
+            MultiwardenCombinedSearch.$isOn.withValue(autofillListMode.multiwardenIsCombined) {
+                searchProcessorMediator.startSearching(mode: autofillListMode) { [weak self] data in
+                    self?.searchResultsReceived(data: data)
+                }
             }
             if state.isAutofillingTextToInsertList, !state.searchText.isEmpty {
                 // In text-to-insert mode, the search field can lose focus while keeping its query
@@ -211,6 +231,17 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
     }
 
     // MARK: Private Methods
+
+    /// Multiwarden: saves the new passkey in another account, by starting again for that one.
+    ///
+    private func openMultiwardenList(for scope: MultiwardenAccountScope?) {
+        guard let scope else { return }
+        multiwardenIsReplaced = true
+        services.fido2UserInterfaceHelper.pickedCredentialForCreation(result: .failure(CancellationError()))
+        MultiwardenAccountScope.perform(scope) {
+            coordinator.navigate(to: .autofillList)
+        }
+    }
 
     /// Ends the extension flow, disclosing a matched excluded credential to the relying party if
     /// one was found or performing a plain cancel otherwise.
@@ -444,26 +475,27 @@ class VaultAutofillListProcessor: StateProcessor<// swiftlint:disable:this type_
                 uri = "https://\(rpID)"
             }
 
-            for try await vaultListData in try await services.vaultRepository.ciphersAutofillPublisher(
-                availableFido2CredentialsPublisher: services
-                    .fido2UserInterfaceHelper
-                    .availableCredentialsForAuthenticationPublisher(),
-                mode: autofillListMode,
-                group: state.group,
-                rpID: credentialProviderExtensionDelegate?.rpID,
-                uri: uri,
-            ) {
+            // Multiwarden: with every unlocked account's matching items, in sections per account.
+            let mode = autofillListMode
+            let group = state.group
+            let rpID = credentialProviderExtensionDelegate?.rpID
+            MultiwardenAccountVaults.shared?.passkeyRequest = multiwardenPasskeyRequest
+            for try await vaultListData in try await MultiwardenCombinedVault.autofillList(mode: mode, { [uri] in
+                try await self.services.vaultRepository.ciphersAutofillPublisher(
+                    availableFido2CredentialsPublisher: self.services
+                        .fido2UserInterfaceHelper
+                        .availableCredentialsForAuthenticationPublisher(),
+                    mode: mode,
+                    group: group,
+                    rpID: rpID,
+                    uri: uri,
+                )
+            }) {
                 guard state.excludedCredentialIdFound == nil else {
                     break
                 }
 
-                var sections = vaultListData.sections
-                // Multiwarden: the other unlocked accounts' matching logins, one section each.
-                if autofillListMode == .passwords || autofillListMode == .combinedMultipleSections {
-                    if let multiwardenSections = await MultiwardenAccountVaults.shared?.autofillSections(uri: uri) {
-                        sections.append(contentsOf: multiwardenSections)
-                    }
-                }
+                let sections = vaultListData.sections
                 if autofillListMode == .totp, !sections.isEmpty {
                     vaultItemsTotpExpirationManager?.configureTOTPRefreshScheduling(for: sections.flatMap(\.items))
                 }
@@ -662,6 +694,15 @@ extension VaultAutofillListProcessor {
                     return
                 }
 
+                // Multiwarden: starts at the account last used on the website.
+                let picker = await MultiwardenCombinedVault.saveAccountPicker(
+                    uri: credentialIdentity.relyingPartyIdentifier,
+                )
+                state.multiwardenSaveAccounts = picker
+                if MultiwardenAccountScope.current == nil, let scope = picker.scope {
+                    return openMultiwardenList(for: scope)
+                }
+
                 await handleFido2CredentialCreation(
                     credentialProviderExtensionDelegate: credentialProviderExtensionDelegate,
                     request: request,
@@ -740,10 +781,16 @@ extension VaultAutofillListProcessor {
             )
             let createdCredential = try await services.clientService.platform().fido2()
                 .vaultAuthenticator(
-                    userInterface: services.fido2UserInterfaceHelper,
-                    credentialStore: services.fido2CredentialStore,
+                    // Multiwarden: in the account the list is for.
+                    userInterface: MultiwardenPasskeys.userInterface(services.fido2UserInterfaceHelper),
+                    credentialStore: MultiwardenPasskeys.credentialStore(services.fido2CredentialStore),
                 )
                 .makeCredential(request: request)
+
+            // Multiwarden: the next new passkey or login starts at this account.
+            if !state.multiwardenSaveAccounts.accounts.isEmpty {
+                await MultiwardenCombinedVault.rememberSaveAccount(uri: credentialIdentity.relyingPartyIdentifier)
+            }
 
             credentialProviderExtensionDelegate.completeRegistrationRequest(
                 asPasskeyRegistrationCredential: ASPasskeyRegistrationCredential(
@@ -754,7 +801,7 @@ extension VaultAutofillListProcessor {
                 ),
             )
         } catch {
-            guard state.excludedCredentialIdFound == nil else {
+            guard state.excludedCredentialIdFound == nil, !multiwardenIsReplaced else { // Multiwarden: replaced.
                 return
             }
 
@@ -800,6 +847,17 @@ extension VaultAutofillListProcessor {
 
             await checkUserAndDoPickedCredentialForCreation(for: cipher, fido2CreationOptions: fido2CreationOptions)
         } else if credentialProviderExtensionDelegate.isAutofillingFido2CredentialFromList {
+            // Multiwarden: the running sign-in is the active account's, so another account's passkey
+            // starts its own.
+            if MultiwardenAccountScope.isOtherAccount, let request = multiwardenPasskeyRequest {
+                return await MultiwardenPasskeys.$pickedItemId.withValue(cipher.id) {
+                    await handleFido2CredentialAutofill(
+                        credentialProviderExtensionDelegate: credentialProviderExtensionDelegate,
+                        serviceIdentifiers: [],
+                        fido2RequestParameters: request,
+                    )
+                }
+            }
             do {
                 guard let cipherId = cipher.id,
                       let cipherView = try await services.vaultRepository.fetchCipher(withId: cipherId) else {

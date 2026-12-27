@@ -428,6 +428,14 @@ struct VaultListView: View {
         .toolbar {
             largeNavigationTitleToolbarItem(store.state.navigationTitle)
 
+            // Multiwarden: the order of the items.
+            ToolbarItem(placement: .topBarTrailing) {
+                MultiwardenSortMenu(itemSort: store.binding(
+                    get: \.multiwardenItemSort,
+                    send: VaultListAction.multiwardenItemSortChanged,
+                ))
+            }
+
             ToolbarItem(placement: .topBarTrailing) {
                 ProfileSwitcherToolbarView(
                     store: store.child(

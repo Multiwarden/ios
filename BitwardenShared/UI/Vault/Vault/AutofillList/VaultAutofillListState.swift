@@ -46,6 +46,9 @@ struct VaultAutofillListState: Equatable, Sendable {
     /// The loading state of the autofill list screen.
     var loadingState: LoadingState<[VaultListSection]> = .loading(nil)
 
+    /// Multiwarden: which account a new passkey goes into.
+    var multiwardenSaveAccounts = MultiwardenSaveAccountPicker()
+
     /// The user's current account profile state and alternative accounts.
     var profileSwitcherState: ProfileSwitcherState = .empty(shouldAlwaysHideAddAccount: true)
 

@@ -58,6 +58,9 @@ enum AddEditItemAction: Equatable, Sendable {
     /// The more button was pressed.
     case morePressed(VaultItemManagementMenuAction)
 
+    /// Multiwarden: the account a new item goes into was chosen.
+    case multiwardenSaveAccountChanged(MultiwardenSaveAccountPicker.Option)
+
     /// The name field was changed.
     case nameChanged(String)
 

@@ -277,7 +277,7 @@ public class DefaultKeychainServiceFacade: KeychainServiceFacade {
                     kSecMatchLimit: kSecMatchLimitOne,
                     kSecReturnData: true,
                     kSecReturnAttributes: true,
-                ],
+                ].merging(MultiwardenBiometricPrompt.queryValues) { $1 }, // Multiwarden: one prompt per unlock.
             ),
         )
 

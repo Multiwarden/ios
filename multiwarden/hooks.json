@@ -15,17 +15,25 @@
     "markers": 2,
     "references": 6
   },
+  "BitwardenKit/Core/Platform/Services/KeychainServiceFacade.swift": {
+    "markers": 1,
+    "references": 2
+  },
   "BitwardenKit/UI/Platform/Application/Utilities/Alert/AlertAction.swift": {
     "markers": 2,
     "references": 4
   },
   "BitwardenKit/UI/Platform/Application/Utilities/Store.swift": {
     "markers": 2,
-    "references": 10
+    "references": 14
+  },
+  "BitwardenShared/Core/Auth/Repositories/AuthRepository.swift": {
+    "markers": 1,
+    "references": 2
   },
   "BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift": {
     "markers": 3,
-    "references": 10
+    "references": 15
   },
   "BitwardenShared/Core/Billing/Services/BillingService.swift": {
     "markers": 3,
@@ -39,9 +47,13 @@
     "markers": 2,
     "references": 4
   },
+  "BitwardenShared/Core/Platform/Services/EventService.swift": {
+    "markers": 2,
+    "references": 5
+  },
   "BitwardenShared/Core/Platform/Services/ServiceContainer.swift": {
-    "markers": 1,
-    "references": 10
+    "markers": 2,
+    "references": 13
   },
   "BitwardenShared/Core/Platform/Services/ServiceContainerTests.swift": {
     "markers": 1,
@@ -59,9 +71,13 @@
     "markers": 1,
     "references": 1
   },
+  "BitwardenShared/Core/Vault/Helpers/VaultListDirectors/CombinedMultipleAutofillVaultListDirectorStrategy.swift": {
+    "markers": 1,
+    "references": 2
+  },
   "BitwardenShared/Core/Vault/Repositories/VaultRepository.swift": {
-    "markers": 3,
-    "references": 8
+    "markers": 2,
+    "references": 6
   },
   "BitwardenShared/Core/Vault/Services/SyncService.swift": {
     "markers": 2,
@@ -96,8 +112,8 @@
     "references": 1
   },
   "BitwardenShared/UI/Platform/Application/AppProcessor.swift": {
-    "markers": 2,
-    "references": 6
+    "markers": 8,
+    "references": 24
   },
   "BitwardenShared/UI/Platform/Settings/Settings/SettingsAction.swift": {
     "markers": 1,
@@ -139,27 +155,75 @@
     "markers": 1,
     "references": 3
   },
+  "BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListAction.swift": {
+    "markers": 1,
+    "references": 3
+  },
   "BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListProcessor.swift": {
+    "markers": 15,
+    "references": 46
+  },
+  "BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListState.swift": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenShared/UI/Vault/Vault/AutofillList/VaultAutofillListView.swift": {
+    "markers": 2,
+    "references": 5
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupAction.swift": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupProcessor.swift": {
+    "markers": 14,
+    "references": 37
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupState.swift": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupView.swift": {
     "markers": 1,
     "references": 4
   },
-  "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupProcessor.swift": {
-    "markers": 8,
-    "references": 20
+  "BitwardenShared/UI/Vault/Vault/VaultList/VaultListAction.swift": {
+    "markers": 1,
+    "references": 3
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListItem.swift": {
     "markers": 1,
     "references": 3
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift": {
-    "markers": 10,
-    "references": 26
+    "markers": 14,
+    "references": 39
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListState.swift": {
-    "markers": 2,
-    "references": 5
+    "markers": 3,
+    "references": 8
+  },
+  "BitwardenShared/UI/Vault/Vault/VaultList/VaultListView.swift": {
+    "markers": 1,
+    "references": 4
+  },
+  "BitwardenShared/UI/Vault/VaultItem/AddEditItem/AddEditItemAction.swift": {
+    "markers": 1,
+    "references": 3
+  },
+  "BitwardenShared/UI/Vault/VaultItem/AddEditItem/AddEditItemProcessor.swift": {
+    "markers": 7,
+    "references": 43
+  },
+  "BitwardenShared/UI/Vault/VaultItem/AddEditItem/AddEditItemState.swift": {
+    "markers": 1,
+    "references": 3
   },
   "BitwardenShared/UI/Vault/VaultItem/AddEditItem/AddEditItemView.swift": {
+    "markers": 4,
+    "references": 11
+  },
+  "BitwardenShared/UI/Vault/VaultItem/CipherItemState.swift": {
     "markers": 1,
     "references": 3
   },

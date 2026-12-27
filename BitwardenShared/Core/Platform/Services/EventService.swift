@@ -48,6 +48,9 @@ class DefaultEventService: EventService {
     /// The service to send events to the backend.
     let eventAPIService: EventAPIService
 
+    /// Multiwarden: remembers when items are used.
+    var multiwardenLastUsed = MultiwardenLastUsed()
+
     /// The service used to manage organizations.
     let organizationService: OrganizationService
 
@@ -88,6 +91,9 @@ class DefaultEventService: EventService {
     // MARK: Methods
 
     func collect(eventType: EventType, cipherId: String?, organizationId: String?) async {
+        // Multiwarden: the "Recently used" order.
+        multiwardenLastUsed.received(eventType, cipherId: cipherId, date: timeProvider.presentTime)
+
         do {
             guard let userId = try? await stateService.getActiveAccountId() else { return }
 

@@ -21,6 +21,33 @@ enum MultiwardenListMerger {
 
     // MARK: Methods
 
+    /// Puts the accounts' AutoFill lists below each other, each section named with its account. An
+    /// organization's item that several accounts can see is listed once.
+    ///
+    /// - Parameter lists: Each account's list, the active account's first.
+    /// - Returns: The list to show.
+    ///
+    static func autofillLists(_ lists: AccountLists<VaultListData>) -> VaultListData {
+        var seen = Set<String>()
+        var sections = [VaultListSection]()
+        for (account, list) in lists {
+            for section in list.sections {
+                let items = section.items.filter { !seen.contains($0.id) }.map { labelled($0, account: account) }
+                guard !items.isEmpty else { continue }
+                sections.append(VaultListSection(
+                    id: "\(account.scope.userId)-\(section.id)",
+                    items: items,
+                    name: [account.scope.name, section.name].filter { !$0.isEmpty }.joined(separator: " · "),
+                ))
+            }
+            seen.formUnion(list.sections.flatMap(\.items).map(\.id))
+        }
+        return VaultListData(
+            cipherDecryptionFailureIds: lists.flatMap { $0.list.cipherDecryptionFailureIds },
+            sections: sections,
+        )
+    }
+
     /// Merges the accounts' organizations. One that two accounts are a member of is listed once.
     ///
     /// - Parameter lists: Each account's organizations.

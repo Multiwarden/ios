@@ -2,6 +2,9 @@ import AuthenticationServices
 import BitwardenKit
 import BitwardenKitMocks
 import BitwardenSdk
+import BitwardenSdkMocks
+import Combine
+import TestHelpers
 import XCTest
 
 @testable import BitwardenShared
@@ -16,11 +19,13 @@ import XCTest
 class MultiwardenAccountVaultsTests: BitwardenTestCase {
     // MARK: Properties
 
-    var cipherDataStore: MockCipherDataStore!
-    var cipherMatchingHelper: MockCipherMatchingHelper!
+    var authRepository: MockAuthRepository!
+    var biometricsRepository: MockBiometricsRepository!
+    var cipherDataStore: AccountCipherDataStore!
     var clientService: MockClientService!
     var credentialIdentityFactory: MockCredentialIdentityFactory!
     var errorReporter: MockErrorReporter!
+    var fido2CredentialStore: MockFido2CredentialStore!
     var keychainRepository: MockKeychainRepository!
     var organizationService: MockOrganizationService!
     var stateService: MockStateService!
@@ -35,12 +40,14 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
     override func setUp() {
         super.setUp()
 
-        cipherDataStore = MockCipherDataStore()
-        cipherMatchingHelper = MockCipherMatchingHelper()
-        cipherMatchingHelper.doesCipherMatchReturnValue = .exact
+        authRepository = MockAuthRepository()
+        biometricsRepository = MockBiometricsRepository()
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
+        cipherDataStore = AccountCipherDataStore()
         clientService = MockClientService()
         credentialIdentityFactory = MockCredentialIdentityFactory()
         errorReporter = MockErrorReporter()
+        fido2CredentialStore = MockFido2CredentialStore()
         keychainRepository = MockKeychainRepository()
         organizationService = MockOrganizationService()
         stateService = MockStateService()
@@ -48,17 +55,16 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
 
         stateService.activeAccount = activeAccount
         stateService.accounts = [activeAccount, otherAccount]
+        stateService.isAuthenticated = ["1": true, "2": true]
 
         subject = MultiwardenAccountVaults(
+            biometricsRepository: biometricsRepository,
             cipherDataStore: cipherDataStore,
-            cipherMatchingHelperFactory: DefaultCipherMatchingHelperFactory(
-                settingsService: MockSettingsService(),
-                stateService: stateService,
-                testCipherMatchingHelper: cipherMatchingHelper,
-            ),
             clientService: clientService,
             credentialIdentityFactory: credentialIdentityFactory,
             errorReporter: errorReporter,
+            fido2CredentialStore: fido2CredentialStore,
+            isInExtension: true,
             keychainRepository: keychainRepository,
             organizationService: organizationService,
             stateService: stateService,
@@ -69,11 +75,14 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
     override func tearDown() async throws {
         try await super.tearDown()
 
+        MultiwardenAccountVaults.shared = nil
+        authRepository = nil
+        biometricsRepository = nil
         cipherDataStore = nil
-        cipherMatchingHelper = nil
         clientService = nil
         credentialIdentityFactory = nil
         errorReporter = nil
+        fido2CredentialStore = nil
         keychainRepository = nil
         organizationService = nil
         stateService = nil
@@ -123,110 +132,232 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         XCTAssertTrue(accounts.isEmpty)
     }
 
-    /// `autofillSections(uri:)` returns the other account's matching logins in a section named
-    /// with its email address.
-    func test_autofillSections() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        cipherDataStore.fetchAllCiphersResult = .success([
-            .fixture(id: "login-1", name: "Example", type: .login),
-            .fixture(id: "note-1", name: "Note", type: .secureNote),
-        ])
-
-        let sections = await subject.autofillSections(uri: "https://example.com")
-
-        XCTAssertEqual(cipherDataStore.fetchAllCiphersUserId, "2")
-        XCTAssertEqual(cipherMatchingHelper.prepareReceivedUri, "https://example.com")
-        XCTAssertEqual(sections.count, 1)
-        XCTAssertEqual(sections.first?.name, "other@example.com")
-        XCTAssertEqual(sections.first?.items.map(\.id), ["login-1"])
-    }
-
-    /// `autofillSections(uri:)` leaves out logins that don't match the URI.
-    func test_autofillSections_noMatch() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        cipherMatchingHelper.doesCipherMatchReturnValue = CipherMatchResult.none
-        cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
-
-        let sections = await subject.autofillSections(uri: "https://example.com")
-
-        XCTAssertTrue(sections.isEmpty)
-    }
-
-    /// `autofillSections(uri:)` leaves out deleted logins.
-    func test_autofillSections_deleted() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        cipherDataStore.fetchAllCiphersResult = .success([
-            .fixture(deletedDate: Date(), id: "login-1", type: .login),
-        ])
-
-        let sections = await subject.autofillSections(uri: "https://example.com")
-
-        XCTAssertTrue(sections.isEmpty)
-    }
-
-    /// `autofillSections(uri:)` is empty when the other account is locked.
-    func test_autofillSections_otherAccountLocked() async {
+    /// `accountsToUnlockWithBiometrics()` lists the locked accounts that use Face ID.
+    func test_accountsToUnlockWithBiometrics() async {
         vaultTimeoutService.isClientLocked["2"] = true
+
+        let scopes = await subject.accountsToUnlockWithBiometrics()
+
+        XCTAssertEqual(scopes.map(\.userId), ["2"])
+    }
+
+    /// `accountsToUnlockWithBiometrics()` leaves out an account that doesn't use Face ID, one that
+    /// the user locked, one that is logged out and one that its timeout logs out.
+    func test_accountsToUnlockWithBiometrics_none() async {
+        vaultTimeoutService.isClientLocked["2"] = true
+
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: false)
+        var scopes = await subject.accountsToUnlockWithBiometrics()
+        XCTAssertTrue(scopes.isEmpty)
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .available(.faceID, enabled: true)
+
+        stateService.manuallyLockedAccounts["2"] = true
+        scopes = await subject.accountsToUnlockWithBiometrics()
+        XCTAssertTrue(scopes.isEmpty)
+        stateService.manuallyLockedAccounts["2"] = false
+
+        stateService.isAuthenticated["2"] = false
+        scopes = await subject.accountsToUnlockWithBiometrics()
+        XCTAssertTrue(scopes.isEmpty)
+        stateService.isAuthenticated["2"] = true
+
+        vaultTimeoutService.sessionTimeoutAction["2"] = .logout
+        vaultTimeoutService.shouldSessionTimeout["2"] = true
+        scopes = await subject.accountsToUnlockWithBiometrics()
+        XCTAssertTrue(scopes.isEmpty)
+    }
+
+    /// `credentialIdentities(excluding:registered:passkeys:)` has an unlocked account's logins and
+    /// passkeys, made for that account, without the items the active account has too.
+    @available(iOS 17.0, *)
+    func test_credentialIdentities() async {
+        vaultTimeoutService.isClientLocked["2"] = false
+        cipherDataStore.fetchAllCiphersResult = .success([
+            .fixture(id: "login-1", type: .login),
+            .fixture(id: "shared", type: .login),
+            .fixture(id: "note-1", type: .secureNote),
+        ])
+        credentialIdentityFactory.createCredentialIdentitiesMocker.withResult { cipher in
+            [.password(PasswordCredentialIdentity(id: cipher.id ?? "", uri: "example.com", username: "user"))]
+        }
+        var passkeysUserId: String?
+
+        let identities = await subject.credentialIdentities(excluding: ["shared"], registered: { [] }, passkeys: {
+            passkeysUserId = MultiwardenAccountScope.current?.userId
+            return []
+        })
+
+        XCTAssertEqual(identities.map(\.recordIdentifier), ["login-1"])
+        XCTAssertEqual(passkeysUserId, "2")
+    }
+
+    /// `credentialIdentities(excluding:registered:passkeys:)` keeps what is registered for a locked
+    /// account that uses Face ID.
+    @available(iOS 17.0, *)
+    func test_credentialIdentities_locked() async {
+        vaultTimeoutService.isClientLocked["2"] = true
+        vaultTimeoutService.vaultTimeout["2"] = .fifteenMinutes
         cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
 
-        let sections = await subject.autofillSections(uri: "https://example.com")
-
-        XCTAssertTrue(sections.isEmpty)
-        XCTAssertNil(cipherDataStore.fetchAllCiphersUserId)
-    }
-
-    /// `cipherView(id:)` decrypts an item of another unlocked account.
-    func test_cipherView() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        cipherDataStore.fetchCipherResult = .fixture(id: "login-1", type: .login)
-
-        let cipherView = await subject.cipherView(id: "login-1")
-
-        XCTAssertEqual(cipherDataStore.fetchCipherId, "login-1")
-        XCTAssertEqual(cipherDataStore.fetchCipherUserId, "2")
-        XCTAssertEqual(cipherView?.id, "login-1")
-    }
-
-    /// `cipherView(id:)` returns `nil` when no other unlocked account has the item.
-    func test_cipherView_notFound() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        cipherDataStore.fetchCipherResult = nil
-
-        let cipherView = await subject.cipherView(id: "login-1")
-
-        XCTAssertNil(cipherView)
-    }
-
-    /// `passwordCredentialIdentities()` includes the logins of a never-lock account.
-    func test_passwordCredentialIdentities_neverLock() async {
-        vaultTimeoutService.isClientLocked["2"] = false
-        vaultTimeoutService.vaultTimeout["2"] = .never
-        cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
-        credentialIdentityFactory.tryCreatePasswordCredentialIdentityResult = ASPasswordCredentialIdentity(
-            serviceIdentifier: ASCredentialServiceIdentifier(identifier: "https://example.com", type: .URL),
-            user: "user",
-            recordIdentifier: "login-1",
+        let identities = await subject.credentialIdentities(
+            excluding: [],
+            registered: { [self.identity(id: "login-1"), self.identity(id: "removed")] },
+            passkeys: { [] },
         )
-
-        let identities = await subject.passwordCredentialIdentities()
 
         XCTAssertEqual(identities.map(\.recordIdentifier), ["login-1"])
     }
 
-    /// `passwordCredentialIdentities()` leaves out accounts that the AutoFill extension can't
-    /// unlock by itself.
-    func test_passwordCredentialIdentities_notNeverLock() async {
+    /// `credentialIdentities(excluding:registered:passkeys:)` leaves out an account that the
+    /// AutoFill extension can't unlock.
+    @available(iOS 17.0, *)
+    func test_credentialIdentities_noBiometrics() async {
         vaultTimeoutService.isClientLocked["2"] = false
         vaultTimeoutService.vaultTimeout["2"] = .fifteenMinutes
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .notAvailable
         cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
-        credentialIdentityFactory.tryCreatePasswordCredentialIdentityResult = ASPasswordCredentialIdentity(
-            serviceIdentifier: ASCredentialServiceIdentifier(identifier: "https://example.com", type: .URL),
-            user: "user",
-            recordIdentifier: "login-1",
+
+        let identities = await subject.credentialIdentities(
+            excluding: [],
+            registered: { [self.identity(id: "login-1")] },
+            passkeys: { [] },
         )
 
-        let identities = await subject.passwordCredentialIdentities()
-
         XCTAssertTrue(identities.isEmpty)
+    }
+
+    /// `owner(ofItem:)` finds the other account that has an item.
+    func test_owner() async {
+        cipherDataStore.itemIds = ["1": ["active", "shared"], "2": ["other", "shared"]]
+
+        let owner = await subject.owner(ofItem: "other")
+        XCTAssertEqual(owner?.userId, "2")
+        XCTAssertEqual(owner?.isActiveAccount, false)
+
+        for id in ["active", "shared", "unknown"] {
+            let owner = await subject.owner(ofItem: id)
+            XCTAssertNil(owner)
+        }
+
+        let ownerInScope = await MultiwardenAccountScope.run(owner) { await subject.owner(ofItem: "other") }
+        XCTAssertNil(ownerInScope)
+    }
+
+    /// `passkeys(rpID:)` only has the passkeys that the sign-in accepts.
+    func test_passkeys() async {
+        fido2CredentialStore.findCredentialsReturnValue = [.fixture(id: "passkey-1")]
+        let request = MockPasskeyCredentialRequestParameters(allowedCredentials: [Data([1])])
+        subject.passkeyRequest = request
+
+        let passkeys = await subject.passkeys(rpID: "example.com")
+
+        XCTAssertEqual(passkeys.map(\.id), ["passkey-1"])
+        XCTAssertEqual(fido2CredentialStore.findCredentialsReceivedArguments?.ids, [Data([1])])
+        XCTAssertEqual(fido2CredentialStore.findCredentialsReceivedArguments?.ripId, "example.com")
+    }
+
+    /// `passwordCredentialIdentities(excluding:)` includes the logins of an unlocked account.
+    func test_passwordCredentialIdentities() async {
+        vaultTimeoutService.isClientLocked["2"] = false
+        cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
+        credentialIdentityFactory.tryCreatePasswordCredentialIdentityResult = identity(id: "login-1")
+
+        var identities = await subject.passwordCredentialIdentities(excluding: [])
+        XCTAssertEqual(identities.map(\.recordIdentifier), ["login-1"])
+
+        identities = await subject.passwordCredentialIdentities(excluding: ["login-1"])
+        XCTAssertTrue(identities.isEmpty)
+    }
+
+    /// `unlockOwner(with:)` unlocks the account in scope the way that account is unlocked, once.
+    func test_unlockOwner() async throws {
+        let scope = MultiwardenAccount.fixture(isActiveAccount: false, userId: "2").scope
+        vaultTimeoutService.isClientLocked["2"] = true
+
+        try await MultiwardenAccountScope.run(scope) { try await subject.unlockOwner(with: authRepository) }
+        XCTAssertTrue(authRepository.unlockVaultWithBiometricsCalled)
+        XCTAssertFalse(authRepository.unlockVaultWithNeverlockKeyCalled)
+
+        vaultTimeoutService.vaultTimeout["2"] = .never
+        try await MultiwardenAccountScope.run(scope) { try await subject.unlockOwner(with: authRepository) }
+        XCTAssertTrue(authRepository.unlockVaultWithNeverlockKeyCalled)
+
+        authRepository.unlockVaultWithNeverlockKeyCalled = false
+        vaultTimeoutService.isClientLocked["2"] = false
+        try await MultiwardenAccountScope.run(scope) { try await subject.unlockOwner(with: authRepository) }
+        XCTAssertFalse(authRepository.unlockVaultWithNeverlockKeyCalled)
+    }
+
+    /// `unlockTogether(_:)` also unlocks the other accounts, and an account that fails doesn't
+    /// matter to the active one.
+    func test_unlockTogether() async throws {
+        MultiwardenAccountVaults.shared = subject
+        vaultTimeoutService.isClientLocked["2"] = true
+
+        var unlocked = [String?]()
+        try await MultiwardenAccountVaults.unlockTogether {
+            unlocked.append(MultiwardenAccountScope.current?.userId)
+            if MultiwardenAccountScope.isOtherAccount { throw BitwardenTestError.example }
+        }
+
+        XCTAssertEqual(unlocked, [nil, "2"])
+        XCTAssertEqual(errorReporter.errors as? [BitwardenTestError], [.example])
+    }
+
+    /// `unlockTogether(_:)` leaves the other accounts locked when the user cancels.
+    func test_unlockTogether_cancelled() async {
+        MultiwardenAccountVaults.shared = subject
+        vaultTimeoutService.isClientLocked["2"] = true
+
+        var count = 0
+        await assertAsyncThrows(error: BitwardenTestError.example) {
+            try await MultiwardenAccountVaults.unlockTogether {
+                count += 1
+                throw BitwardenTestError.example
+            }
+        }
+
+        XCTAssertEqual(count, 1)
+    }
+
+    /// `updateIdentities(on:update:)` updates when another account is unlocked or logged out while
+    /// the active account stays unlocked.
+    func test_updateIdentities() async throws {
+        let lockStatus = CurrentValueSubject<[String: Bool], Never>(["1": false, "2": true])
+        var count = 0
+        subject.updateIdentities(on: lockStatus.eraseToAnyPublisher()) { @MainActor in count += 1 }
+
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(count, 0)
+
+        lockStatus.value["2"] = false
+        try await waitForAsync { count == 1 }
+
+        lockStatus.value["2"] = nil
+        try await waitForAsync { count == 2 }
+    }
+
+    // MARK: Private Methods
+
+    /// A login of the QuickType bar.
+    private func identity(id: String) -> ASPasswordCredentialIdentity {
+        ASPasswordCredentialIdentity(
+            serviceIdentifier: ASCredentialServiceIdentifier(identifier: "https://example.com", type: .URL),
+            user: "user",
+            recordIdentifier: id,
+        )
+    }
+}
+
+// MARK: - AccountCipherDataStore
+
+/// A database in which each account has its own items.
+///
+class AccountCipherDataStore: MockCipherDataStore {
+    /// The items' IDs by user ID.
+    var itemIds = [String: Set<String>]()
+
+    override func fetchCipher(withId id: String, userId: String) async -> Cipher? {
+        itemIds[userId]?.contains(id) == true ? .fixture(id: id) : nil
     }
 }

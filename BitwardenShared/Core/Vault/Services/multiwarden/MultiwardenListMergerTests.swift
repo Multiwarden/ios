@@ -16,6 +16,33 @@ class MultiwardenListMergerTests: BitwardenTestCase {
 
     // MARK: Tests
 
+    /// `autofillLists(_:)` puts the accounts below each other and lists a shared item once.
+    func test_autofillLists() {
+        let list = VaultListData(sections: [
+            VaultListSection(
+                id: "AutofillPasswords",
+                items: [.fixture(cipherListView: .fixture(id: "shared"))],
+                name: "",
+            ),
+        ])
+        let otherList = VaultListData(sections: [
+            VaultListSection(
+                id: "Passwords",
+                items: [
+                    .fixture(cipherListView: .fixture(id: "shared")),
+                    .fixture(cipherListView: .fixture(id: "other")),
+                ],
+                name: "Passwords",
+            ),
+        ])
+
+        let sections = MultiwardenListMerger.autofillLists([(active, list), (other, otherList)]).sections
+
+        XCTAssertEqual(sections.map(\.name), ["active@example.com", "other@example.com · Passwords"])
+        XCTAssertEqual(sections.map { $0.items.map(\.id) }, [["shared"], ["other"]])
+        XCTAssertEqual(sections.last?.items.first?.multiwardenAccount, other)
+    }
+
     /// `organizations(_:)` lists an organization both accounts are in once, sorted by name.
     func test_organizations() {
         let shared = Organization.fixture(id: "shared", name: "Shared")

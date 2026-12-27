@@ -28,6 +28,7 @@ final class MultiwardenSettingsProcessor: StateProcessor<MultiwardenSettingsStat
         super.init(state: MultiwardenSettingsState(
             bitwardenVersion: bundle.appVersion,
             isHidePremiumNoticesOn: settings.hidePremiumNotices,
+            isRememberSaveAccountOn: settings.rememberSaveAccount,
             version: "\(bundle.appVersion).\(bundle.buildNumber)",
         ))
     }
@@ -45,6 +46,9 @@ final class MultiwardenSettingsProcessor: StateProcessor<MultiwardenSettingsStat
             state.isHidePremiumNoticesOn = isOn
         case .releaseNotesTapped:
             state.url = URL(string: "\(repositoryURL)/releases/tag/v\(state.version)")
+        case let .rememberSaveAccountChanged(isOn):
+            settings.rememberSaveAccount = isOn
+            state.isRememberSaveAccountOn = isOn
         case .reportIssueTapped:
             state.url = URL(string: "\(repositoryURL)/issues/new/choose")
         case .sourceTapped:

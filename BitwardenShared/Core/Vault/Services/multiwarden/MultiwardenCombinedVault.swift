@@ -21,8 +21,8 @@ final class MultiwardenCombinedVault {
 
     // MARK: Static Properties
 
-    /// The instance the app uses, set up by `ServiceContainer`. It is `nil` in tests and in the
-    /// extensions, where every Multiwarden hook keeps Bitwarden's single-account behaviour.
+    /// The instance the app and its extensions use, set up by `ServiceContainer`. It is `nil` in
+    /// tests, where every Multiwarden hook keeps Bitwarden's single-account behaviour.
     nonisolated(unsafe) static var shared: MultiwardenCombinedVault?
 
     // MARK: Properties
@@ -34,11 +34,17 @@ final class MultiwardenCombinedVault {
     /// The account each Send in the last list belongs to, by the Send's ID.
     var sendAccounts = [String: MultiwardenAccount]()
 
+    /// Remembers which account something new was last saved in.
+    let saveAccounts: MultiwardenSaveAccounts
+
+    /// The accounts.
+    let stateService: StateService
+
     private let accountVaults: MultiwardenAccountVaults
     private let errorReporter: ErrorReporter
+    private let isAlwaysOn: Bool
     private let organizationService: OrganizationService
     private let settings: MultiwardenSettings
-    private let stateService: StateService
 
     /// Emits when an account is locked or unlocked, and once at the start.
     private let lockStatusPublisher: AnyPublisher<[String: Bool], Never>
@@ -55,7 +61,7 @@ final class MultiwardenCombinedVault {
 
     /// Whether the user chose Combined in the account switcher.
     var isOn: Bool {
-        get { settings.combinedVault }
+        get { isAlwaysOn || settings.combinedVault }
         set {
             guard settings.combinedVault != newValue else { return }
             settings.combinedVault = newValue
@@ -73,6 +79,8 @@ final class MultiwardenCombinedVault {
     /// - Parameters:
     ///   - accountVaults: Lists the unlocked accounts other than the active one.
     ///   - errorReporter: Logs errors.
+    ///   - isAlwaysOn: Whether to combine without the user choosing it: autofill always offers
+    ///     every unlocked account's items.
     ///   - lockStatusPublisher: Emits when an account is locked or unlocked, and once at the start.
     ///   - organizationService: Each account's organizations.
     ///   - settings: Remembers whether Combined is on.
@@ -81,6 +89,7 @@ final class MultiwardenCombinedVault {
     init(
         accountVaults: MultiwardenAccountVaults,
         errorReporter: ErrorReporter,
+        isAlwaysOn: Bool = false,
         lockStatusPublisher: AnyPublisher<[String: Bool], Never>,
         organizationService: OrganizationService,
         settings: MultiwardenSettings = .shared,
@@ -88,8 +97,10 @@ final class MultiwardenCombinedVault {
     ) {
         self.accountVaults = accountVaults
         self.errorReporter = errorReporter
+        self.isAlwaysOn = isAlwaysOn
         self.lockStatusPublisher = lockStatusPublisher
         self.organizationService = organizationService
+        saveAccounts = MultiwardenSaveAccounts(settings: settings)
         self.settings = settings
         self.stateService = stateService
     }

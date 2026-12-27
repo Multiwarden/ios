@@ -36,6 +36,9 @@ enum VaultListAction: Equatable {
     /// A forwarded profile switcher action
     case profileSwitcher(ProfileSwitcherAction)
 
+    /// Multiwarden: another order for the items was chosen.
+    case multiwardenItemSortChanged(MultiwardenItemSort)
+
     /// The user has started or stopped searching.
     case searchStateChanged(isSearching: Bool)
 

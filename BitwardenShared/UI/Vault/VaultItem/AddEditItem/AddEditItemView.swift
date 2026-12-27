@@ -43,9 +43,11 @@ struct AddEditItemView: View {
         // Multiwarden: whose item it is, when opened from Combined.
         .multiwardenAccountBanner(store.multiwardenScope) { store.send(.dismissPressed) }
         .task { await store.perform(.appeared) }
-        .task { await store.perform(.fetchCipherOptions) }
+        // Multiwarden: again when another account is chosen.
+        .task(id: store.state.multiwardenSaveAccounts.scope?.userId) { await store.perform(.fetchCipherOptions) }
         .task { await store.perform(.streamCipherDetails) }
-        .task { await store.perform(.streamFolders) }
+        // Multiwarden: again when another account is chosen.
+        .task(id: store.state.multiwardenSaveAccounts.scope?.userId) { await store.perform(.streamFolders) }
         .toast(store.binding(
             get: \.toast,
             send: AddEditItemAction.toastShown,
@@ -95,6 +97,11 @@ struct AddEditItemView: View {
                 if store.state.shouldDisplayAsArchived {
                     InfoContainer(text: store.state.archiveInfoText, icon: SharedAsset.Icons.archive24)
                         .accessibilityIdentifier("ArchivedLabel")
+                }
+
+                // Multiwarden: which account a new item goes into.
+                MultiwardenSaveAccountField(picker: store.state.multiwardenSaveAccounts) { option in
+                    store.send(.multiwardenSaveAccountChanged(option))
                 }
 
                 itemDetailsSection

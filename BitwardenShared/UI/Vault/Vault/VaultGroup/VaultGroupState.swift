@@ -157,6 +157,9 @@ struct VaultGroupState: Equatable, Sendable {
     /// A toast message to show in the view.
     var toast: Toast?
 
+    /// Multiwarden: the order of the items.
+    var multiwardenItemSort = MultiwardenItemSort.name
+
     /// The url to open in the device's web browser.
     var url: URL?
 

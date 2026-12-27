@@ -37,13 +37,15 @@ open class Store<State: Sendable, Action: Sendable, Effect: Sendable>: Observabl
     ///
     public init<P: Processor>(processor: P) where P.Action == Action, P.Effect == Effect, P.State == State {
         state = processor.state
-        // Multiwarden: a screen keeps acting for the account it was opened for.
-        let scope = MultiwardenAccountScope.current
-        multiwardenScope = scope
+        // Multiwarden: a screen keeps acting for the account it was opened for, or that was chosen on it.
+        let openedScope = MultiwardenAccountScope.current
+        multiwardenScope = openedScope
         receive = { action in
+            let scope = (processor as? MultiwardenAccountChoosing)?.multiwardenChosenScope ?? openedScope
             MultiwardenAccountScope.perform(scope) { processor.receive(action) }
         }
         perform = { effect in
+            let scope = (processor as? MultiwardenAccountChoosing)?.multiwardenChosenScope ?? openedScope
             await MultiwardenAccountScope.run(scope) { await processor.perform(effect) }
         }
         cancellable = processor.statePublisher.sink { [weak self] in self?.state = $0 }

@@ -21,6 +21,9 @@ enum VaultGroupAction: Equatable, Sendable {
     /// The user tapped in "Restart Premium" subscription for archive.
     case restartPremiumSubscription
 
+    /// Multiwarden: another order for the items was chosen.
+    case multiwardenItemSortChanged(MultiwardenItemSort)
+
     /// The user has started or stopped searching.
     case searchStateChanged(isSearching: Bool)
 

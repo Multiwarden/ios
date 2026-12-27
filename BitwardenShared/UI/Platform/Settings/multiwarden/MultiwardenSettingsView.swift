@@ -19,6 +19,8 @@ struct MultiwardenSettingsView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
+            accountsSection
+
             interfaceSection
 
             aboutSection
@@ -60,6 +62,24 @@ struct MultiwardenSettingsView: View {
                 linkRow(MultiwardenStrings.reportIssue, action: .reportIssueTapped)
                     .accessibilityIdentifier("MultiwardenReportIssueRow")
             }
+        }
+    }
+
+    /// How Multiwarden uses several accounts.
+    private var accountsSection: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            SectionHeaderView(MultiwardenStrings.accountsSection)
+
+            BitwardenToggle(
+                MultiwardenStrings.rememberSaveAccount,
+                footer: MultiwardenStrings.rememberSaveAccountHint,
+                isOn: store.binding(
+                    get: \.isRememberSaveAccountOn,
+                    send: MultiwardenSettingsAction.rememberSaveAccountChanged,
+                ),
+                accessibilityIdentifier: "MultiwardenRememberSaveAccountSwitch",
+            )
+            .contentBlock()
         }
     }
 

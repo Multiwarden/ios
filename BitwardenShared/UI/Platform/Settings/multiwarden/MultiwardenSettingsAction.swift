@@ -15,6 +15,9 @@ enum MultiwardenSettingsAction: Equatable, Sendable {
     /// The release notes or the version were tapped.
     case releaseNotesTapped
 
+    /// The remember which account to save to toggle was changed.
+    case rememberSaveAccountChanged(Bool)
+
     /// Report an issue was tapped.
     case reportIssueTapped
 

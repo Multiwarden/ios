@@ -16,8 +16,8 @@ enum MultiwardenCombinedSearch {
 
 // MARK: - MultiwardenCombinedVault+Hooks
 
-/// Multiwarden: what Bitwarden's vault and Send screens call. Without a combined vault (tests,
-/// extensions), and in a screen that was opened for one account, each does what Bitwarden does.
+/// Multiwarden: what Bitwarden's vault, Send and AutoFill screens call. Without a combined vault
+/// (tests), and in a screen that was opened for one account, each does what Bitwarden does.
 ///
 extension MultiwardenCombinedVault {
     // MARK: Lists
@@ -37,6 +37,21 @@ extension MultiwardenCombinedVault {
     ) async throws -> ListPublisher<VaultListData> {
         guard let combined = sharedOutsideScope else { return try await makeList() }
         return combined.combine(makeList, merge: MultiwardenListMerger.vaultLists)
+    }
+
+    /// The AutoFill list.
+    ///
+    /// - Parameters:
+    ///   - mode: What the list is for.
+    ///   - makeList: Makes the list with Bitwarden's code.
+    /// - Returns: The list to show.
+    ///
+    static func autofillList(
+        mode: AutofillListMode,
+        _ makeList: @escaping @MainActor () async throws -> ListPublisher<VaultListData>,
+    ) async throws -> ListPublisher<VaultListData> {
+        guard let combined = sharedOutsideScope, mode.multiwardenIsCombined else { return try await makeList() }
+        return combined.combine(makeList, merge: MultiwardenListMerger.autofillLists)
     }
 
     /// The organizations to filter the vault by.
@@ -197,6 +212,19 @@ extension MultiwardenCombinedVault {
             for send in sends {
                 sendAccounts[send.id] = account
             }
+        }
+    }
+}
+
+// MARK: - AutofillListMode
+
+extension AutofillListMode {
+    /// Whether the list shows every unlocked account's items: those to sign in with. Saving a
+    /// passkey and inserting text stay with the active account.
+    var multiwardenIsCombined: Bool {
+        switch self {
+        case .combinedMultipleSections, .passwords, .totp: true
+        case .all, .combinedSingleSection: false
         }
     }
 }

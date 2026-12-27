@@ -22,11 +22,21 @@ enum MultiwardenStrings {
 
     static var combined: String { text("multiwardenCombined", "Combined") }
     static var combinedDescription: String { text("multiwardenCombinedDesc", "All unlocked accounts together") }
+    static var saveToAccount: String { text("multiwardenSaveToAccount", "Save to account") }
     static var vault: String { text("multiwardenVault", "Vault:") }
+
+    // MARK: Sorting
+
+    static var sortCreated: String { text("multiwardenSortCreated", "Recently added") }
+    static var sortItems: String { text("multiwardenSortItems", "Sort items") }
+    static var sortLastUsed: String { text("multiwardenSortLastUsed", "Recently used") }
+    static var sortModified: String { text("multiwardenSortModified", "Recently modified") }
+    static var sortName: String { text("multiwardenSortName", "Name") }
 
     // MARK: Settings
 
     static var aboutSection: String { text("multiwardenAboutSection", "About Multiwarden") }
+    static var accountsSection: String { text("multiwardenAccountsSection", "Accounts") }
     static var basedOn: String { text("multiwardenBasedOn", "Based on Bitwarden") }
     static var hidePremiumNotices: String { text("multiwardenHidePremiumNotices", "Hide Premium notices") }
     static var hidePremiumNoticesHint: String {
@@ -35,6 +45,18 @@ enum MultiwardenStrings {
 
     static var interfaceSection: String { text("multiwardenInterfaceSection", "Interface") }
     static var releaseNotes: String { text("multiwardenReleaseNotes", "Release notes") }
+    static var rememberSaveAccount: String {
+        text("multiwardenRememberSaveAccount", "Remember which account to save to")
+    }
+
+    static var rememberSaveAccountHint: String {
+        text(
+            "multiwardenRememberSaveAccountHint",
+            "When you save a new login, Multiwarden picks the account you used last time on that website. "
+                + "You can always choose a different one.",
+        )
+    }
+
     static var reportIssue: String { text("multiwardenReportIssue", "Report an issue") }
     static var version: String { text("multiwardenVersion", "Version") }
     static var viewOnGitHub: String { text("multiwardenViewOnGithub", "View on GitHub") }
