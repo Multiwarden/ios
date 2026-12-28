@@ -1,8 +1,10 @@
 import BitwardenSdk
+import BitwardenSdkMocks
 import TestHelpers
 import XCTest
 
 @testable import BitwardenShared
+@testable import BitwardenSharedMocks
 
 class ClientServiceMultiwardenUnlockTests: BitwardenTestCase {
     // MARK: Types
