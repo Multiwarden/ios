@@ -293,7 +293,8 @@ extension CipherListView {
             if copyableFields.contains(.passportPassportNumber) { kinds.append(.copyPassportNumber) }
         }
 
-        if canBeArchived { kinds.append(.archive) }
+        // Multiwarden: not without Premium when its notices are hidden.
+        if canBeArchived, MultiwardenArchive.isOffered(hasPremium: hasPremium) { kinds.append(.archive) }
         if canBeUnarchived { kinds.append(.unarchive) }
         return kinds
     }

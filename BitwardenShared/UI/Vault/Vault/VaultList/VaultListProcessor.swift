@@ -929,8 +929,8 @@ extension VaultListProcessor {
                 // Check if the vault needs a sync.
                 let needsSync = try await services.vaultRepository.needsSync()
 
-                // Multiwarden: in the chosen order.
-                let value = MultiwardenItemSort.apply(to: vaultList.sections)
+                // Multiwarden: in the chosen order, and without an archive that only leads to an upgrade.
+                let value = MultiwardenArchive.apply(to: MultiwardenItemSort.apply(to: vaultList.sections))
 
                 // If the data is empty, check to ensure that a sync is not needed.
                 if !needsSync || !value.isEmpty {
