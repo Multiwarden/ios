@@ -30,8 +30,8 @@ What the user sees:
 
 - **AutoFill list** (the Multiwarden sheet with the matching items) and its search: the active
   account's items, then those of the other unlocked accounts, in sections named with the account.
-  This holds for passwords, passkeys and verification codes. Saving a passkey and "insert text"
-  use the active account.
+  This holds for passwords, passkeys and verification codes. A new login or passkey has "Save to
+  account"; "insert text" uses the active account.
 - **QuickType bar** (suggestions above the keyboard): the app registers the logins, passkeys and
   verification codes of every account the extension can unlock. Picking one fills it with the
   account that owns it. If that account never locks, this also works while the active account is
@@ -314,13 +314,14 @@ their `main` branch.
 - **Settings → Branches**: a rule for `main` that requires the Multiwarden CI checks before
   merging.
 
-## What is next
+## Status
 
 | Area | Status |
 | ---- | ------ |
 | Branding, theme, own bundle ID | Done. |
 | Settings page, Hide Premium notices, About | Done. |
 | Autofill (credential provider extension, QuickType bar) | Done: logins, passkeys and verification codes from every account that never locks or uses Face ID, in sections per account. |
-| The save prompt | Next: choosing which account a new login or passkey is saved to. |
+| Saving | Done: "Save to account" for a new login or passkey, which starts at the account last used on the website. |
 | Vault and Send screens | Done: "Combined" shows every unlocked vault, labelled. |
+| Health, sorting, account names, copy or move between accounts | Done. |
 | Signed builds | Later, when there is an Apple developer account (probably AltStore PAL in the EU). |
