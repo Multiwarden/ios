@@ -203,6 +203,10 @@
     "markers": 1,
     "references": 3
   },
+  "BitwardenShared/UI/Vault/Utilities/CipherMoreOptions.swift": {
+    "markers": 1,
+    "references": 2
+  },
   "BitwardenShared/UI/Vault/Utilities/SearchProcessorMediator.swift": {
     "markers": 1,
     "references": 3
@@ -233,7 +237,7 @@
   },
   "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupState.swift": {
     "markers": 3,
-    "references": 7
+    "references": 8
   },
   "BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupStateTests.swift": {
     "markers": 1,
@@ -253,7 +257,7 @@
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessor.swift": {
     "markers": 16,
-    "references": 44
+    "references": 45
   },
   "BitwardenShared/UI/Vault/Vault/VaultList/VaultListProcessorTests.swift": {
     "markers": 1,
@@ -284,8 +288,8 @@
     "references": 11
   },
   "BitwardenShared/UI/Vault/VaultItem/CipherItemState.swift": {
-    "markers": 1,
-    "references": 3
+    "markers": 2,
+    "references": 5
   },
   "BitwardenShared/UI/Vault/VaultItem/VaultItemManagementMenu/VaultItemManagementMenuAction.swift": {
     "markers": 1,

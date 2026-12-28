@@ -187,7 +187,8 @@ struct CipherItemState: Equatable { // swiftlint:disable:this type_body_length
 
     /// Whether or not this item can be archived by the user.
     var canBeArchived: Bool {
-        cipher.canBeArchived
+        // Multiwarden: not without Premium when its notices are hidden.
+        cipher.canBeArchived && MultiwardenArchive.isOffered(hasPremium: accountHasPremium)
     }
 
     /// Whether the cipher belongs to any organization.
