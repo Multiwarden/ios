@@ -1358,6 +1358,39 @@ class AutofillCredentialServiceTests: BitwardenTestCase { // swiftlint:disable:t
         XCTAssertTrue(identityStore.removeAllCredentialIdentitiesCalled)
     }
 
+    /// Multiwarden: `syncIdentities(vaultLockStatus:)` keeps the accounts' identities when the user
+    /// switches to a locked account.
+    @available(iOS 17.0, *)
+    func test_syncIdentities_multiwardenKeepOnSwitched() async throws {
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: false, userId: "1"))
+        try await waitForAsync { self.subject.lastSyncedUserId == "1" }
+
+        let accounts = ["1", "2"].map { Account.fixture(profile: .fixture(userId: $0)) }
+        stateService.accounts = accounts
+        stateService.activeAccount = accounts[1]
+        let biometricsRepository = MockBiometricsRepository()
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .notAvailable
+        MultiwardenAccountVaults.shared = MultiwardenAccountVaults(
+            biometricsRepository: biometricsRepository,
+            cipherDataStore: MockCipherDataStore(),
+            clientService: clientService,
+            credentialIdentityFactory: credentialIdentityFactory,
+            errorReporter: errorReporter,
+            fido2CredentialStore: fido2CredentialStore,
+            isInExtension: false,
+            keychainRepository: MockKeychainRepository(),
+            organizationService: MockOrganizationService(),
+            stateService: stateService,
+            vaultTimeoutService: vaultTimeoutService,
+        )
+        defer { MultiwardenAccountVaults.shared = nil }
+
+        vaultTimeoutService.vaultLockStatusSubject.send(VaultLockStatus(isVaultLocked: true, userId: "2"))
+        try await waitForAsync { self.subject.lastSyncedUserId == "2" }
+
+        XCTAssertFalse(identityStore.removeAllCredentialIdentitiesCalled)
+    }
+
     /// `syncIdentities(vaultLockStatus:)` doesn't remove identities from the store when the user locks their vault.
     func test_syncIdentities_dontRemoveOnSwitchedEqualUser() async throws {
         cipherService.fetchAllCiphersResult = .success([

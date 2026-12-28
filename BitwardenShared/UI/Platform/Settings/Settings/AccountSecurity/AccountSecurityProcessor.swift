@@ -71,11 +71,14 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         case .loadData:
             await loadData()
         case .lockVault:
-            await coordinator.handleEvent(
-                .authAction(
-                    .lockVault(userId: nil, isManuallyLocking: true),
-                ),
-            )
+            // Multiwarden: asks which account, when Combined shows several.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                title: Localizations.lockNow,
+                message: nil,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { await self.lockVault() },
+            ) else { return }
+            await lockVault()
         case .streamSettingsBadge:
             await streamSettingsBadge()
         case let .toggleSyncWithAuthenticator(isOn):
@@ -105,6 +108,13 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
             ) else { return }
             coordinator.navigate(to: .deleteAccount)
         case .logout:
+            // Multiwarden: asks which account, when Combined shows several.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                title: Localizations.logOut,
+                message: nil,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { self.showLogoutConfirmation() },
+            ) else { return }
             showLogoutConfirmation()
         case .manageDevicesTapped:
             coordinator.navigate(to: .deviceManagement)
@@ -211,6 +221,23 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         } catch {
             Logger.application.debug("Error loading biometric preferences: \(error)")
             return .notAvailable
+        }
+    }
+
+    /// Locks the user's vault.
+    ///
+    private func lockVault() async {
+        await multiwardenHandleAuthAction { .lockVault(userId: $0, isManuallyLocking: true) }
+    }
+
+    /// Multiwarden: locks or logs out the account that was chosen, and goes on with the active one.
+    ///
+    /// - Parameter action: The action for the user ID of another account, or `nil` for the active one.
+    ///
+    private func multiwardenHandleAuthAction(_ action: (String?) -> AuthAction) async {
+        let userId = MultiwardenAccountScope.isOtherAccount ? MultiwardenAccountScope.current?.userId : nil
+        await MultiwardenAccountScope.run(nil) {
+            await coordinator.handleEvent(.authAction(action(userId)))
         }
     }
 
@@ -331,12 +358,9 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
 
     /// Shows an alert asking the user to confirm that they want to logout.
     private func showLogoutConfirmation() {
-        coordinator.showAlert(.logoutConfirmation {
-            await self.coordinator.handleEvent(
-                .authAction(
-                    .logout(userId: nil, userInitiated: true),
-                ),
-            )
+        // Multiwarden: names the account, if it was chosen.
+        coordinator.showAlert(.logoutConfirmation(multiwardenAccountName: MultiwardenAccountScope.current?.name) {
+            await self.multiwardenHandleAuthAction { .logout(userId: $0, userInitiated: true) }
         })
     }
 

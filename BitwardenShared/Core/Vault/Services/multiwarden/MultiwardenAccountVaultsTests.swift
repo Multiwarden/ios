@@ -377,6 +377,68 @@ class MultiwardenAccountVaultsTests: BitwardenTestCase {
         try await waitForAsync { count == 2 }
     }
 
+    /// `updateIdentities(on:itemChangeDelay:update:)` updates when an item of another unlocked account
+    /// changes, and leaves the active account's to Bitwarden.
+    func test_updateIdentities_itemChanges() async throws {
+        vaultTimeoutService.isClientLocked = ["1": false, "2": false]
+        let lockStatus = CurrentValueSubject<[String: Bool], Never>(["1": false, "2": false])
+        var count = 0
+        subject.updateIdentities(
+            on: lockStatus.eraseToAnyPublisher(),
+            itemChangeDelay: 0.01,
+        ) { @MainActor in count += 1 }
+        try await waitForAsync { self.cipherDataStore.cipherSubjectByUserId.count == 2 }
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(count, 0)
+
+        cipherDataStore.cipherSubjectByUserId["1"]?.send([.fixture(id: "active")])
+        try await Task.sleep(nanoseconds: 100_000_000)
+        XCTAssertEqual(count, 0)
+
+        cipherDataStore.cipherSubjectByUserId["2"]?.send([.fixture(id: "other")])
+        try await waitForAsync { count == 1 }
+    }
+
+    /// `credentialIdentitiesWhileLocked(registered:passkeys:)` keeps what is registered for the
+    /// accounts, but not for one that was logged out.
+    @available(iOS 17.0, *)
+    func test_credentialIdentitiesWhileLocked() async {
+        vaultTimeoutService.isClientLocked = ["1": true, "2": true]
+        vaultTimeoutService.vaultTimeout["2"] = .fifteenMinutes
+        cipherDataStore.fetchAllCiphersResult = .success([.fixture(id: "login-1", type: .login)])
+
+        let identities = await subject.credentialIdentitiesWhileLocked(
+            registered: { [self.identity(id: "login-1"), self.identity(id: "logged-out")] },
+            passkeys: { [] },
+        )
+
+        XCTAssertEqual(identities.map(\.recordIdentifier), ["login-1"])
+    }
+
+    /// `takesPartInQuickType(stateService:)` is `false` for another account that the AutoFill
+    /// extension can't unlock.
+    func test_takesPartInQuickType() async throws {
+        MultiwardenAccountVaults.shared = subject
+        vaultTimeoutService.vaultTimeout["2"] = .fifteenMinutes
+        let scopes = await subject.otherAccountScopes()
+        XCTAssertEqual(scopes.map(\.userId), ["2"])
+        let scope = try XCTUnwrap(scopes.first)
+
+        var takesPart = await MultiwardenAccountScope.run(scope) {
+            await MultiwardenAccountVaults.takesPartInQuickType(stateService: stateService)
+        }
+        XCTAssertTrue(takesPart)
+
+        biometricsRepository.getBiometricUnlockStatusReturnValue = .notAvailable
+        takesPart = await MultiwardenAccountScope.run(scope) {
+            await MultiwardenAccountVaults.takesPartInQuickType(stateService: stateService)
+        }
+        XCTAssertFalse(takesPart)
+
+        takesPart = await MultiwardenAccountVaults.takesPartInQuickType(stateService: stateService)
+        XCTAssertTrue(takesPart)
+    }
+
     // MARK: Private Methods
 
     /// A login of the QuickType bar.

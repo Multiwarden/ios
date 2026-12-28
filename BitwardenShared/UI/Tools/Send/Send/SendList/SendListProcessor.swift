@@ -186,14 +186,14 @@ final class SendListProcessor: StateProcessor<SendListState, SendListAction, Sen
     private func refresh() async {
         do {
             try await services.sendRepository.fetchSync(forceSync: false, isPeriodic: false)
-            // Multiwarden: Combined also refreshes the other accounts.
-            await MultiwardenCombinedVault.syncOtherAccounts {
-                try await services.sendRepository.fetchSync(forceSync: false, isPeriodic: false)
-            }
         } catch {
             await coordinator.showErrorAlert(error: error) {
                 await self.refresh()
             }
+        }
+        // Multiwarden: Combined also refreshes the other accounts, whose server may still answer.
+        await MultiwardenCombinedVault.syncOtherAccounts {
+            try await services.sendRepository.fetchSync(forceSync: false, isPeriodic: false)
         }
     }
 

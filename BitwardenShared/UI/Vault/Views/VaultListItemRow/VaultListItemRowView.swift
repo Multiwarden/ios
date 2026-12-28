@@ -49,7 +49,8 @@ struct VaultListItemRowView: View {
                     HStack(spacing: 16) {
                         VaultItemDecorativeImageView(
                             item: store.state.item,
-                            iconBaseURL: store.state.iconBaseURL,
+                            // Multiwarden: from the server of the item's own account.
+                            iconBaseURL: store.state.item.multiwardenIconsURL ?? store.state.iconBaseURL,
                             showWebIcons: store.state.showWebIcons,
                         )
                         .imageStyle(.rowIcon)

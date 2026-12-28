@@ -21,6 +21,9 @@ enum VaultGroupAction: Equatable, Sendable {
     /// The user tapped in "Restart Premium" subscription for archive.
     case restartPremiumSubscription
 
+    /// Multiwarden: the account that the group was opened for is no longer unlocked.
+    case multiwardenAccountLocked
+
     /// Multiwarden: another order for the items was chosen.
     case multiwardenItemSortChanged(MultiwardenItemSort)
 

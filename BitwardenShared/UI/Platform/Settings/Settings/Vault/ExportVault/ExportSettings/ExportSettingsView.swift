@@ -34,6 +34,8 @@ struct ExportSettingsView: View {
         }
         .scrollView()
         .navigationBar(title: Localizations.exportVault, titleDisplayMode: .inline)
+        // Multiwarden: says which account is exported.
+        .multiwardenAccountBanner(store.multiwardenScope) {}
     }
 
     // MARK: Private views

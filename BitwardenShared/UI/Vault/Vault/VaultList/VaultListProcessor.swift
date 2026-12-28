@@ -612,13 +612,12 @@ extension VaultListProcessor {
                 return
             } catch {
                 await handleSyncFailure(error: error)
+                // Multiwarden: the other accounts may be on a server that does answer.
+                await multiwardenSyncOtherAccounts(isPeriodic: syncWithPeriodicCheck)
                 return
             }
 
-            // Multiwarden: Combined also refreshes the other accounts.
-            await MultiwardenCombinedVault.syncOtherAccounts {
-                try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: syncWithPeriodicCheck)
-            }
+            await multiwardenSyncOtherAccounts(isPeriodic: syncWithPeriodicCheck)
 
             // Multiwarden: only the active account's vault is empty then.
             let isShowingOtherAccounts = state.multiwardenIsCombined && !state.isVaultEmpty
@@ -633,6 +632,16 @@ extension VaultListProcessor {
         } catch {
             services.errorReporter.log(error: error)
             await coordinator.showErrorAlert(error: error)
+        }
+    }
+
+    /// Multiwarden: Combined also refreshes the other accounts.
+    ///
+    /// - Parameter isPeriodic: Whether the sync should take the periodic check into consideration.
+    ///
+    private func multiwardenSyncOtherAccounts(isPeriodic: Bool) async {
+        await MultiwardenCombinedVault.syncOtherAccounts {
+            try await services.vaultRepository.fetchSync(forceSync: false, isPeriodic: isPeriodic)
         }
     }
 

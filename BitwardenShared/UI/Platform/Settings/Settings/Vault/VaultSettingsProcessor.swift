@@ -1,4 +1,5 @@
 import BitwardenKit
+import BitwardenResources
 
 // MARK: - VaultSettingsProcessor
 
@@ -56,6 +57,13 @@ final class VaultSettingsProcessor: StateProcessor<VaultSettingsState, VaultSett
         case .clearUrl:
             state.url = nil
         case .exportVaultTapped:
+            // Multiwarden: asks which account, when Combined shows several.
+            guard !MultiwardenCombinedVault.chooseAccount(
+                title: Localizations.exportVault,
+                message: nil,
+                showAlert: { self.coordinator.showAlert($0) },
+                action: { self.coordinator.navigate(to: .exportVault) },
+            ) else { return }
             coordinator.navigate(to: .exportVault)
         case .foldersTapped:
             coordinator.navigate(to: .folders(

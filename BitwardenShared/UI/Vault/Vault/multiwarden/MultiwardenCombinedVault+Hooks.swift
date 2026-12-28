@@ -264,6 +264,13 @@ extension VaultListItem {
     var multiwardenScope: MultiwardenAccountScope? {
         multiwardenAccount?.scope ?? MultiwardenAccountScope.current
     }
+
+    /// Where the item's website icon comes from, if it is another account's: the active account's
+    /// server shouldn't learn which websites the other accounts have.
+    var multiwardenIconsURL: URL? {
+        guard let scope = multiwardenAccount?.scope, !scope.isActiveAccount else { return nil }
+        return EnvironmentURLs(environmentURLData: scope.environmentURLs).iconsURL
+    }
 }
 
 // MARK: - VaultFilterType
