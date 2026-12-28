@@ -71,14 +71,15 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         case .loadData:
             await loadData()
         case .lockVault:
-            // Multiwarden: asks which account, when Combined shows several.
-            guard !MultiwardenCombinedVault.chooseAccount(
-                title: Localizations.lockNow,
-                message: nil,
-                showAlert: { self.coordinator.showAlert($0) },
-                action: { await self.lockVault() },
-            ) else { return }
-            await lockVault()
+            // Multiwarden: Combined locks every account, the active one last.
+            await MultiwardenCombinedVault.forEachOtherAccount { userId in
+                await services.authRepository.lockVault(userId: userId, isManuallyLocking: true)
+            }
+            await coordinator.handleEvent(
+                .authAction(
+                    .lockVault(userId: nil, isManuallyLocking: true),
+                ),
+            )
         case .streamSettingsBadge:
             await streamSettingsBadge()
         case let .toggleSyncWithAuthenticator(isOn):
@@ -224,20 +225,12 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
         }
     }
 
-    /// Locks the user's vault.
+    /// Multiwarden: logs out the account that was chosen, and goes on with the active one.
     ///
-    private func lockVault() async {
-        await multiwardenHandleAuthAction { .lockVault(userId: $0, isManuallyLocking: true) }
-    }
-
-    /// Multiwarden: locks or logs out the account that was chosen, and goes on with the active one.
-    ///
-    /// - Parameter action: The action for the user ID of another account, or `nil` for the active one.
-    ///
-    private func multiwardenHandleAuthAction(_ action: (String?) -> AuthAction) async {
+    private func multiwardenLogOut() async {
         let userId = MultiwardenAccountScope.isOtherAccount ? MultiwardenAccountScope.current?.userId : nil
         await MultiwardenAccountScope.run(nil) {
-            await coordinator.handleEvent(.authAction(action(userId)))
+            await coordinator.handleEvent(.authAction(.logout(userId: userId, userInitiated: true)))
         }
     }
 
@@ -360,7 +353,7 @@ final class AccountSecurityProcessor: StateProcessor<// swiftlint:disable:this t
     private func showLogoutConfirmation() {
         // Multiwarden: names the account, if it was chosen.
         coordinator.showAlert(.logoutConfirmation(multiwardenAccountName: MultiwardenAccountScope.current?.name) {
-            await self.multiwardenHandleAuthAction { .logout(userId: $0, userInitiated: true) }
+            await self.multiwardenLogOut()
         })
     }
 

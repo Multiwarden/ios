@@ -211,6 +211,17 @@ extension MultiwardenCombinedVault {
         }
     }
 
+    /// Does something for each combined account other than the active one, such as locking it.
+    ///
+    /// - Parameter action: What to do for the account with the user ID.
+    ///
+    static func forEachOtherAccount(_ action: @MainActor (String) async -> Void) async {
+        guard let combined = sharedOutsideScope else { return }
+        for account in await combined.updateAccounts() where !account.scope.isActiveAccount {
+            await action(account.scope.userId)
+        }
+    }
+
     // MARK: Account Switcher
 
     /// Whether an account switcher offers Combined: `nil` if it doesn't, otherwise whether it is on.

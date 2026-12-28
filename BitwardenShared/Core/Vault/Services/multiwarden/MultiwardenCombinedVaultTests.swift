@@ -137,8 +137,33 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
         ))
     }
 
-    /// "Lock now" and "Log out" ask which account, and act for the chosen one.
-    func test_chooseAccount_lockAndLogout() async throws {
+    /// "Lock now" locks every account in Combined, and only the active one otherwise.
+    func test_lockNow() async {
+        MultiwardenCombinedVault.shared = subject
+        let authRepository = MockAuthRepository()
+        let coordinator = MockCoordinator<SettingsRoute, SettingsEvent>()
+        let processor = AccountSecurityProcessor(
+            coordinator: coordinator.asAnyCoordinator(),
+            services: ServiceContainer.withMocks(authRepository: authRepository, stateService: stateService),
+            state: AccountSecurityState(),
+            vaultUnlockSetupHelper: MockVaultUnlockSetupHelper(),
+        )
+        let lockActive = SettingsEvent.authAction(.lockVault(userId: nil, isManuallyLocking: true))
+
+        await processor.perform(.lockVault)
+        XCTAssertEqual(authRepository.lockVaultUserIds, [])
+        XCTAssertEqual(coordinator.events, [lockActive])
+
+        subject.isOn = true
+        await processor.perform(.lockVault)
+        XCTAssertEqual(authRepository.lockVaultUserIds, ["2"])
+        XCTAssertTrue(authRepository.hasManuallyLocked)
+        XCTAssertEqual(coordinator.events, [lockActive, lockActive])
+        XCTAssertTrue(coordinator.alertShown.isEmpty)
+    }
+
+    /// "Log out" asks which account, and logs out the chosen one.
+    func test_chooseAccount_logout() async throws {
         MultiwardenCombinedVault.shared = subject
         subject.isOn = true
         await subject.updateAccounts()
@@ -150,18 +175,10 @@ class MultiwardenCombinedVaultTests: BitwardenTestCase {
             vaultUnlockSetupHelper: MockVaultUnlockSetupHelper(),
         )
 
-        await processor.perform(.lockVault)
+        processor.receive(.logout)
         try await waitForAsync { coordinator.alertShown.count == 1 }
         XCTAssertTrue(coordinator.events.isEmpty)
         try await coordinator.alertShown[0].tapAction(title: "other@example.com")
-        XCTAssertEqual(coordinator.events.last, .authAction(.lockVault(userId: "2", isManuallyLocking: true)))
-
-        try await coordinator.alertShown[0].tapAction(title: "active@example.com")
-        XCTAssertEqual(coordinator.events.last, .authAction(.lockVault(userId: nil, isManuallyLocking: true)))
-
-        processor.receive(.logout)
-        try await waitForAsync { coordinator.alertShown.count == 2 }
-        try await coordinator.alertShown[1].tapAction(title: "other@example.com")
         let confirmation = try XCTUnwrap(coordinator.alertShown.last)
         XCTAssertEqual(confirmation.message, Localizations.logoutConfirmation + "\n\nother@example.com")
         try await confirmation.tapAction(title: Localizations.yes)

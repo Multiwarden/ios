@@ -141,7 +141,7 @@
   },
   "BitwardenShared/UI/Platform/Settings/Settings/AccountSecurity/AccountSecurityProcessor.swift": {
     "markers": 5,
-    "references": 16
+    "references": 15
   },
   "BitwardenShared/UI/Platform/Settings/Settings/AccountSecurity/DeleteAccount/DeleteAccountProcessor.swift": {
     "markers": 1,
