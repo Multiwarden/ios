@@ -146,8 +146,7 @@ final class MultiwardenAccountVaults {
             let neverLockKey = try await keychainRepository.getUserAuthKeyValue(for: .neverLock(userId: userId))
             let cryptographicState = try await stateService.getAccountCryptographicState(userId: userId)
             let upgradeToken = await stateService.getV2UpgradeToken(userId: userId)
-            let crypto = try await clientService.crypto(for: userId)
-            try await crypto.initializeUserCrypto(
+            try await clientService.multiwardenInitializeUserCrypto(
                 account: account,
                 cryptographicState: cryptographicState,
                 method: .decryptedKey(decryptedUserKey: neverLockKey),
@@ -159,7 +158,9 @@ final class MultiwardenAccountVaults {
                     guard let key = organization.key else { return }
                     keys[organization.id] = key
                 }
-            try await crypto.initializeOrgCrypto(req: InitOrgCryptoRequest(organizationKeys: organizationKeys))
+            try await clientService.crypto(for: userId).initializeOrgCrypto(
+                req: InitOrgCryptoRequest(organizationKeys: organizationKeys),
+            )
 
             try await vaultTimeoutService.unlockVault(userId: userId, hadUserInteraction: false)
             return true

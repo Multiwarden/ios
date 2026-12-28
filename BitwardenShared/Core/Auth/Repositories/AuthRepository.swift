@@ -1319,7 +1319,8 @@ extension DefaultAuthRepository: AuthRepository {
         let cryptographicState = try await stateService.getAccountCryptographicState()
         let upgradeToken = await stateService.getV2UpgradeToken(userId: account.profile.userId)
 
-        try await clientService.crypto().initializeUserCrypto(
+        // Multiwarden: also works when the account's keys are still loaded.
+        try await clientService.multiwardenInitializeUserCrypto(
             account: account,
             cryptographicState: cryptographicState,
             method: method,

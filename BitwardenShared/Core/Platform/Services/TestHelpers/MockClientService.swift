@@ -24,6 +24,7 @@ class MockClientService: ClientService {
     var platformCallCount = 0
     var platformError: Error?
     var policiesError: Error?
+    var removedClientUserIds = [String]() // Multiwarden: the accounts that got a new client.
     var userClientArray = [String: BitwardenSdkClient]()
     var userCryptoManagementError: Error?
 
@@ -91,6 +92,7 @@ class MockClientService: ClientService {
 
     func removeClient(for userId: String?) async throws {
         guard let userId else { return }
+        removedClientUserIds.append(userId)
         userClientArray.removeValue(forKey: userId)
     }
 
