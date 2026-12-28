@@ -43,7 +43,8 @@ struct MultiwardenTransferFlow {
         }
         coordinator.showAlert(Alert(
             title: MultiwardenStrings.transfer,
-            message: cipher.name,
+            // Says which account the item is in now.
+            message: "\(cipher.name)\n\(source.scope.name)",
             preferredStyle: .actionSheet,
             alertActions: buttons + [AlertAction(title: Localizations.cancel, style: .cancel)],
         ))
@@ -67,7 +68,7 @@ struct MultiwardenTransferFlow {
         let hint = canMove ? MultiwardenStrings.transferDescription : MultiwardenStrings.transferCopyOnly
         coordinator.showAlert(Alert(
             title: MultiwardenStrings.transfer,
-            message: "\(target.scope.name)\n\n\(hint)",
+            message: "\(source.scope.name) → \(target.scope.name)\n\n\(hint)",
             alertActions: [action(Localizations.copy, isMove: false)]
                 + (canMove ? [action(Localizations.move, isMove: true)] : [])
                 + [AlertAction(title: Localizations.cancel, style: .cancel)],

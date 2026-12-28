@@ -14,32 +14,18 @@ struct ProfileSwitcherAccountsView: View {
         VStack(alignment: .leading, spacing: 0) {
             // Multiwarden: every unlocked account's vault together.
             if let isCombined = store.state.multiwardenIsCombined {
-                MultiwardenCombinedRow(isOn: isCombined) {
+                MultiwardenCombinedRow(
+                    accounts: store.state.multiwardenUnlockedAccounts,
+                    isOn: isCombined,
+                ) {
                     await store.perform(.multiwardenCombinedPressed)
                 }
             }
-            // Multiwarden: while Combined is on, one list whose order doesn't follow the active account.
-            if let combinedAccounts = store.state.multiwardenCombinedAccounts {
-                ForEachIndexed(combinedAccounts, id: \.self) { index, account in
-                    profileSwitcherRow(accountProfile: account, showDivider: index < combinedAccounts.count - 1)
-                }
-            } else {
-                ForEachIndexed(store.state.alternateAccounts, id: \.self) { _, account in
-                    profileSwitcherRow(accountProfile: account)
-                }
-                selectedProfileSwitcherRow
+            // Multiwarden: one list whose order doesn't follow the active account.
+            let accounts = store.state.multiwardenAccounts
+            ForEachIndexed(accounts, id: \.self) { index, account in
+                profileSwitcherRow(accountProfile: account, showDivider: index < accounts.count - 1)
             }
-        }
-    }
-
-    /// A row to display the active account profile, if there is one.
-    ///
-    @ViewBuilder private var selectedProfileSwitcherRow: some View {
-        if let profile = store.state.activeAccountProfile {
-            profileSwitcherRow(
-                accountProfile: profile,
-                showDivider: false,
-            )
         }
     }
 

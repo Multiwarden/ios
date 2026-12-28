@@ -111,7 +111,7 @@ final class MultiwardenCombinedVault {
 
     // MARK: Accounts
 
-    /// The accounts of the user that are unlocked: the active one first.
+    /// The accounts of the user that are unlocked, in the account switcher's order.
     ///
     func unlockedAccounts() async -> [MultiwardenAccount] {
         await MultiwardenAccountScope.run(nil) {
@@ -121,7 +121,8 @@ final class MultiwardenCombinedVault {
             }
             let otherIds = await accountVaults.otherUnlockedAccounts().map(\.userId)
             let others = allAccounts.filter { otherIds.contains($0.profile.userId) }
-            let unlocked = [activeAccount] + others
+            let unlocked = ([activeAccount] + others)
+                .sorted { ($0.profile.email, $0.profile.userId) < ($1.profile.email, $1.profile.userId) }
             let options = settings.accountOptions
             let names = unlocked.map { options[$0.profile.userId]?.name ?? $0.profile.email }
             var accounts = [MultiwardenAccount]()

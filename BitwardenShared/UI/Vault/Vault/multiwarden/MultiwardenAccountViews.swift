@@ -29,12 +29,43 @@ struct MultiwardenAccountAvatar: View {
     }
 }
 
+// MARK: - MultiwardenCombinedAvatars
+
+/// Multiwarden: the avatars of the accounts that Combined shows, overlapping, at most three.
+///
+struct MultiwardenCombinedAvatars: View {
+    // MARK: Properties
+
+    /// The unlocked accounts.
+    let accounts: [ProfileSwitcherItem]
+
+    // MARK: View
+
+    var body: some View {
+        HStack(spacing: -8) {
+            ForEach(accounts.prefix(3), id: \.userId) { account in
+                Text(account.userInitials ?? "··")
+                    .styleGuide(.caption2, weight: .semibold)
+                    .foregroundColor(account.profileIconTextColor)
+                    .frame(width: 24, height: 24)
+                    .background(account.color)
+                    .clipShape(Circle())
+                    .overlay(Circle().stroke(SharedAsset.Colors.backgroundSecondary.swiftUIColor, lineWidth: 1.5))
+            }
+        }
+        .accessibilityHidden(true)
+    }
+}
+
 // MARK: - MultiwardenCombinedRow
 
 /// Multiwarden: "Combined" at the top of the vault's account switcher.
 ///
 struct MultiwardenCombinedRow: View {
     // MARK: Properties
+
+    /// The unlocked accounts, which Combined shows.
+    let accounts: [ProfileSwitcherItem]
 
     /// Whether Combined is on.
     let isOn: Bool
@@ -50,9 +81,7 @@ struct MultiwardenCombinedRow: View {
         } label: {
             VStack(spacing: 0) {
                 HStack(spacing: 16) {
-                    SharedAsset.Icons.collections16.swiftUIImage
-                        .imageStyle(.accessoryIcon16(color: SharedAsset.Colors.iconSecondary.swiftUIColor))
-                        .padding(6)
+                    MultiwardenCombinedAvatars(accounts: accounts)
 
                     VStack(alignment: .leading, spacing: 0) {
                         Text(MultiwardenStrings.combined)
@@ -68,7 +97,7 @@ struct MultiwardenCombinedRow: View {
 
                     if isOn {
                         SharedAsset.Icons.checkCircle24.swiftUIImage
-                            .imageStyle(.rowIcon(color: SharedAsset.Colors.textInteraction.swiftUIColor))
+                            .imageStyle(.rowIcon(color: SharedAsset.Colors.iconSecondary.swiftUIColor))
                     }
                 }
                 .padding(.horizontal, 16)
@@ -77,7 +106,9 @@ struct MultiwardenCombinedRow: View {
                 Divider()
                     .padding(.leading, 60)
             }
-            .background(SharedAsset.Colors.backgroundSecondary.swiftUIColor)
+            .background(isOn
+                ? SharedAsset.Colors.badgeInfoBackground.swiftUIColor
+                : SharedAsset.Colors.backgroundSecondary.swiftUIColor)
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(isOn ? [.isButton, .isSelected] : .isButton)

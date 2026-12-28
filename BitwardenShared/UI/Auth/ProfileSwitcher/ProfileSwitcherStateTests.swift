@@ -68,22 +68,27 @@ final class ProfileSwitcherStateTests: BitwardenTestCase {
         XCTAssertEqual([], subject.alternateAccounts)
     }
 
-    /// Multiwarden: `multiwardenCombinedAccounts` lists every account in the same order, whichever is
-    /// active, and only while Combined is on.
-    func test_multiwardenCombinedAccounts() {
+    /// Multiwarden: `multiwardenAccounts` lists every account in the same order, whichever is active.
+    func test_multiwardenAccounts() {
         let anna = ProfileSwitcherItem.fixture(email: "anna@example.com", userId: "2")
         let work = ProfileSwitcherItem.fixture(email: "work@example.org", userId: "1")
         subject.accounts = [work, anna]
         subject.activeAccountId = "2"
-        XCTAssertNil(subject.multiwardenCombinedAccounts)
+        XCTAssertEqual(subject.multiwardenAccounts, [anna, work])
 
-        subject.multiwardenIsCombined = false
-        XCTAssertNil(subject.multiwardenCombinedAccounts)
-
-        subject.multiwardenIsCombined = true
-        XCTAssertEqual(subject.multiwardenCombinedAccounts, [anna, work])
         subject.activeAccountId = "1"
-        XCTAssertEqual(subject.multiwardenCombinedAccounts, [anna, work])
+        XCTAssertEqual(subject.multiwardenAccounts, [anna, work])
+    }
+
+    /// Multiwarden: `multiwardenUnlockedAccounts` leaves out locked and logged out accounts.
+    func test_multiwardenUnlockedAccounts() {
+        let anna = ProfileSwitcherItem.fixture(email: "anna@example.com", isUnlocked: true, userId: "2")
+        subject.accounts = [
+            .fixture(email: "work@example.org", isUnlocked: false, userId: "1"),
+            anna,
+            .fixture(email: "third@example.net", isLoggedOut: true, isUnlocked: true, userId: "3"),
+        ]
+        XCTAssertEqual(subject.multiwardenUnlockedAccounts, [anna])
     }
 
     /// Tests the current account initials when current account is empty

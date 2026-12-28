@@ -127,6 +127,7 @@ extension ProfileSwitcherHandler {
             // Multiwarden: shows every unlocked account's vault together.
             hideProfileSwitcher()
             MultiwardenCombinedVault.shared?.isOn = true
+            profileSwitcherState.multiwardenIsCombined = true
         case .refreshAccountProfiles:
             await refreshProfileState()
         case let .requestedProfileSwitcher(isVisible):
@@ -337,6 +338,7 @@ private extension ProfileSwitcherHandler {
         // Multiwarden: picking an account ends Combined.
         if profileSwitcherState.multiwardenIsCombined == true {
             MultiwardenCombinedVault.shared?.isOn = false
+            profileSwitcherState.multiwardenIsCombined = false
         }
         guard account.userId != profileSwitcherState.activeAccountId || showPlaceholderToolbarIcon else {
             return

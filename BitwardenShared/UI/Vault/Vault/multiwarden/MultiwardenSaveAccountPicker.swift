@@ -21,8 +21,8 @@ struct MultiwardenSaveAccountPicker: Equatable, Sendable {
 
     // MARK: Properties
 
-    /// The unlocked accounts, the active one first. Empty with fewer than two, and then nothing is
-    /// shown.
+    /// The unlocked accounts, in the account switcher's order. Empty with fewer than two, and then
+    /// nothing is shown.
     var accounts = [MultiwardenAccount]()
 
     /// The chosen account, or `nil` for the active one until the user chooses.
@@ -37,8 +37,9 @@ struct MultiwardenSaveAccountPicker: Equatable, Sendable {
 
     /// The account that is chosen in the menu, or `nil` if there is no menu.
     var selection: Option? {
-        guard let scope else { return options.first }
-        return options.first { $0.userId == scope.userId } ?? options.first
+        let active = accounts.first(where: \.scope.isActiveAccount)?.scope.userId
+        let chosen = scope?.userId ?? active
+        return options.first { $0.userId == chosen } ?? options.first { $0.userId == active }
     }
 
     // MARK: Methods

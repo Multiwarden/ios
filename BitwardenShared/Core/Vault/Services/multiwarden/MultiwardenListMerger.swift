@@ -25,7 +25,7 @@ enum MultiwardenListMerger {
     /// organization's item that several accounts can see is listed once.
     ///
     /// - Parameters:
-    ///   - lists: Each account's list, the active account's first.
+    ///   - lists: Each account's list.
     ///   - firstUserId: The account to put before the others, if any.
     /// - Returns: The list to show.
     ///
