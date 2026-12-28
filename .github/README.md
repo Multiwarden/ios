@@ -14,8 +14,9 @@
 
 <p align="center">
   <a href="https://multiwarden.com">Website</a> ·
+  <a href="https://github.com/multiwarden/ios/releases">Releases</a> ·
   <a href="https://github.com/multiwarden/android">Android app</a> ·
-  <a href="https://github.com/multiwarden/clients">Browser extension</a> ·
+  <a href="https://github.com/multiwarden/clients">Browser extension and desktop app</a> ·
   <a href="../multiwarden/README.md">Maintainer notes</a>
 </p>
 
@@ -24,32 +25,41 @@
 ## Overview
 
 The official Bitwarden app lets you sign in to several accounts, but only the _active_ account
-takes part in autofill. To fill a login from another account you first have to switch to it.
+takes part in autofill, saving and passkeys. To use a login from another account you first have to
+switch to it.
 
-Multiwarden for iOS is an unofficial fork of the Bitwarden iOS app that works towards every
-unlocked account taking part. It is the iPhone counterpart of
+Multiwarden for iOS is an unofficial fork of the Bitwarden iOS app in which every unlocked account
+takes part. It is the iPhone counterpart of
 [Multiwarden for Android](https://github.com/multiwarden/android) and the
-[Multiwarden browser extension](https://github.com/multiwarden/clients), and stays close to
-upstream in the same way: new behaviour lives in separate files, and upstream code only receives
-small, marked hooks.
+[Multiwarden browser extension and desktop app](https://github.com/multiwarden/clients), and stays
+close to upstream in the same way: new behaviour lives in separate files, and upstream code only
+receives small, marked hooks.
 
 > [!NOTE]
 > Multiwarden is experimental. It is not audited and not supported by Bitwarden. There is no
-> App Store or TestFlight version yet.
+> App Store or TestFlight version yet, only unsigned test builds.
 
 ## What changes
 
-| Area      | Upstream Bitwarden | Multiwarden                                                             |
-| --------- | ------------------ | ----------------------------------------------------------------------- |
-| **AutoFill list** | Active account only | Matching logins from every unlocked account, a section per account |
-| **QuickType bar** | Active account only | Suggestions from every account with the vault timeout "Never" |
-| **App**   | Bitwarden          | Own bundle ID, name, icon and indigo theme, so it installs next to the official app |
-| **Crash reports** | Sent to Bitwarden's Crashlytics | Never sent; errors are only logged on the device |
+| Area              | Upstream Bitwarden                 | Multiwarden                                                                                                    |
+| ----------------- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **AutoFill list** | Active account only                | Matching logins, passkeys and verification codes from every account AutoFill can unlock, a section per account |
+| **QuickType bar** | Active account only                | Suggestions from those same accounts; iOS doesn't let them name the account                                    |
+| **Saving**        | Active account                     | Asks which account a new login or passkey goes to, pre-set to the one last used on that website                |
+| **Vault view**    | One account at a time              | Optional **Combined** view: all vaults and Sends in one list, each item marked with its account                |
+| **Health**        | Not in the app                     | Exposed, weak and reused passwords of every unlocked account, and merging duplicate logins                     |
+| **Copy or move**  | Not between accounts               | Copies or moves an item to another account, with its passkeys and attachments, even between servers            |
+| **Accounts**      | Up to five, shown by email address | No limit, with your own name for each; any of them can be left out of AutoFill                                 |
+| **App**           | Bitwarden                          | Own bundle ID, name, icon and indigo theme, so it installs next to the official app                            |
+| **Crash reports** | Sent to Bitwarden's Crashlytics    | Never sent; errors are only logged on the device                                                               |
 
-iOS runs autofill in a separate process that can only unlock other accounts by itself when
-their vault timeout is **Never**, so set that timeout for every account you want in autofill.
-Coming next: the combined vault view, other accounts' passkeys, and choosing the account when
-saving a new login.
+iOS runs AutoFill in a separate process where every account starts locked. An account takes part
+when it uses **Face ID or Touch ID**, which is asked once for all of them, or has the vault timeout
+**Never**. An account with only a PIN or master password doesn't, unless it is the active one.
+
+Also included: sorting the vault list and a **Settings → Multiwarden** page. The
+[feature parity table](https://github.com/multiwarden/multiwarden/blob/main/spec/parity.md)
+lists what works on which platform and since which version.
 
 ## Install
 
@@ -80,6 +90,15 @@ bitwarden/ios  ──nightly sync──▶  multiwarden/ios  ──CI──▶  
   opens a PR.
 - **Branding from one script.** `multiwarden/scripts/apply-branding.py` writes the icons, logos and
   theme colours into Bitwarden's asset catalogs, and CI checks that nothing is missing.
+
+## Repositories
+
+| Repository                                                            | Contents                                     |
+| --------------------------------------------------------------------- | -------------------------------------------- |
+| [multiwarden/clients](https://github.com/multiwarden/clients)         | The browser extension and the desktop app    |
+| [multiwarden/android](https://github.com/multiwarden/android)         | The Android app                              |
+| [multiwarden/ios](https://github.com/multiwarden/ios)                 | The iOS app (this repository)                |
+| [multiwarden/multiwarden](https://github.com/multiwarden/multiwarden) | The website, brand material and feature spec |
 
 ## License and trademarks
 
