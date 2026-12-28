@@ -28,8 +28,8 @@
     "references": 14
   },
   "BitwardenShared/Core/Auth/Repositories/AuthRepository.swift": {
-    "markers": 2,
-    "references": 8
+    "markers": 3,
+    "references": 10
   },
   "BitwardenShared/Core/Autofill/Services/AutofillCredentialService.swift": {
     "markers": 6,
@@ -66,6 +66,10 @@
   "BitwardenShared/Core/Platform/Services/StateServiceTests.swift": {
     "markers": 1,
     "references": 4
+  },
+  "BitwardenShared/Core/Platform/Services/TestHelpers/MockClientService.swift": {
+    "markers": 1,
+    "references": 1
   },
   "BitwardenShared/Core/Platform/Utilities/Constants.swift": {
     "markers": 1,

@@ -105,6 +105,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | File | What it does |
 | ---- | ------------ |
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenAccountVaults.swift` | Lists the other unlocked accounts, unlocks them in the AutoFill extension, finds which account owns an item and makes the other accounts' QuickType identities. |
+| `BitwardenShared/Core/Platform/Services/multiwarden/ClientService+MultiwardenUnlock.swift` | Unlocks an account whose keys are still loaded, by starting over with a new SDK client. |
 | `BitwardenShared/Core/Vault/Services/multiwarden/MultiwardenPasskeys.swift` | Lets Bitwarden's SDK sign in with another account's passkey. |
 | `BitwardenKit/Core/Platform/multiwarden/MultiwardenBiometricPrompt.swift` | One Face ID prompt for several accounts' keys. |
 | `BitwardenKit/Core/Platform/multiwarden/MultiwardenAccountScope.swift` | Acting for another unlocked account without switching (see above). |
@@ -150,6 +151,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsProcessor.swift` | "Hide Premium notices" hides the Plan row. Opens the Health and Multiwarden pages. |
 | `BitwardenShared/UI/Platform/Settings/Settings/SettingsView.swift`, `SettingsAction.swift`, `../SettingsRoute.swift`, `../SettingsCoordinator.swift` | The Health and Multiwarden rows below About, their pages and the items opened from Health. |
 | `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift` (`profileItem`), `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherItem.swift`, `ProfileSwitcherRow.swift`), `BitwardenShared/UI/Auth/Extensions/Alert+Auth.swift` | The user's own name for an account in the account switcher, and when locking, logging out or removing it. |
+| `BitwardenShared/Core/Auth/Repositories/AuthRepository.swift` (`unlockVault`) | An unlock starts over when the account's keys are still loaded. `MockClientService.swift` records it for the tests. |
 | `BitwardenShared/UI/Vault/VaultItem/VaultItemManagementMenu/` (`VaultItemManagementMenuView.swift`, `VaultItemManagementMenuAction.swift`), `ViewItem/` (`ViewItemProcessor.swift`, `ViewItemState.swift`, `ViewItemView.swift`), `AddEditItem/AddEditItemProcessor.swift` | "Copy or move to account" in the menu of an item's screen. |
 | `BitwardenShared/UI/Vault/Vault/VaultList/` (`VaultListProcessor.swift`, `VaultListView.swift`, `VaultListAction.swift`, `VaultListState.swift`), `../VaultGroup/` (the same four) | The sort button, and the lists and search results in the chosen order. |
 | `BitwardenShared/Core/Platform/Services/EventService.swift` | Remembers when an item is opened, copied or filled, for "Recently used". |
