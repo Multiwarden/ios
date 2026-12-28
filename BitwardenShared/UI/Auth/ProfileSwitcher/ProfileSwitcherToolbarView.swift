@@ -11,7 +11,23 @@ struct ProfileSwitcherToolbarView: View {
     @ObservedObject var store: Store<ProfileSwitcherState, ProfileSwitcherAction, ProfileSwitcherEffect>
 
     var body: some View {
-        profileSwitcherToolbarItem
+        // Multiwarden: Combined shows its accounts instead of the active one.
+        if store.state.multiwardenIsCombined == true {
+            multiwardenCombinedToolbarItem
+        } else {
+            profileSwitcherToolbarItem
+        }
+    }
+
+    /// Multiwarden: the toolbar item while Combined is on.
+    private var multiwardenCombinedToolbarItem: some View {
+        AsyncButton {
+            await store.perform(.requestedProfileSwitcher(visible: !store.state.isVisible))
+        } label: {
+            MultiwardenCombinedAvatars(accounts: store.state.multiwardenUnlockedAccounts)
+        }
+        .accessibilityIdentifier("CurrentActiveAccount")
+        .accessibilityLabel(MultiwardenStrings.combined)
     }
 
     /// The Toolbar item for the profile switcher view

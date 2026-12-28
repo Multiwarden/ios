@@ -267,7 +267,7 @@ class MultiwardenTransferTests: BitwardenTestCase {
             question.alertActions.map(\.title),
             [Localizations.copy, Localizations.move, Localizations.cancel],
         )
-        XCTAssertEqual(question.message?.hasPrefix("other@example.com"), true)
+        XCTAssertEqual(question.message?.hasPrefix("active@example.com → other@example.com"), true)
 
         try await question.tapAction(title: Localizations.move)
 

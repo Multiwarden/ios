@@ -62,7 +62,8 @@ extension MultiwardenCombinedVault {
         } merge: { lists in
             MultiwardenListMerger.autofillLists(
                 lists,
-                firstUserId: combined.saveAccounts.suggestedUserId(for: uri),
+                firstUserId: combined.saveAccounts.suggestedUserId(for: uri)
+                    ?? lists.first { $0.account.scope.isActiveAccount }?.account.scope.userId,
             )
         }
     }

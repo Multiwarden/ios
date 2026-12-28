@@ -170,7 +170,7 @@ fewer. After adding, moving or removing a hook on purpose, run
 | `BitwardenShared/UI/Platform/Settings/Settings/Vault/VaultSettingsProcessor.swift`, `ExportVault/ExportSettings/ExportSettingsView.swift`, `ExportVault/ExportVaultToFile/ExportVaultView.swift` | "Export vault" asks which account in Combined, and says which one it exports. |
 | `BitwardenShared/UI/Vault/Vault/VaultGroup/VaultGroupView.swift`, `VaultGroupAction.swift`, `VaultGroupProcessor.swift` | A folder of one account says which one, and closes when that account is locked. |
 | `BitwardenShared/UI/Vault/Views/VaultListItemRow/VaultListItemRowView.swift` | Website icons come from the server of the item's own account. |
-| `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherAccountsView.swift`, `ProfileSwitcherEffect.swift`, `ProfileSwitcherHandler.swift`, `ProfileSwitcherState.swift`) | Combined at the top of the vault's account switcher. While it is on, no account is shown as the active one and the order is fixed. Picking an account ends it. |
+| `BitwardenShared/UI/Auth/ProfileSwitcher/` (`ProfileSwitcherAccountsView.swift`, `ProfileSwitcherEffect.swift`, `ProfileSwitcherHandler.swift`, `ProfileSwitcherRow.swift`, `ProfileSwitcherState.swift`, `ProfileSwitcherToolbarView.swift`) | Combined at the top of the vault's account switcher. Every account is always listed in a fixed order. Only the chosen row (an account, or Combined) has a coloured background and a check mark; each account says under its name whether it is locked. While Combined is on, no account is the chosen one, and the button shows the unlocked accounts' avatars. Picking an account ends it. |
 
 ### Upstream files Multiwarden leaves out
 

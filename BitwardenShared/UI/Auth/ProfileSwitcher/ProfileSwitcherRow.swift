@@ -66,10 +66,21 @@ struct ProfileSwitcherRow: View {
                                     .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
                             }
                             if let statusSubtitle {
-                                Text(statusSubtitle)
-                                    .styleGuide(.subheadline, isItalic: true)
-                                    .accessibilityIdentifier("AccountStatusLabel")
-                                    .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
+                                // Multiwarden: the lock is here, and only for an account that is locked.
+                                HStack(spacing: 4) {
+                                    if isLocked {
+                                        SharedAsset.Icons.locked24.swiftUIImage
+                                            .imageStyle(.accessoryIcon16(
+                                                color: SharedAsset.Colors.textSecondary.swiftUIColor,
+                                                scaleWithFont: true,
+                                            ))
+                                            .accessibilityHidden(true)
+                                    }
+                                    Text(statusSubtitle)
+                                        .styleGuide(.subheadline)
+                                        .accessibilityIdentifier("AccountStatusLabel")
+                                        .foregroundColor(SharedAsset.Colors.textSecondary.swiftUIColor)
+                                }
                             }
                         }
                         .lineLimit(1)
@@ -87,7 +98,26 @@ struct ProfileSwitcherRow: View {
             }
             .padding([.leading], 16)
         }
-        .background(SharedAsset.Colors.backgroundSecondary.swiftUIColor)
+        // Multiwarden: only the chosen account has a coloured row.
+        .background(isActive
+            ? SharedAsset.Colors.badgeInfoBackground.swiftUIColor
+            : SharedAsset.Colors.backgroundSecondary.swiftUIColor)
+    }
+
+    /// Multiwarden: whether this is the chosen account.
+    private var isActive: Bool {
+        if case .active = store.state.rowType { true } else { false }
+    }
+
+    /// Multiwarden: whether this is an account that is locked or logged out.
+    private var isLocked: Bool {
+        switch store.state.rowType {
+        case let .active(account),
+             let .alternate(account):
+            !account.isUnlocked || account.isLoggedOut
+        case .addAccount:
+            false
+        }
     }
 
     /// A row divider view
@@ -150,17 +180,18 @@ struct ProfileSwitcherRow: View {
     /// A subtitle for the row, used to indicate lock status
     private var statusSubtitle: String? {
         switch store.state.rowType {
-        case .active,
-             .addAccount:
+        case .addAccount:
             nil
-        case let .alternate(account):
+        // Multiwarden: the chosen account says whether it is locked too.
+        case let .active(account),
+             let .alternate(account):
             switch (account.isUnlocked, account.isLoggedOut) {
             case (true, false):
-                Localizations.accountUnlocked.lowercased()
+                Localizations.accountUnlocked
             case (false, false):
-                Localizations.accountLocked.lowercased()
+                Localizations.accountLocked
             case (_, true):
-                Localizations.accountLoggedOut.lowercased()
+                Localizations.accountLoggedOut
             }
         }
     }
@@ -170,13 +201,9 @@ struct ProfileSwitcherRow: View {
         switch store.state.rowType {
         case .active:
             SharedAsset.Icons.checkCircle24.swiftUIImage
-        case let .alternate(account):
-            if account.isUnlocked {
-                SharedAsset.Icons.unlocked24.swiftUIImage
-            } else {
-                SharedAsset.Icons.locked24.swiftUIImage
-            }
-        case .addAccount:
+        // Multiwarden: only the chosen account has an icon here.
+        case .alternate,
+             .addAccount:
             nil
         }
     }
@@ -185,7 +212,7 @@ struct ProfileSwitcherRow: View {
     private var trailingIconColor: Color {
         switch store.state.rowType {
         case .active:
-            SharedAsset.Colors.iconPrimary.swiftUIColor
+            SharedAsset.Colors.iconSecondary.swiftUIColor // Multiwarden: the accent colour.
         case .alternate:
             SharedAsset.Colors.textSecondary.swiftUIColor
         case .addAccount:
